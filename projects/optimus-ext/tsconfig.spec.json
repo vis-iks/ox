@@ -1,0 +1,9 @@
+/* `ng test optimus-ext`: the extension's `*.test.ts`, in headless Chromium as Optimus runs its own. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/optimus-ext-spec",
+    "types": ["vitest/globals"]
+  },
+  "include": ["src/**/*.ts", "demos/**/*.ts", "templates/**/*.ts", "testing/**/*.ts"]
+}

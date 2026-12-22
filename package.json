@@ -1,0 +1,45 @@
+{
+  "name": "ox",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.19.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve showcase",
+    "build": "ng build optimus-ext && ng build showcase",
+    "lib": "ng build optimus-ext",
+    "test": "ng test optimus-ext --watch=false && ng test showcase --watch=false",
+    "ext:docs": "node tools/ext-docs.mjs",
+    "ext:eject": "node tools/ext-eject.mjs",
+    "check": "npm run ext:docs -- --check && npm test && npm run build"
+  },
+  "dependencies": {
+    "@angular/cdk": "^22.2.0",
+    "@angular/common": "^22.2.0",
+    "@angular/compiler": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/platform-browser": "^22.2.0",
+    "@angular/router": "^22.2.0",
+    "@fontsource-variable/unbounded": "^5.3.1",
+    "@openng/icons": "1.0.0",
+    "@openng/optimus-ui": "^2.0.2",
+    "@openng/optimus-ui-themes": "^2.0.2",
+    "chart.js": "^4.6.3",
+    "maplibre-gl": "^6.9.0",
+    "quill": "^2.0.3",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.2.0",
+    "@angular/cli": "^22.2.0",
+    "@angular/compiler-cli": "^22.2.0",
+    "@vitest/browser-playwright": "^4.1.11",
+    "jsdom": "^28.0.0",
+    "ng-packagr": "22.2.1",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^4.0.8"
+  }
+}

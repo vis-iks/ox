@@ -1,0 +1,80 @@
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: kit a-i
+            run: npx ng test optimus-ext --watch=false --include '[a-i]*/**/*.test.ts'
+          - name: kit j-z
+            run: npx ng test optimus-ext --watch=false --include '[j-ln-z]*/**/*.test.ts' --include 'm[b-z]*/**/*.test.ts' --include '*.test.ts'
+          - name: kit maps
+            run: npx ng test optimus-ext --watch=false --include 'ma*/**/*.test.ts'
+          - name: showcase
+            run: npx ng test showcase --watch=false
+    name: test (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: ${{ matrix.run }}
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run ext:docs -- --check
+      - run: npm run lib
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: npx ng build showcase --base-href "${BASE_PATH%/}/"
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - run: node tools/pages.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/showcase/browser
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

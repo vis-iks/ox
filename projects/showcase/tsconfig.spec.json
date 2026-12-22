@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "outDir": "../../out-tsc/showcase-spec", "types": ["vitest/globals", "vite/client"] },
+  "include": ["src/**/*.ts"]
+}

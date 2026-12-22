@@ -1,0 +1,26 @@
+/** Design tokens of `ox-status-matrix` (`components.oxstatusmatrix` in a preset), from semantic and primitive tokens only. */
+export const statusMatrixTokens = {
+  background: '{content.background}',
+  borderColor: '{content.border.color}',
+  borderRadius: '{content.border.radius}',
+  fontSize: '0.8125rem',
+  header: { color: '{text.color}', mutedColor: '{text.muted.color}', fontSize: '0.75rem', padding: '0.375rem 0.5rem' },
+  row: { minWidth: '9rem', padding: '0.375rem 0.75rem' },
+  column: { minWidth: '5.5rem' },
+  cell: {
+    padding: '0.25rem 0.375rem',
+    minHeight: '2rem',
+    borderRadius: '{content.border.radius}',
+    mix: '14%',
+    hoverMix: '24%',
+    textColor: '{text.color}',
+    selectedBorderColor: '{primary.color}',
+    focusRingColor: '{primary.color}',
+  },
+  success: { color: 'color-mix(in srgb, {green.500} 70%, {text.color})' },
+  info: { color: 'color-mix(in srgb, {blue.500} 72%, {text.color})' },
+  warn: { color: 'color-mix(in srgb, {amber.500} 40%, {text.color})' },
+  danger: { color: 'color-mix(in srgb, {red.500} 78%, {text.color})' },
+  secondary: { color: '{text.muted.color}' },
+  legend: { color: '{text.muted.color}', gap: '0.25rem 1rem' },
+};

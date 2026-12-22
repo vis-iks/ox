@@ -1,0 +1,30 @@
+/** Design tokens of `ox-command-palette` (`components.oxcommandpalette` in a preset), from semantic and primitive tokens only. */
+export const commandPaletteTokens = {
+  root: { zIndex: '1200', paddingTop: '12vh' },
+  mask: { color: '{surface.950}', tint: '45%' },
+  panel: {
+    width: '40rem',
+    maxHeight: 'min(32rem, 76vh)',
+    background: '{content.background}',
+    color: '{text.color}',
+    borderColor: '{content.border.color}',
+    borderRadius: '{content.border.radius}',
+    shadowColor: '{surface.950}',
+    shadowTint: '30%',
+  },
+  search: { padding: '0.75rem 1rem', gap: '0.625rem', color: '{text.muted.color}', fontSize: '1rem' },
+  input: { color: '{text.color}' },
+  heading: { padding: '0.5rem 0.625rem 0.25rem', color: '{text.muted.color}', fontSize: '0.75rem' },
+  option: {
+    paddingY: '0.375rem',
+    paddingX: '0.625rem',
+    gap: '0.625rem',
+    borderRadius: '{content.border.radius}',
+    activeBackground: '{highlight.background}',
+    activeColor: '{highlight.color}',
+  },
+  detail: { color: '{text.muted.color}', fontSize: '0.8125rem' },
+  match: { color: '{primary.color}', fontWeight: '700' },
+  hint: { color: '{text.muted.color}', fontSize: '0.75rem' },
+  kbd: { borderColor: '{content.border.color}', color: '{text.muted.color}' },
+};

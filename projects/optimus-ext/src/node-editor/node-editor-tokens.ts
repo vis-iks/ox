@@ -1,0 +1,28 @@
+/** Design tokens of `ox-node-editor` (`components.oxnodeeditor` in a preset), from semantic and primitive tokens only. */
+export const nodeEditorTokens = {
+  root: { minHeight: '16rem' },
+  state: { padding: '0.75rem', color: '{text.muted.color}' },
+  toolbar: { paddingY: '0.375rem', paddingX: '0.5rem', gap: '0.375rem', borderColor: '{content.border.color}' },
+  title: { color: '{text.muted.color}', fontSize: '0.75rem' },
+  canvas: { background: '{content.background}', minHeight: '12rem' },
+  edge: { color: 'color-mix(in srgb, {text.muted.color} 80%, transparent)', width: '2', flaggedColor: '{amber.500}', pendingColor: '{primary.color}' },
+  node: {
+    padding: '0 0.75rem',
+    gap: '0.5rem',
+    borderColor: '{content.border.color}',
+    borderRadius: '{border.radius.md}',
+    background: '{content.background}',
+    color: '{text.color}',
+    selectedBorderColor: '{primary.color}',
+    selectedBackground: '{highlight.background}',
+    focusRingColor: '{focus.ring.color}',
+    flaggedColor: '{amber.500}',
+  },
+  icon: { color: '{primary.color}' },
+  label: { fontSize: '0.8125rem' },
+  kind: { color: '{text.muted.color}', fontSize: '0.6875rem' },
+  port: { size: '12px', borderColor: '{text.muted.color}', background: '{content.background}', outColor: '{primary.color}' },
+  empty: { color: '{text.muted.color}' },
+  issues: { paddingY: '0.25rem', paddingX: '0.5rem', borderColor: '{content.border.color}', fontSize: '0.75rem', warnColor: '{amber.500}', okColor: '{green.500}' },
+  live: { color: '{text.muted.color}', fontSize: '0.75rem' },
+};

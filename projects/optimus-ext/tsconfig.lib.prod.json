@@ -1,0 +1,10 @@
+/* `ng build optimus-ext` (production, the default): no declaration maps in the package. */
+{
+  "extends": "./tsconfig.lib.json",
+  "compilerOptions": {
+    "declarationMap": false
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial"
+  }
+}

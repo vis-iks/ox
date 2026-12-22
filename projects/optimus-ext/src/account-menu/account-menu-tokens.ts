@@ -1,0 +1,37 @@
+/** Design tokens of `ox-account-menu` (`components.oxaccountmenu` in a preset), from semantic and primitive tokens only. */
+export const accountMenuTokens = {
+  button: {
+    height: '2.25rem',
+    maxWidth: '16rem',
+    padding: '0 0.75rem',
+    gap: '0.5rem',
+    background: '{content.background}',
+    borderColor: '{content.border.color}',
+    borderRadius: '999px',
+    color: '{text.color}',
+    iconColor: '{text.muted.color}',
+    activeColor: '{primary.color}',
+    fontWeight: '600',
+  },
+  panel: {
+    minWidth: '16rem',
+    padding: '0.35rem',
+    offset: '0.5rem',
+    background: '{overlay.popover.background}',
+    borderColor: '{overlay.popover.border.color}',
+    borderRadius: '{overlay.popover.border.radius}',
+    shadow: '{overlay.popover.shadow}',
+    zIndex: '20',
+  },
+  head: { padding: '0.5rem 0.75rem 0.65rem', detailColor: '{text.muted.color}', detailFontSize: '0.75rem' },
+  item: {
+    padding: '0.5rem 0.75rem',
+    gap: '0.5rem',
+    borderRadius: '{border.radius.sm}',
+    color: '{text.color}',
+    fontSize: '0.875rem',
+    focusBackground: '{content.hover.background}',
+    valueColor: '{text.muted.color}',
+    valueFontSize: '0.8125rem',
+  },
+};

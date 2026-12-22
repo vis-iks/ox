@@ -1,0 +1,155 @@
+# Optimus UI extension kit
+
+> Components Optimus UI does not have yet, for Angular and Optimus UI ~2.0.2. Each is an entry point of its own, `optimus-ext/<name>`.
+
+Machine-readable API: manifest.json (the schema of https://optimus.openng.org/llms/manifest.json)
+
+## Components
+
+- [Account menu](components/account-menu.md): The menu at the top right: a button with who is signed in, and under it the account's rows (appearance, language, sign out) as you write them.
+- [Action bar](components/action-bar.md): A row of a page's actions from a typed list: grouped with dividers, a disabled action says why in its tooltip (and stays focusable so the reason can be read).
+- [Activity calendar](components/activity-calendar.md): An activity calendar: one month of days, the marked ones filled in the accent and joined into runs within each week, special days ringed, today outlined and the days still to come muted.
+- [Activity feed](components/activity-feed.md): A feed of who did what, newest first, grouped by day (*Today*, *Yesterday*, then dates).
+- [Announcement](components/announcement.md): A notice for a period: a title and a message with a severity, shown from `from` until `until` (both optional), with an optional action (a link, or a button) and a close button.
+- [App bar](components/app-bar.md): The bar on top of an application: the page's name, tabs and buttons, and at its end what is always there.
+- [App shell](components/app-shell.md): The frame of an application: an app drawer at the side, a bar on top and the page under it.
+- [Audio clip](components/audio-clip.md): One recording played for real: its waveform to seek on (click, drag or the arrow keys), play and pause, 10 seconds back and forward, mute and the time; a voice memo, a sound in a photo library.
+- [Breadcrumb overflow](components/breadcrumb-overflow.md): Folds a long trail of a `p-breadcrumb`: when it has more levels than `oxOverflowMax`, or does not fit its width, the middle levels become a *...* item that opens them as a list of links.
+- [Bullet meter](components/bullet-meter.md): A bullet meter: a value as a fill along a bar from 0 to `max` (the limit), with a mark at `target` (a goal, a face value).
+- [Calendar](components/calendar.md): A whole calendar: a bar with Today, back and forward, the period in words and a view switch; beside it a small month and the calendars to turn on and off; and the views day, work week, week, month, agenda and rooms, with events you can drag.
+- [Card stack](components/card-stack.md): A stack of cards to decide on one at a time: drag the top card right (like), left (nope) or up (super) and it flies off; a short drag springs back.
+- [Checkbox matrix](components/checkbox-matrix.md): Rows against columns with a checkbox where they meet: rows may sit in groups under a heading, a group's checkbox ticks or unticks the whole group in a column (a dash when only some are ticked), and each column says how many rows it has.
+- [Checklist](components/checklist.md): A task checklist: items with a checkbox and a due date, one level of subtasks, progress (a bar and "n of m done"), adding items and subtasks, renaming in place, removing, and reordering among siblings by drag (the grip) or Alt+Up / Alt+Down (`oxReorderList`).
+- [Collapsible selectbutton](components/collapsible-selectbutton.md): Makes a `p-selectbutton` fall back to a `p-select` with the same options and value when its buttons do not fit.
+- [Column manager](components/column-manager.md): A list of columns to show, hide and put in order: a checkbox per column, move up and down buttons, a drag handle, and *Reset columns*.
+- [Command palette](components/command-palette.md): A search over groups of items: type, walk the results with the arrow keys, Enter picks.
+- [Comment tree](components/comment-tree.md): A threaded discussion: comments nested under the one they answer, with a line per level.
+- [Context menu](components/context-menu.md): Gives any element a context menu: right click, or from the keyboard `Shift+F10` or the Menu key while the element (or something inside it) has focus.
+- [Copy field](components/copy-field.md): A value to hand on, a share link, an API key, an id: a read-only field that selects its text on focus, with *Copy* inside it at the right edge, and for a link *Open* (a new tab).
+- [Countdown](components/countdown.md): One countdown as a compact card: what it is for, its state in words (*Running*, *Paused*, *Time is up*), the time left, a ring of how much has gone, and start/pause, add time, reset and remove.
+- [Counter popover](components/counter-popover.md): A button that says how many (`2 adults · 1 child · 1 room`) and opens a popover with a minus and a plus per counter, each within its own limits and, through `rule`, within each other's (never more rooms than adults).
+- [Date scrubber](components/date-scrubber.md): A date rail over a scroll position, as along Google Photos' and Immich's timelines: the years down the rail at the height where they start, a dot per month, a line where the view is.
+- [Datetime picker](components/datetime-picker.md): One field for a day and a time: a button showing the value that opens a calendar (Monday first) beside two 24-hour lists.
+- [Dense togglebutton](components/dense-togglebutton.md): A third, denser size for `p-togglebutton`, below `size="small"`: for a row of toggle chips (the layers of a map, the filters of a toolbar) where `small` is still a full form control.
+- [Depth ladder](components/depth-ladder.md): A depth ladder: two sides of levels (a value and a size) with the cumulative total and a depth bar behind each, the spread between them.
+- [Diff](components/diff.md): Two texts compared line by line (Myers' shortest edit script), unified or side by side, with line numbers, `+` and `−` markers plus words for screen readers (not colour alone), long unchanged runs folded behind *N unchanged lines*, a summary of what changed, and the changed words inside a rewritten line marked.
+- [Doc tabs](components/doc-tabs.md): The tab strip of open documents, on a `p-tablist` inside `p-tabs scrollable`: it keeps the active tab in view, says through `overflowing()` whether the tabs are wider than the strip (so the page can offer a list of every tab), and moves a tab with Ctrl+Shift+Left/Right.
+- [Dock layout](components/dock-layout.md): A tool's frame (Figma, Keynote, After Effects): a stage in the middle, the projected content and usually a map or canvas filling it edge to edge, with docks around it: `[oxDockLeft]`, `[oxDockRight]` and `[oxDockBottom]` (the bottom one spans the whole width, like a timeline).
+- [Dock splitter](components/dock-splitter.md): The handle between a dock (or a section of one) and its neighbour: a 1px line with room to grab, `role="separator"`.
+- [Duration input](components/duration-input.md): A length of time typed in words: the model is seconds (`null` when empty), the text accepts `1h 30m`, `2 days`, `1:30`, or a bare number of seconds (`parseDuration`).
+- [Empty state](components/empty-state.md): Why a list or panel shows no content: loading (a skeleton or a spinner), empty, no results (with *Clear filters*), an error (with *Try again*), permission denied, offline, or stale data (a slim bar above the content, with *Refresh*).
+- [Event timeline](components/event-timeline.md): Lanes of event markers and spans on a time axis, a playhead at `time` and a visible `window` to zoom and pan.
+- [Facets](components/facets.md): A faceted filter: groups of values with counts and checkboxes, OR within a group and AND across groups (`matchesFacets`).
+- [Facets switch](components/facets-switch.md): A yes/no facet: a switch, its label and how many it would match, dimmed at zero.
+- [Filmstrip](components/filmstrip.md): A horizontal strip of thumbnails with the current one marked: the assets of a collection, or moments of a recording (`caption` holds the time).
+- [Filter builder](components/filter-builder.md): Rows of field, operator (by the field's type: text, number, date, enum) and value, in an AND/OR group with nested groups one level down.
+- [Floating toolbar](components/floating-toolbar.md): Makes a `p-toolbar` float over a surface: a card with the overlay shadow, placed by `position` inside the nearest positioned ancestor, and clear of it, so the surface stays clickable around the toolbar.
+- [Force graph](components/force-graph.md): A force-directed property graph: nodes laid out by forces (settled at once, nothing keeps moving), coloured by group with a legend that shows or hides each group, captions under the nodes, typed and directed links (parallel ones curve apart), pan, zoom and fit from `ox-pan-zoom`.
+- [Frame player](components/frame-player.md): Plays a sequence of timed frames: a replay, a timelapse, an animation.
+- [Gantt](components/gantt.md): A Gantt chart: grouped rows of task bars with progress, finish-to-start dependency arrows, milestones, a today line and day, week, month and quarter zoom.
+- [Hex view](components/hex-view.md): A read-only raw inspector: offsets, hex bytes and their ASCII, side by side.
+- [Histogram slider](components/histogram-slider.md): A range slider under a histogram of what the range would match: a price filter, a rating, a duration.
+- [Icon picker](components/icon-picker.md): Picks one icon from the sets the app gives.
+- [Image cropper](components/image-cropper.md): Crops a picture: the picture sits under a window (a circle or a rectangle of any aspect) that you drag, zoom with the wheel, a slider, or + / - and the arrow keys.
+- [Inline edit](components/inline-edit.md): A value shown as text that becomes an editor when someone double-clicks it or presses Enter or F2: a text field, a number field or a list of choices.
+- [Inspector](components/inspector.md): A details pane that sits beside the page and follows the selection (a `Drawer` only overlays): a header with the title, subtitle, status, tools, previous/next and close; a row of actions; the projected content; a foot.
+- [Inspector section](components/inspector-section.md): One titled part of an `ox-inspector`, its heading a button that folds it (`aria-expanded`, `aria-controls`).
+- [Json tree](components/json-tree.md): A JSON value as a collapsible tree: keys, values coloured by type and also named by type for screen readers (never colour alone), counts on collapsed objects and arrays, *Expand all* and *Collapse all*, and *Copy path* and *Copy value* for the active line (the path as JSONPath, `$.spec.containers[0].image`).
+- [Justified grid](components/justified-grid.md): A justified photo grid: rows filled to the width at each item's aspect ratio, grouped under month and day headings, for thousands of items — only the tiles near the viewport are in the page, so scrolling 3,000 stays smooth.
+- [Kanban](components/kanban.md): A board of columns of cards with work-in-progress limits (count, *at limit*, *over limit*), collapsible columns, and drag and drop within and between columns (the CDK).
+- [Kbd](components/kbd.md): The key caps of a shortcut, `['Ctrl', 'K']`, each a `<kbd>`, joined by a thin `+` that is not read out.
+- [Key value editor](components/key-value-editor.md): A table of key-value rows (headers, query parameters, variables, form fields): per row an on/off switch, the key, the value and a remove button, and optionally a lock that marks the value secret (typed masked, shown as dots until revealed).
+- [Kpi](components/kpi.md): A KPI card: label, the value with its unit in tabular figures, the change against the previous period (arrow and signed text, coloured by whether it is good news), an optional trend (`ox-sparkline`) and target, and a *stale* marker with its reason when the number may be out of date.
+- [Level meter](components/level-meter.md): A live level, 0 to 1, from a value the page has (it reads no device itself).
+- [Lightbox](components/lightbox.md): A full-window viewer for one item of a list, on a dark backdrop whatever the theme; `Galleria`'s full screen has none of this: - Browse with ← and →, the arrows at the sides, Home and End, or a swipe; Esc, or a swipe down on a touch screen, closes, and the focus returns to where it was.
+- [Log console](components/log-console.md): A build or release console: steps (name, status with icon and word, duration) that fold open and shut, each with its output: ANSI colours mapped to tones, line numbers and times.
+- [Log viewer](components/log-viewer.md): A streaming log for large volumes, virtualized with the CDK so only the rows on screen are in the DOM, whether there are 50 lines or 100,000.
+- [Map](components/map.md): A MapLibre map with Optimus's look.
+- [Map basemap switch](components/map-basemap-switch.md): A basemap switch, as map viewers have one in a corner.
+- [Map callout](components/map-callout.md): A card pinned to a point on a map with a tail that points at it: a speech bubble, a photo card, a stop's title and text, whatever is projected into it.
+- [Map controls](components/map-controls.md): The map's navigation buttons as small stacks on a card: zoom in and out; a compass that turns with the map and sets it back to north (and flat); fit to the map's data; show my location; full screen.
+- [Map directions](components/map-directions.md): A trip planner's panel: from, stops on the way (add, remove, swap two neighbours), the way of travelling, when to leave or arrive, and the answer: alternatives with time and distance, and the steps of the chosen one.
+- [Map draw](components/map-draw.md): Draws and edits shapes on the map: points, lines, areas, circles and rectangles.
+- [Map favourites](components/map-favourites.md): What a person keeps from a map: saved places (filtered by list), the lists themselves (a colour, an icon, a name, an order you can change by dragging or with Alt+arrows) and saved views (a camera with a name).
+- [Map filter](components/map-filter.md): What a map shows, narrowed: a row of category chips that scrolls sideways, the pill "Showing 12 of 80 in view · 2 filters" with Clear, and a panel of facets (`ox-facets`) behind a Filters button.
+- [Map follow](components/map-follow.md): Keeps a position in the middle of the map until the viewer drags the map away.
+- [Map frames](components/map-frames.md): Raster tiles that change over time: a rain radar, a cloud or wave loop.
+- [Map goto](components/map-goto.md): A compact field that takes the place to go to: coordinates (decimal or degrees-minutes-seconds, with letters or signs, `lat, lon` or `lon, lat` where the numbers say which), the name of one of the `places` you give (with suggestions as you type), or a `target` your page sets (a point, an area, a saved view).
+- [Map hints](components/map-hints.md): Messages on the map: why a layer shows nothing ("Zoom in to see cafés"), that something failed.
+- [Map layer list](components/map-layer-list.md): The layers of a map in one list, the top layer first: its symbol (shape and pattern, not only colour), name, feature count and an eye to show or hide it, the opacity of the visible ones, and a spinner or an error while it loads or fails.
+- [Map layers](components/map-layers.md): Raster tiles over the basemap: an aerial photo, a rain radar, a plan.
+- [Map legend](components/map-legend.md): What the colours, lines and sizes on a map mean: symbols with their names, colour scales (in steps or as a gradient) and sizes, in groups that fold away, the whole legend too.
+- [Map markers](components/map-markers.md): Many places on the map, drawn in the canvas, so thousands stay fast: a disc (or pin) in the item's colour with its icon, the name under it, and clusters where they would cover each other (a click zooms in).
+- [Map measure](components/map-measure.md): Measures a distance or an area on the map.
+- [Map measure panel](components/map-measure-panel.md): The legs of what `ox-map-measure` draws: Line or Area, the numbered points with the length of the leg to each (pointing at a row highlights its leg on the map, × removes the point), the total (an area with its perimeter), undo, redo and clear, and a hint of what to do next.
+- [Map place card](components/map-place-card.md): A place as a card: a compact one for a popup on the map, a full one for a side panel.
+- [Map place list](components/map-place-list.md): A list of places that moves with the map.
+- [Map reach](components/map-reach.md): How far one gets from a point in so many minutes (or metres): the start (click the map, or drag it), a travel mode and steps such as 5, 10 and 15 minutes, drawn as nested areas coloured near to far from the theme, with a legend.
+- [Map route](components/map-route.md): A route on the map: a line with an edge that keeps it apart from the basemap's roads, the alternatives beside it (a click chooses one, `selectedId` is two-way), the stops numbered or with icons, arrows that show the direction, and `progress`, which draws the part that is done paler.
+- [Map search](components/map-search.md): A search box for places and addresses.
+- [Map shell](components/map-shell.md): The layout of a map page: an icon rail, a side panel (a draggable bottom sheet on a phone), the map, an inspector on the right, a top and a status line.
+- [Map swipe](components/map-swipe.md): Two maps of the same place with a divider to drag: streets against aerial, then and now, a map with and without its layers.
+- [Map tool bar](components/map-tool-bar.md): The bar of the map tool in use, the way an editor shows its active tool: its name, its options (whatever you put inside: a mode switch, snapping, a slider), undo and redo, Cancel and Done, and under them one line of what to do next ("Click to add a point").
+- [Match pairs](components/match-pairs.md): Match the pairs: two columns, such as words and their translations, where you pick one item on each side (in either order).
+- [Media scrubber](components/media-scrubber.md): The seek bar of a player: a slider over a span of numbers (seconds, milliseconds), with the played part filled, optional stretches drawn on it (events, chapters) and a part that cannot be reached yet (the future of a live recording) hatched.
+- [Mention](components/mention.md): A text area that completes what follows a trigger character (`@` for people, `#` for tags) as you type: a list of matching options opens under the field, the Up and Down arrows choose, Enter or Tab insert, Escape closes it.
+- [Message composer](components/message-composer.md): A field for writing a message: it grows to `maxRows` lines, Enter sends (Shift+Enter is a new line) or, with `enterSends` off, Ctrl or Command with Enter; files are attached by the button, a paste or a drop, each with a preview (a picture shows a thumbnail) and a remove button, refused above `maxFileBytes`; a reply banner shows the message answered (Escape cancels it); `@` completes `people`.
+- [Message thread](components/message-thread.md): A message stream: messages in time order, the viewer's on the right and the others' on the left with their avatar, a divider per day and one where the new messages start, system notes in the middle.
+- [Milestone rail](components/milestone-rail.md): Milestones placed by date along one rail per group (a product, a team): a state icon with its name and colour, progress, a mark for today, and how many are done per group.
+- [Mini month](components/mini-month.md): The small month beside a calendar: browse months without moving the calendar, see which days it shows (a soft band) and which have something on them (a dot), and jump to a day.
+- [Name color](components/name-color.md): A colour a name always maps to, for an avatar with a label: the same name gets the same hue from the theme's palette, in light and dark and under every preset, so a person keeps their colour across pages.
+- [Nav rail](components/nav-rail.md): The app drawer: your logo, a link per app or section, a foot, and a button that folds it to icons.
+- [New items pill](components/new-items-pill.md): "N new" over the top of a scrolling list while newer items wait in a queue, as Mastodon and Instagram do: nothing is inserted until the reader asks (`onShow`), so the list never jumps while being read.
+- [Node editor](components/node-editor.md): A visual node editor: add nodes from a palette, drag them, drag from a node's output port onto another node to connect, select, delete; the graph is checked as you go (a cycle, an unconnected node).
+- [Notification list](components/notification-list.md): A notification list: newest first, grouped under Today, Yesterday and Earlier, with read and unread rows, a count, "mark all read" and a toggle per row.
+- [Page bar](components/page-bar.md): The bar over a pane (a list, an open item, a card): its title, what goes with it and its small controls, on an element of your own.
+- [Page layout](components/page-layout.md): The body of a page: a side column, an open item and the main part, each scrolling on its own, so the page never does.
+- [Pager stepper](components/pager-stepper.md): Previous, "2 of 3", next: steps through the versions of one thing (the answers to a prompt, the drafts of a document).
+- [Pan zoom](components/pan-zoom.md): A surface the viewer pans and zooms: drag the background, turn the wheel, pinch with two fingers, press `+` `-` `0` `F` (and the arrow keys when the surface itself has focus).
+- [Pan zoom minimap](components/pan-zoom-minimap.md): An overview of the whole world with the visible area framed, docked above the toolbar of `ox-pan-zoom`: press or drag on it to move the view there.
+- [Panorama viewer](components/panorama-viewer.md): A street-level picture: a 360° equirectangular panorama to look around in (drag, the arrow keys, wheel or +/− to zoom), or a flat photo shown whole.
+- [Period brush](components/period-brush.md): A histogram of buckets (one column each) with a selected period.
+- [Pivot](components/pivot.md): A pivot / crosstab: a `PivotResult` as a table, row keys down, column keys across, the aggregate in each cell with row, column and grand totals.
+- [Presence](components/presence.md): Presence on an avatar group: who is here, each person once, the first `max` shown and the rest folded into a `+3` that names them.
+- [Progress ring](components/progress-ring.md): How far something has come, as a ring: a course's progress, a weekly goal, a quota.
+- [Property editor](components/property-editor.md): A form built from a list of fields: text, number (bounds, decimals, unit), yes/no, a choice, a date, multi-line text and read-only rows; required marks, help, the default with a reset, and validation messages after a field is left (or at once with `showErrors`).
+- [Property list](components/property-list.md): A description list for a record: label and value rows under optional headings.
+- [Qr code](components/qr-code.md): A QR code for a link or a short text, drawn as one SVG path: no library, no canvas, no request (`encodeQr`, byte mode, level M by default).
+- [Query input](components/query-input.md): A search field where `status:open priority:high "free text"` becomes removable chips: ANDed, with `-` to exclude and `OR` and parentheses for groups (`optimus-ext/query` has the syntax).
+- [Recurrence editor](components/recurrence-editor.md): Edits how an event or job repeats, as a `RecurrenceRule | null` (`null` = does not repeat; see `recurrence.ts` for the rule and its `RRULE` and cron spellings).
+- [Reorder list](components/reorder-list.md): `oxReorderList` on a `cdkDropList` whose items are `cdkDrag`: the keyboard half of reordering.
+- [Row list](components/row-list.md): Takes the bullets and gaps off a list of rows: `<ul oxRowList>`.
+- [Saved views](components/saved-views.md): The saved views picker: a button naming the current view (*modified* when the page's state has moved away from it) that opens the list.
+- [Scheduler](components/scheduler.md): Draws what is inside an event: the block in the time grid, the pill in the month, the bar in the timeline, the row in the agenda.
+- [Scheduler agenda](components/scheduler-agenda.md): The agenda: the days on screen as a list, each with its events in order (all-day items first, then by start).
+- [Scheduler month](components/scheduler-month.md): The month view: six weeks of day cells, the first events of each day as small links and "+N more" for the rest.
+- [Scheduler time grid](components/scheduler-time-grid.md): The day, work-week and week views: a 24-hour time grid with a column per day, all-day items in a row above it, and each event a block at its time.
+- [Scheduler timeline](components/scheduler-timeline.md): The horizontal scheduler: a row per resource, time running left to right (a day by the hour, or a week of working days) and every booking a bar at its time.
+- [Scheduler year](components/scheduler-year.md): The year view: twelve small months side by side, each day tinted by how busy it is (none, one, two, three, four or more events), the shape of a year at a glance.
+- [Score breakdown](components/score-breakdown.md): An overall score and a bar per category out of a maximum, the highest bar marked: how a review site shows what a place is good at, or a rubric what a submission did well.
+- [Select grid](components/select-grid.md): A responsive grid of tiles with multi-select, which `DataView` does not have: a click selects one, Ctrl or ⌘ toggles, Shift selects a range; arrows move, Space toggles, Shift+Space selects the range, Ctrl+A selects all, Escape clears, Enter or a double click asks to open.
+- [Selection bar](components/selection-bar.md): The strip that appears while rows are selected: "3 of 120 selected", the page's actions for them (projected `p-button`s), "Select all 120" when asked, and "Clear selection".
+- [Settings layout](components/settings-layout.md): A settings page: a navigation of grouped sections and, beside it, the chosen section with a header that stays put while its body scrolls.
+- [Shortcuts](components/shortcuts.md): A page's keyboard shortcuts behind one small button: a panel of keys and what they do, instead of a line of text on the page.
+- [Side sheet](components/side-sheet.md): A panel beside what it belongs to (a map, a list): full height on a desktop, with « to fold it away; on a phone (`phone`) a bottom sheet over the frame that snaps to its title, half or nearly all of the frame, by dragging or tapping its handle or with the arrow keys.
+- [Signature pad](components/signature-pad.md): The drawing surface of a signature: draw with a mouse, finger or pen, undo a stroke, clear.
+- [Span waterfall](components/span-waterfall.md): A tree grid of spans: each row has the span's name beside a bar on one shared time axis, its duration, an error marked by icon and hatching, and the critical path (from the root, always into the child that ends last).
+- [Sparkline](components/sparkline.md): A word-sized trend: plain SVG, no chart library, so it fits a table cell or a line of text.
+- [Splitter](components/splitter.md): Three additions to `p-splitter`, each switched on by its own attribute: - `oxCollapsible`: a pane folds away (hidden, its size handed to a neighbour) and comes back at its last size.
+- [Stack trace](components/stack-trace.md): A stack trace, parsed (JavaScript, Java and Go shapes, see `parseStackTrace`): the message, then the frames with your code standing out and each run of library frames folded into one row that opens on demand.
+- [Stage progress](components/stage-progress.md): A pipeline's or rollout's ordered stages, each with its own status (icon, word and colour), duration and retries.
+- [Status matrix](components/status-matrix.md): Rows x columns of coloured status cells: a header row and a first column that stay put while the grid scrolls, a glyph and an optional value in every cell, a legend, and one selected cell.
+- [Stop list](components/stop-list.md): Stops one under the other, joined by a dotted line: a ring at the first, small rings between, a pin at the last, and the content of each stop is the caller's `<ng-template #stop>` (a field, a name with a remove button).
+- [Story paging](components/story-paging.md): Story-style paging on a Galleria, as phone apps page pictures: a tap on the right half goes to the next item, on the left half back; page bars along the top say where you are (filled up to the current item); left and right arrow keys do the same while the gallery has focus; and the new position is announced.
+- [Swatches](components/swatches.md): Pick one colour from a set, as a row of round swatches: one radio group, so Tab reaches the chosen swatch (or the first) and the arrow keys move the choice.
+- [Textarea max rows](components/textarea-max-rows.md): `oxMaxRows` on `<textarea pTextarea autoResize>`: grows with its text up to that many lines, then scrolls (a chat or comment composer).
+- [Threshold bars](components/threshold-bars.md): Bars for bounded things (resources, quotas, budgets): each with its threshold ticks, the exact value as text, an optional tiny trend (`ox-sparkline`) and, past a threshold, an icon and a word as well as the colour.
+- [Time range](components/time-range.md): The time range a page shows: a button that reads *Last hour · 08:42 – 09:42* and opens the presets (last 15 min, 1 h, 6 h, 24 h, 7 d, today) and a custom from/to (a date and a 24-hour time each, checked that the start comes first), with the time zone always on screen.
+- [Tool rail](components/tool-rail.md): A toolbar of tools, one of them active: an editor's Select, Hand, Pin, Line.
+- [Tour](components/tour.md): A guided walkthrough: one step at a time it dims the page, cuts out the part it is about and explains it in a card styled like Optimus's popover, beside the part: *Back*, *Next* (*Done* on the last) and *Skip*.
+- [Transcript](components/transcript.md): A transcript: timed lines under optional chapter headings, each with its time.
+- [Tree](components/tree.md): A tree after the WAI-ARIA tree pattern: folders, a database schema, nested navigation.
+- [Video player](components/video-player.md): A video with its own controls over the picture: play and pause (a click on the picture, Space or K), 10 seconds back and forward, the speed, mute, captions, full screen and a seek bar with the time.
+- [Vote](components/vote.md): Up and down arrows around a score, as forums draw it.
+- [Waveform](components/waveform.md): A seek slider drawn as a waveform: the peaks as bars, the played part highlighted, regions shaded with their labels and markers as dashed lines.
+- [Word bank](components/word-bank.md): Tiles under an answer line, the way language apps build a sentence.

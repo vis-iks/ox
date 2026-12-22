@@ -1,0 +1,26 @@
+{
+  "name": "optimus-ext",
+  "version": "0.0.0",
+  "description": "Components Optimus UI does not have yet, built the way Optimus builds its own, each one a future Optimus feature request (docs/research/optimus-extension-kit.md). Import from its entry points, optimus-ext/<name>.",
+  "private": true,
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "peerDependencies": {
+    "@angular/cdk": "^22.2.0",
+    "@angular/common": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/platform-browser": "^22.2.0",
+    "@openng/optimus-ui": "~2.0.2",
+    "@openng/optimus-ui-themes": "~2.0.2",
+    "maplibre-gl": "^6.9.0",
+    "rxjs": "~7.8.0"
+  },
+  "peerDependenciesMeta": {
+    "maplibre-gl": {
+      "optional": true
+    }
+  },
+  "sideEffects": false
+}

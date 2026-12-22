@@ -1,0 +1,31 @@
+/** Design tokens of `ox-nav-rail` and `oxNavItem` (`components.oxnavrail` in a preset), from semantic and primitive tokens only. */
+export const navRailTokens = {
+  root: {
+    width: '13.5rem',
+    compactWidth: '4.5rem',
+    background: '{content.background}',
+    borderColor: '{content.border.color}',
+    focusRingColor: '{primary.color}',
+    duration: '0.18s',
+    drawerZIndex: '40',
+    drawerShadow: '{overlay.modal.shadow}',
+  },
+  brand: { height: '4rem', padding: '0 1.25rem', gap: '0.75rem', fontSize: '1.05rem', fontWeight: '700' },
+  list: { padding: '0.75rem', gap: '0.125rem' },
+  item: {
+    padding: '0.45rem 0.75rem',
+    gap: '0.75rem',
+    borderRadius: '{border.radius.md}',
+    color: '{text.muted.color}',
+    fontSize: '0.9rem',
+    fontWeight: '500',
+    iconSize: '1.05rem',
+    hoverBackground: '{content.hover.background}',
+    hoverColor: '{text.color}',
+    activeBackground: '{highlight.background}',
+    activeColor: '{highlight.color}',
+    activeFontWeight: '700',
+  },
+  badge: { background: '{primary.color}', mix: '16%', color: '{text.color}', compactColor: '{primary.contrast.color}', fontSize: '0.6875rem' },
+  foot: { padding: '0 0.75rem 0.5rem' },
+};

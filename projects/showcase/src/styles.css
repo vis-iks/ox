@@ -1,0 +1,28 @@
+@import '@openng/icons/openng-icons.css';
+@import '@fontsource-variable/unbounded/index.css';
+
+:root { --p-font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+
+body {
+  margin: 0;
+  outline: none;
+  background: var(--p-surface-50);
+  color: var(--p-text-color);
+  font: 0.875rem/1.5 var(--p-font-family);
+}
+
+.app-dark body { background: var(--p-surface-950); }
+
+/*
+ * What the pages share, on the theme's own tokens. They are classes, because a rule on a bare element
+ * would also change the kit's components, whose styles sit in a layer.
+ */
+.nx-h2 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.nx-code { font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 0.8125em; }
+.nx-link { color: var(--p-primary-color); font-weight: 600; text-decoration: none; }
+.nx-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.nx-link:focus-visible { outline: var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color); outline-offset: var(--p-focus-ring-offset); }
+/* Tabs on the page itself instead of on a card. */
+.nx-tabs { --p-tabs-tablist-background: transparent; --p-tabs-tab-background: transparent; }
+/* A menu lines up with its button, so it needs no arrow to point at it. */
+.nx-menu.p-popover::before, .nx-menu.p-popover::after { display: none; }

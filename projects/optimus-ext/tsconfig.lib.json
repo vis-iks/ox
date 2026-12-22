@@ -1,0 +1,20 @@
+/* The extension kit's library build (`ng build optimus-ext`, ng-packagr). The app compiles it from
+ * source through the `optimus-ext/*` path in ../../tsconfig.json. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/optimus-ext",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": [],
+    /* ng-packagr maps `optimus-ext/<name>` to the entry points it has already built; the
+     * source paths of the app's tsconfig (the app kit's included) must not shadow that. */
+    "paths": {}
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial"
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"]
+}

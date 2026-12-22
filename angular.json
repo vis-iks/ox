@@ -1,0 +1,132 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "showcase": {
+      "projectType": "application",
+      "root": "projects/showcase",
+      "sourceRoot": "projects/showcase/src",
+      "prefix": "sc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/showcase/src/main.ts",
+            "index": "projects/showcase/src/index.html",
+            "tsConfig": "projects/showcase/tsconfig.app.json",
+            "outputPath": "dist/showcase",
+            "styles": [
+              "projects/showcase/src/styles.css"
+            ],
+            "assets": [
+              {
+                "glob": "maplibre-gl-{worker,shared}.mjs",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "/"
+              },
+              {
+                "glob": "maplibre-gl.css",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "/"
+              },
+              {
+                "glob": "manifest.json",
+                "input": "projects/optimus-ext/src/docs",
+                "output": "ext-docs"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/optimus-ext/src/docs",
+                "output": "llms"
+              },
+              {
+                "glob": "*.ts",
+                "input": "projects/optimus-ext/templates",
+                "output": "templates"
+              },
+              {
+                "glob": "*.ts",
+                "input": "projects/showcase/src/app/scenes",
+                "output": "scenes"
+              }
+            ],
+            "allowedCommonJsDependencies": []
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "showcase:build:production"
+            },
+            "development": {
+              "buildTarget": "showcase:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/showcase/tsconfig.spec.json",
+            "include": [
+              "**/*.spec.ts"
+            ],
+            "browsers": [
+              "chromiumHeadless"
+            ],
+            "buildTarget": "showcase:build:development"
+          }
+        }
+      }
+    },
+    "optimus-ext": {
+      "projectType": "library",
+      "root": "projects/optimus-ext",
+      "sourceRoot": "projects/optimus-ext/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/optimus-ext/src/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/optimus-ext/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/optimus-ext/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/optimus-ext/tsconfig.spec.json",
+            "include": [
+              "**/*.test.ts"
+            ],
+            "browsers": [
+              "chromiumHeadless"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

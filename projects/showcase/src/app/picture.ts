@@ -1,0 +1,3 @@
+/** A drawn view over the sea as an address, so the examples need no files. */
+export const picture = (hue: number): string =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue} 60% 45%)"/><stop offset="1" stop-color="hsl(${hue + 50} 75% 82%)"/></linearGradient></defs><rect width="600" height="400" fill="url(#s)"/><circle cx="430" cy="170" r="38" fill="hsl(${hue + 50} 90% 94%)"/><path d="M0 250Q90 205 190 240T400 232T600 246V400H0Z" fill="hsl(${hue} 40% 32%)"/><path d="M0 290H600V400H0Z" fill="hsl(${hue} 50% 24%)"/><path d="M230 296H380L360 322H250ZM280 296V262H335V296Z" fill="hsl(${hue + 50} 60% 92%)"/></svg>`)}`;
