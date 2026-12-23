@@ -1,4 +1,4 @@
-import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDropList, type DropListOrientation } from '@angular/cdk/drag-drop';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Optimus } from '@openng/optimus-ui/config';
@@ -10,10 +10,12 @@ interface Row {
   name: string;
 }
 
+let orientation: DropListOrientation = 'vertical';
+
 @Component({
   imports: [CdkDropList, CdkDrag, OxReorderList],
   template: `
-    <ul cdkDropList [oxReorderList]="ids()" (onReorder)="move($event)">
+    <ul cdkDropList [cdkDropListDisabled]="disabled()" [cdkDropListOrientation]="orientation" [oxReorderList]="ids()" (onReorder)="move($event)">
       @for (row of rows(); track row.id) {
         <li cdkDrag tabindex="0" [attr.data-reorder-label]="row.name">
           {{ row.name }} <button type="button" [attr.aria-label]="more"></button>
@@ -28,6 +30,8 @@ class Host {
     { id: 'b', name: 'Sauce' },
     { id: 'c', name: 'Cheese' },
   ]);
+  readonly orientation = orientation;
+  readonly disabled = signal(false);
   readonly more = 'more';
   readonly ids = () => this.rows().map((row) => row.id);
   readonly moves: ReorderMove[] = [];
@@ -72,6 +76,38 @@ describe('OxReorderList', () => {
     key(items(host)[0].querySelector('button')!, { key: 'End', altKey: true });
     await stable(fixture);
     expect(fixture.componentInstance.moves).toEqual([{ id: 'a', fromIndex: 0, toIndex: 2 }]);
+  });
+
+  it('leaves a disabled list as it is', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.disabled.set(true);
+    await stable(fixture);
+    const first = items(fixture.nativeElement as HTMLElement)[0];
+    expect(key(first, { key: 'ArrowDown', altKey: true })).toBe(true);
+    expect(fixture.componentInstance.moves).toEqual([]);
+  });
+
+  it.each([
+    ['vertical', [0, 60]],
+    ['horizontal', [40, 0]],
+    ['mixed', [40, 60]],
+  ] as const)('drags along a %s list', async (direction, moved) => {
+    orientation = direction;
+    const fixture = TestBed.createComponent(Host);
+    await stable(fixture);
+    const item = items(fixture.nativeElement as HTMLElement)[0];
+    const { left, top } = item.getBoundingClientRect();
+    const mouse = (type: string, target: EventTarget, x: number, y: number) => target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, buttons: 1, detail: 1, clientX: left + 5 + x, clientY: top + 5 + y }));
+    mouse('mousedown', item, 0, 0);
+    // The first move passes the CDK's threshold, the second is the drag.
+    mouse('mousemove', document, 10, 10);
+    mouse('mousemove', document, 40, 60);
+    await wait(50);
+    const preview = document.querySelector<HTMLElement>('.cdk-drag-preview')?.getBoundingClientRect();
+    expect([Math.round((preview?.left ?? NaN) - left), Math.round((preview?.top ?? NaN) - top)]).toEqual(moved);
+    mouse('mouseup', document, 40, 60);
+    await wait(50);
+    orientation = 'vertical';
   });
 
   it('ignores plain arrows, other modifiers and the edges', async () => {

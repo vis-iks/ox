@@ -139,6 +139,8 @@ const style =
   .ox-scheduler-time-grid-event-time,
   .ox-scheduler-time-grid-event-where { opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ox-scheduler-time-grid-icon { display: inline-flex; margin-right: 0.25rem; vertical-align: -2px; opacity: 0.85; line-height: 1; }
+  /* As tall as the event's text; the icon font sets 1rem on the icon itself. */
+  .ox-scheduler-time-grid-icon > .pi { font-size: inherit; }
   .ox-scheduler-time-grid-event-dragging { z-index: 3; outline: 1px solid dt('oxschedulertimegrid.dragOutlineColor'); outline-offset: -1px; cursor: grabbing; }
   .ox-scheduler-time-grid-resize { position: absolute; inset: auto 0 0; height: 6px; cursor: ns-resize; }
   .ox-scheduler-time-grid-event-background {

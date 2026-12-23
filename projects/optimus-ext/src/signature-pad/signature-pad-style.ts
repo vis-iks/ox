@@ -13,11 +13,13 @@ const style = `
   .ox-signature-pad-surface {
     position: relative;
     height: dt('oxsignaturepad.surface.height');
-    border: 1px dashed dt('oxsignaturepad.surface.border.color');
+    border: 1px solid dt('oxsignaturepad.surface.border.color');
     border-radius: dt('oxsignaturepad.surface.border.radius');
     background: dt('oxsignaturepad.surface.background');
+    transition: border-color dt('oxsignaturepad.surface.transition.duration');
     overflow: hidden;
   }
+  .ox-signature-pad:not(.p-disabled) .ox-signature-pad-surface:hover { border-color: dt('oxsignaturepad.surface.hover.border.color'); }
   .ox-signature-pad-compact .ox-signature-pad-surface {
     height: dt('oxsignaturepad.compact.height');
     max-width: dt('oxsignaturepad.compact.max.width');
@@ -43,23 +45,11 @@ const style = `
     border-bottom: 1px solid dt('oxsignaturepad.line.color');
     pointer-events: none;
   }
-  .ox-signature-pad-x {
-    position: absolute;
-    left: 0;
-    bottom: 0.125rem;
-    color: dt('oxsignaturepad.line.color');
-    font-size: 1rem;
-  }
   .ox-signature-pad-hint {
     position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 1rem 1.5rem;
+    inset-inline: 1.25rem;
+    bottom: 2.25rem;
     color: dt('oxsignaturepad.hint.color');
-    font-size: dt('oxsignaturepad.hint.font.size');
-    text-align: center;
     pointer-events: none;
   }
   .ox-signature-pad-actions {
@@ -86,7 +76,6 @@ const classes = {
   surface: 'ox-signature-pad-surface',
   canvas: 'ox-signature-pad-canvas',
   line: 'ox-signature-pad-line',
-  x: 'ox-signature-pad-x',
   hint: 'ox-signature-pad-hint',
   actions: 'ox-signature-pad-actions',
   srOnly: 'ox-signature-pad-sr-only',
@@ -107,7 +96,6 @@ export enum SignaturePadClasses {
   surface = 'ox-signature-pad-surface',
   canvas = 'ox-signature-pad-canvas',
   line = 'ox-signature-pad-line',
-  x = 'ox-signature-pad-x',
   hint = 'ox-signature-pad-hint',
   actions = 'ox-signature-pad-actions',
 }

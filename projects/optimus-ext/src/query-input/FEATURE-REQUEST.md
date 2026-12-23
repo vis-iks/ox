@@ -29,9 +29,9 @@ query model (`Query`, `parseQuery`, `formatQuery`, `filterRows`) is `optimus-ext
 
 **Method:** `focus()`. **Slots:** `oxQueryChip` (inside a chip's edit button; `$implicit` is the chip),
 `oxQuerySuggestion` (inside an option; `$implicit` and `active`); both also inputs (`chipTemplate`, `suggestionTemplate`).
-**Pure, exported:** `querySuggestions`, `queryChips`, `lastWord`, `isBalanced`, `endsWithTerm`.
-**Pass-through sections:** `host`, `root`, `box`, `icon`, `chips`, `chip`, `warning`, `chipText`, `remove`, `field`, `clear`, `list`, `option`, `optionLabel`, `optionDetail`.
-**Tokens:** `oxqueryinput.*` (`root.minHeight` lets an app line the box up with its other fields).
+**Pure, exported:** `querySuggestions`, `queryChips`, `queryChipParts` (a chip's text as fields, operators and values), `lastWord`, `isBalanced`, `endsWithTerm`.
+**Pass-through sections:** `host`, `root`, `box`, `icon`, `content`, `chips`, `chip`, `warning`, `chipText`, `remove`, `field`, `clear`, `list`, `option`, `optionLabel`, `optionDetail`.
+**Tokens:** `oxqueryinput.*`: `root` (a form field), `icon`, `clear`, `button`, `chip`, `negated`, `unknown`, `list`, `option`, `detail`.
 **Translation:** top level `oxQueryInputPlaceholder`, `oxQueryInputUnknown` (`{field}`); `aria.oxQueryInputLabel`, `oxQueryInputChips`, `oxQueryInputEdit` (`{filter}`), `oxQueryInputRemove` (`{filter}`), `oxQueryInputClear`, `oxQueryInputSuggestions`.
 
 ## Accessibility
@@ -40,7 +40,7 @@ query model (`Query`, `parseQuery`, `formatQuery`, `filterRows`) is `optimus-ext
   `aria-autocomplete="list"`); focus stays in the field while the arrow keys walk the options.
 - Every chip has two real buttons with names that include its text (*Edit filter status:open*, *Remove filter
   status:open*); the chips are a labelled list; Backspace in the empty field takes the last chip back.
-- A chip naming an unknown field has a warning icon that is an image with a name, not only a tooltip and a dashed border.
+- A chip naming an unknown field has a warning icon that is an image with a name, not only a tooltip and a colour.
 - Escape closes the list, then empties the text; Tab takes the highlighted suggestion.
 
 ## Presets

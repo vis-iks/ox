@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
 import { OxLightbox, OxLightboxActions, OxLightboxInfo, OxLightboxMedia, type LightboxItem } from 'optimus-ext/lightbox';
 
@@ -22,7 +22,7 @@ const ITEMS: readonly LightboxItem[] = ['Harbour', 'Market', 'Station', 'Bridge'
 
 /**
  * Basic
- * Open it to browse: arrows, Home and End, or a swipe; the wheel, + and − or a pinch zoom; double click for the picture's own pixels; drag to pan; P starts a slideshow; I toggles the info; Escape closes.
+ * Open it to browse: arrows, Home and End, or a swipe; the wheel, + and − or a pinch zoom; double click for the picture's own pixels; drag to pan; I toggles the info; Escape closes.
  */
 @Component({
   selector: 'ox-demo-lightbox-basic',
@@ -40,26 +40,33 @@ export class LightboxBasicDemo {
 
 /**
  * Slideshow
- * A slideshow moves on by itself every few seconds (the clock button changes the interval); `slideshow` and `interval` are two-way, and it stops when the viewer closes.
+ * The page plays it: a button in the bar (`oxLightboxActions`), and a timer that moves `index` on.
  */
 @Component({
   selector: 'ox-demo-lightbox-slideshow',
-  imports: [Button, OxLightbox],
+  imports: [Button, OxLightbox, OxLightboxActions],
   template: `
-    <p-button label="Start the slideshow" icon="pi pi-play-circle" (onClick)="start()" />
-    <ox-lightbox [items]="items" [(index)]="index" [(open)]="open" [(slideshow)]="slideshow" [(interval)]="interval" [infoOpen]="false" />
-    <p>Interval: {{ interval() }} seconds. Running: {{ slideshow() ? 'yes' : 'no' }}.</p>
+    <p-button label="Open the viewer" icon="pi pi-window-maximize" (onClick)="open.set(true)" />
+    <ox-lightbox [items]="items" [(index)]="index" [(open)]="open" [infoOpen]="false" (onClose)="playing.set(false)">
+      <ng-template oxLightboxActions>
+        <p-button [icon]="playing() ? 'pi pi-pause' : 'pi pi-play'" [label]="playing() ? 'Pause' : 'Play'" severity="secondary" [text]="true" size="small" (onClick)="playing.set(!playing())" />
+      </ng-template>
+    </ox-lightbox>
   `,
 })
 export class LightboxSlideshowDemo {
   readonly items = ITEMS;
   readonly index = signal(0);
   readonly open = signal(false);
-  readonly slideshow = signal(false);
-  readonly interval = signal(3);
-  start(): void {
-    this.open.set(true);
-    this.slideshow.set(true);
+  readonly playing = signal(false);
+
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.playing()) return;
+      const next = (this.index() + 1) % ITEMS.length;
+      const timer = setTimeout(() => this.index.set(next), 3000);
+      onCleanup(() => clearTimeout(timer));
+    });
   }
 }
 

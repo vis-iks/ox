@@ -63,7 +63,7 @@ export class CommandPaletteDialogDemo {
 
 ## Inline, answered by you
 
-`inline` draws just the panel in the page. With `filter` off the palette only reports the text (`onSearch`); you answer with new `groups`, from a server say, and `loading` while you wait. Results come in batches.
+`inline` draws just the panel in the page. With `filter` off the palette only reports the text (`onSearch`); you answer with new `groups`, from a server say, and `loading` while you wait.
 
 ```typescript
 import { Component, signal } from '@angular/core';
@@ -72,32 +72,25 @@ import { OxCommandPalette, type PaletteGroup } from 'optimus-ext/command-palette
 @Component({
   selector: 'ox-demo-command-palette-inline',
   imports: [OxCommandPalette],
-  template: `<ox-command-palette inline [filter]="false" [groups]="groups()" [loading]="loading()" [debounceMs]="200" [batch]="4" [total]="total()" showCount placeholder="Search the archive" (onSearch)="search($event)" (onMore)="more($event)" style="max-width: 36rem" />`,
+  template: `<ox-command-palette inline [filter]="false" [groups]="groups()" [loading]="loading()" [debounceMs]="200" placeholder="Search the archive" (onSearch)="search($event)" style="max-width: 36rem" />`,
 })
 export class CommandPaletteInlineDemo {
   readonly groups = signal<readonly PaletteGroup[]>([]);
   readonly loading = signal(false);
-  readonly total = signal<number | null>(null);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   search(text: string): void {
     clearTimeout(this.timer);
     if (!text) {
       this.groups.set([]);
-      this.total.set(null);
       return;
     }
     this.loading.set(true);
     this.timer = setTimeout(() => {
-      const items = Array.from({ length: 10 }, (_, index) => ({ id: `${text}-${index}`, label: `${text} ${index + 1}`, detail: 'Archive', icon: 'pi pi-file' }));
+      const items = Array.from({ length: 6 }, (_, index) => ({ id: `${text}-${index}`, label: `${text} ${index + 1}`, detail: 'Archive', icon: 'pi pi-file' }));
       this.groups.set([{ id: 'archive', label: 'Archive', items }]);
-      this.total.set(items.length);
       this.loading.set(false);
     }, 400);
-  }
-
-  more(shown: number): void {
-    void shown;
   }
 }
 ```
@@ -153,7 +146,7 @@ export class CommandPaletteSlotsDemo {
 - Combobox pattern: the field is `role="combobox"` with `aria-controls` and `aria-activedescendant`; focus stays in the field while arrows, Home and End walk the options (wrapping), Enter picks.
 - The dialog is `role="dialog"` with `aria-modal`, traps focus, closes on Escape and the backdrop, and returns focus to where it was.
 - Items with an `href` are real `<a>` links, so middle-click and Ctrl/⌘-click work; Ctrl/⌘ Enter opens a new tab and leaves the palette open.
-- Groups are `role="group"` labelled by their heading; the result count and the loading line are `role="status"`.
+- Groups are `role="group"` labelled by their heading; the loading line is `role="status"`.
 - The match highlight is a `<mark>` with a colour and weight, not colour alone.
 
 ## API
@@ -166,15 +159,13 @@ A search over groups of items: type, walk the results with the arrow keys, Enter
 no apps, router or data: it takes `groups` (and `recent` items for when nothing is typed), filters
 them itself or, with `filter` off, reports the typed text (`onSearch`) for you to answer with new
 `groups`, from a server say, with `loading` while it waits. Items with an `href` are real links.
-Long results come in batches (`batch`). It is a dialog of its own (`[(visible)]`: the backdrop, a
-trapped focus, Escape to close, focus back where it was) or, with `inline`, just the panel.
+It is a dialog of its own (`[(visible)]`: the backdrop, a trapped focus, Escape to close, focus back where it was) or, with `inline`, just the panel.
 
 #### Inputs
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `autofocus` | `boolean` | `false` | Puts the caret in the field when an inline palette is drawn; a dialog always does. |
-| `batch` | `number \| null` | - | How many results show at first and with each press of the button; all of them when `null`. |
 | `closeOnPick` | `boolean` | `true` | Whether picking an item closes the dialog. |
 | `debounceMs` | `number` | `0` | How long to wait after typing before `onSearch`, in milliseconds. |
 | `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
@@ -191,9 +182,7 @@ trapped focus, Escape to close, focus back where it was) or, with `inline`, just
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
 | `query` | `string` | `''` | The typed text; two-way, so it can start filled. Two-way: `[(query)]`. |
 | `recent` | `readonly PaletteItem[]` | `[]` | Items offered while nothing is typed, under their own heading, before the groups. |
-| `showCount` | `boolean` | `false` | Shows a line with the number of results above the list once something is typed. |
 | `texts` | `Partial<CommandPaletteTexts>` | `{}` | Words of your own over the translation's. |
-| `total` | `number \| null` | - | How many results there are in all, when more than `groups` holds (a server's count). |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
 | `visible` | `boolean` | `false` | Whether the dialog is open; two-way. Ignored when `inline`. Two-way: `[(visible)]`. |
 
@@ -202,7 +191,6 @@ trapped focus, Escape to close, focus back where it was) or, with `inline`, just
 | Name | Payload | Description |
 |---|---|---|
 | `onClose` | `void` | The palette asks to close: Escape, a click on the backdrop, or a pick when `closeOnPick`. A dialog has set `visible` to `false` already. |
-| `onMore` | `number` | More results were asked for: the number now shown. Load more of them when `groups` holds fewer. |
 | `onPick` | `PalettePick` | An item was picked, by click or Enter. |
 | `onSearch` | `string` | The typed text, trimmed, after `debounceMs`; also once at the start. Answer it with new `groups`. |
 
@@ -238,25 +226,22 @@ Draws the footer, in place of the hint about the keys.
 
 | Name | Signature | Description |
 |---|---|---|
-| `countItems` | `(groups: readonly PaletteGroup[]): number` | How many items there are in all. |
 | `filterGroups` | `(groups: readonly PaletteGroup[], query: string): readonly PaletteGroup[]` | Keeps the items that match the typed text, best match first within a group, and drops groups with none left. An empty text keeps everything in the given order. |
 | `highlightParts` | `(text: string, query: string): readonly HighlightPart[]` | A label cut into pieces, the ones that match a typed word marked. Matching ignores case and accents, so the pieces always join back into `text`. |
 | `paletteKeyTarget` | `(current: number, count: number, key: string): number \| null` | The position after a key press: arrows wrap, Home and End jump; `null` for any other key. |
-| `paletteSections` | `(groups: readonly PaletteGroup[], limit?: number \| null): readonly PaletteSection[]` | The groups as sections with numbered rows, cut after `limit` items (all when `null`); empty groups are left out. |
+| `paletteSections` | `(groups: readonly PaletteGroup[]): readonly PaletteSection[]` | The groups as sections with numbered rows; empty groups are left out. |
 | `queryWords` | `(query: string): readonly string[]` | The words of a typed text, lower case and without accents, the way items are compared. |
 | `scoreItem` | `(item: PaletteItem, words: readonly string[]): number` | How well an item matches every typed word, `0` for no match: a label that starts with the text beats one with a word that starts with it, then one that contains it, then the detail and the keywords. Every word has to match somewhere. |
 
 ### CommandPaletteTexts
 
-The words of `ox-command-palette`, already translated; `{query}` and `{count}` are filled in.
+The words of `ox-command-palette`, already translated; `{query}` is filled in.
 
 | Name | Type | Description |
 |---|---|---|
 | `placeholder` | `string` | The search field's placeholder. |
 | `empty` | `string` | What shows when nothing matches; `{query}` is the typed text. |
 | `loading` | `string` | What shows while `loading`. |
-| `count` | `string` | The line above the results when `showCount` is on; `{count}`. |
-| `more` | `string` | The button that shows the next batch. |
 | `recent` | `string` | The heading over `recent` items. |
 | `keys` | `string` | The hint in the footer. |
 | `esc` | `string` | The Esc key cap beside the field. |
@@ -351,14 +336,12 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Key | Default |
 |---|---|
-| `oxCommandPaletteCount` | {count} results |
 | `oxCommandPaletteEmpty` | Nothing matches “{query}”. |
 | `oxCommandPaletteEsc` | Esc |
 | `oxCommandPaletteKeys` | ↑ ↓ to move · Enter to open · Esc to close |
 | `oxCommandPaletteLabel` | Command palette |
 | `oxCommandPaletteList` | Results |
 | `oxCommandPaletteLoading` | Searching… |
-| `oxCommandPaletteMore` | Show more results |
 | `oxCommandPalettePlaceholder` | Search… |
 | `oxCommandPaletteRecent` | Recent |
 
@@ -374,7 +357,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `searchIcon` | `Record<string, unknown>` | Used to pass attributes to the search icon's DOM element. |
 | `input` | `Record<string, unknown>` | Used to pass attributes to the input's DOM element. |
 | `esc` | `Record<string, unknown>` | Used to pass attributes to the esc's DOM element. |
-| `summary` | `Record<string, unknown>` | Used to pass attributes to the summary's DOM element. |
 | `list` | `Record<string, unknown>` | Used to pass attributes to the list's DOM element. |
 | `group` | `Record<string, unknown>` | Used to pass attributes to the group's DOM element. |
 | `heading` | `Record<string, unknown>` | Used to pass attributes to the heading's DOM element. |
@@ -387,7 +369,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `shortcut` | `Record<string, unknown>` | Used to pass attributes to the shortcut's DOM element. |
 | `empty` | `Record<string, unknown>` | Used to pass attributes to the empty's DOM element. |
 | `loading` | `Record<string, unknown>` | Used to pass attributes to the loading's DOM element. |
-| `more` | `Record<string, unknown>` | Used to pass attributes to the more's DOM element. |
 | `footer` | `Record<string, unknown>` | Used to pass attributes to the footer's DOM element. |
 
 ## Theming
@@ -402,7 +383,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-command-palette-search` | Class name of the search element |
 | `ox-command-palette-input` | Class name of the input element |
 | `ox-command-palette-esc` | Class name of the esc element |
-| `ox-command-palette-summary` | Class name of the summary element |
 | `ox-command-palette-list` | Class name of the list element |
 | `ox-command-palette-heading` | Class name of the heading element |
 | `ox-command-palette-option` | Class name of the option element |
@@ -414,7 +394,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-command-palette-shortcut` | Class name of the shortcut element |
 | `ox-command-palette-empty` | Class name of the empty element |
 | `ox-command-palette-loading` | Class name of the loading element |
-| `ox-command-palette-more` | Class name of the more element |
 | `ox-command-palette-footer` | Class name of the footer element |
 
 ### Design Tokens

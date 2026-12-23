@@ -76,6 +76,8 @@ const style = `
     font-size: 0.85rem;
     cursor: pointer;
   }
+  /* The icon font sets 1rem on the icon itself. */
+  .ox-nav-rail-toggle > .pi { font-size: inherit; }
   .ox-nav-rail-toggle:hover { background: dt('oxnavrail.item.hoverBackground'); }
   .ox-nav-item {
     position: relative;

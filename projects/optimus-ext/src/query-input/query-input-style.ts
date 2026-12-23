@@ -5,89 +5,156 @@ import { queryInputTokens } from './query-input-tokens';
 /** The CSS of `ox-query-input`, in Optimus's form: classes named per element, values as `dt()` tokens. */
 const style = `
   .ox-query-input { display: block; position: relative; min-width: 0; }
+  /* The field of p-autocomplete with several values: its padding, its chips and its focus. */
   .ox-query-input-box {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: dt('oxqueryinput.root.gap');
+    align-items: flex-start;
     box-sizing: border-box;
-    min-height: dt('oxqueryinput.root.minHeight');
-    padding: dt('oxqueryinput.root.padding');
-    border: 1px solid dt('oxqueryinput.root.borderColor');
-    border-radius: dt('oxqueryinput.root.borderRadius');
-    background: dt('oxqueryinput.root.background');
+    border: 1px solid dt('oxqueryinput.border.color');
+    border-radius: dt('oxqueryinput.border.radius');
+    background: dt('oxqueryinput.background');
+    box-shadow: dt('oxqueryinput.shadow');
+    color: dt('oxqueryinput.color');
+    outline-color: transparent;
+    transition: border-color dt('oxqueryinput.transition.duration'), outline-color dt('oxqueryinput.transition.duration'), box-shadow dt('oxqueryinput.transition.duration');
     cursor: text;
   }
-  .ox-query-input-focused { border-color: dt('oxqueryinput.root.focusBorderColor'); outline: 2px solid dt('oxqueryinput.root.focusRingColor'); outline-offset: -1px; }
-  .ox-query-input-icon { color: dt('oxqueryinput.icon.color'); font-size: dt('oxqueryinput.icon.fontSize'); }
+  .ox-query-input-box:hover { border-color: dt('oxqueryinput.hover.border.color'); }
+  .ox-query-input-box.ox-query-input-focused {
+    border-color: dt('oxqueryinput.focus.border.color');
+    box-shadow: dt('oxqueryinput.focus.ring.shadow');
+    outline: dt('oxqueryinput.focus.ring.width') dt('oxqueryinput.focus.ring.style') dt('oxqueryinput.focus.ring.color');
+    outline-offset: dt('oxqueryinput.focus.ring.offset');
+  }
+  /* The icon and the clear button stay on the first line, however many lines of chips there are. */
+  .ox-query-input-icon,
+  .ox-query-input-clear {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: calc(1lh + 1.75 * dt('oxqueryinput.padding.y'));
+    color: dt('oxqueryinput.icon.color');
+  }
+  .ox-query-input-icon { padding-inline-start: dt('oxqueryinput.padding.x'); }
+  .ox-query-input-icon svg,
+  .ox-query-input-clear svg { width: dt('oxqueryinput.icon.size'); height: dt('oxqueryinput.icon.size'); }
+  .ox-query-input-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(dt('oxqueryinput.padding.y') / 2);
+    min-width: 0;
+    padding: calc(dt('oxqueryinput.padding.y') / 2) dt('oxqueryinput.padding.y');
+  }
   .ox-query-input-chips { display: contents; margin: 0; padding: 0; list-style: none; }
   .ox-query-input-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.125rem;
     max-width: 100%;
-    padding-inline-start: 0.5rem;
-    border: 1px solid transparent;
-    border-radius: dt('oxqueryinput.chip.borderRadius');
+    border-radius: dt('oxqueryinput.chip.border.radius');
     background: dt('oxqueryinput.chip.background');
     color: dt('oxqueryinput.chip.color');
-    font-family: dt('oxqueryinput.chip.fontFamily');
-    font-size: dt('oxqueryinput.chip.fontSize');
   }
-  .ox-query-input-chip-negated { border-color: dt('oxqueryinput.chip.negatedBorderColor'); background: dt('oxqueryinput.chip.negatedBackground'); }
-  .ox-query-input-chip-group { border-color: dt('oxqueryinput.chip.groupBorderColor'); }
-  .ox-query-input-chip-unknown { border-style: dashed; border-color: dt('oxqueryinput.chip.unknownBorderColor'); }
-  .ox-query-input-warning { color: dt('oxqueryinput.chip.unknownColor'); font-size: 0.6875rem; }
+  .ox-query-input-chip-negated { background: dt('oxqueryinput.negated.background'); color: dt('oxqueryinput.negated.color'); }
+  .ox-query-input-chip-unknown { background: dt('oxqueryinput.unknown.background'); color: dt('oxqueryinput.unknown.color'); }
+  .ox-query-input-warning { display: inline-flex; padding-inline-start: dt('oxqueryinput.chip.padding.x'); }
+  .ox-query-input-warning svg { width: dt('oxqueryinput.icon.size'); height: dt('oxqueryinput.icon.size'); }
   .ox-query-input-chip-text,
   .ox-query-input-remove,
-  .ox-query-input-clear { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .ox-query-input-clear { border: 0; background: transparent; outline-color: transparent; cursor: pointer; }
+  .ox-query-input-chip-text {
+    overflow: hidden;
+    padding: calc(dt('oxqueryinput.padding.y') * 0.375) 0 calc(dt('oxqueryinput.padding.y') * 0.375) dt('oxqueryinput.chip.padding.x');
+    border-radius: inherit;
+    color: inherit;
+    font: inherit;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+  .ox-query-input-warning + .ox-query-input-chip-text { padding-inline-start: 0.375rem; }
+  .ox-query-input-chip-field,
+  .ox-query-input-chip-operator { opacity: dt('oxqueryinput.chip.field.opacity'); }
+  .ox-query-input-remove {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    align-self: stretch;
+    padding: 0 0.5rem;
+    border-radius: inherit;
+    color: inherit;
+    opacity: dt('oxqueryinput.chip.field.opacity');
+  }
+  .ox-query-input-remove:hover,
+  .ox-query-input-remove:focus-visible { opacity: 1; }
+  .ox-query-input-remove svg { width: dt('oxqueryinput.chip.remove.size'); height: dt('oxqueryinput.chip.remove.size'); }
   .ox-query-input-chip-text:focus-visible,
   .ox-query-input-remove:focus-visible,
-  .ox-query-input-clear:focus-visible { outline: 2px solid dt('oxqueryinput.root.focusRingColor'); outline-offset: 1px; }
-  .ox-query-input-chip-text { overflow: hidden; padding: 0.125rem 0; text-overflow: ellipsis; white-space: nowrap; }
-  .ox-query-input-remove { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 50%; font-size: 0.625rem; }
-  .ox-query-input-remove:hover { background: dt('oxqueryinput.option.focusBackground'); }
+  .ox-query-input-clear:focus-visible {
+    box-shadow: dt('oxqueryinput.button.focus.ring.shadow');
+    outline: dt('oxqueryinput.button.focus.ring.width') dt('oxqueryinput.button.focus.ring.style') dt('oxqueryinput.button.focus.ring.color');
+    outline-offset: -1px;
+  }
   .ox-query-input-field {
-    flex: 1 1 8rem;
-    min-width: 6rem;
-    padding: 0;
+    /* As wide as what is typed, so an empty field does not take a line of its own after the last chip. */
+    field-sizing: content;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 1rem;
+    max-width: 100%;
+    margin: 0;
+    padding: calc(dt('oxqueryinput.padding.y') * 0.375) 0;
     border: 0;
     outline: none;
     background: transparent;
-    color: dt('oxqueryinput.root.color');
+    color: inherit;
     font: inherit;
-    font-size: dt('oxqueryinput.root.fontSize');
-    line-height: normal;
+    text-overflow: ellipsis;
   }
-  .ox-query-input-field::placeholder { color: dt('oxqueryinput.root.placeholderColor'); }
-  .ox-query-input-clear { margin-inline-start: auto; padding: 0.125rem; color: dt('oxqueryinput.icon.color'); }
-  .ox-query-input-clear:hover { color: dt('oxqueryinput.root.color'); }
-  /* In a CDK overlay on the page's body: the overlay pane places it, it scrolls when long. */
+  .ox-query-input-field::placeholder { color: dt('oxqueryinput.placeholder.color'); opacity: 1; }
+  /* The font as well: the height is a line of the field's text, and a button has a smaller font of its own. */
+  .ox-query-input-clear { width: dt('oxqueryinput.clear.width'); padding: 0; font: inherit; border-radius: dt('oxqueryinput.border.radius'); }
+  .ox-query-input-clear:hover { color: dt('oxqueryinput.color'); }
+  /* The overlay of p-select. In a CDK overlay on the page's body: the overlay pane places it, it scrolls when long. */
   .ox-query-input-list {
+    display: flex;
+    flex-direction: column;
+    gap: dt('oxqueryinput.list.gap');
     box-sizing: border-box;
-    max-height: dt('oxqueryinput.list.maxHeight');
+    width: 100%;
+    max-height: dt('oxqueryinput.list.max.height');
     margin: 0;
     padding: dt('oxqueryinput.list.padding');
     overflow-y: auto;
-    border: 1px solid dt('oxqueryinput.list.borderColor');
-    border-radius: dt('oxqueryinput.list.borderRadius');
+    border: 1px solid dt('oxqueryinput.list.border.color');
+    border-radius: dt('oxqueryinput.list.border.radius');
     background: dt('oxqueryinput.list.background');
     box-shadow: dt('oxqueryinput.list.shadow');
+    color: dt('oxqueryinput.list.color');
     list-style: none;
   }
-  .ox-query-input-option { display: flex; justify-content: space-between; gap: 1rem; padding: dt('oxqueryinput.option.padding'); border-radius: 4px; font-size: dt('oxqueryinput.option.fontSize'); cursor: pointer; }
+  .ox-query-input-option {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: dt('oxqueryinput.option.padding');
+    border-radius: dt('oxqueryinput.option.border.radius');
+    cursor: pointer;
+  }
   .ox-query-input-option:hover,
-  .ox-query-input-option-active { background: dt('oxqueryinput.option.focusBackground'); }
-  .ox-query-input-option-active { box-shadow: inset 2px 0 0 dt('oxqueryinput.option.activeColor'); }
-  .ox-query-input-option-label { font-family: dt('oxqueryinput.chip.fontFamily'); }
-  .ox-query-input-option-value { font-family: inherit; }
-  .ox-query-input-option-detail { color: dt('oxqueryinput.detail.color'); }
+  .ox-query-input-option-active { background: dt('oxqueryinput.option.focus.background'); color: dt('oxqueryinput.option.focus.color'); }
+  .ox-query-input-option-detail { color: dt('oxqueryinput.detail.color'); font-size: dt('oxqueryinput.detail.font.size'); }
 `;
 
 const classes = {
   root: 'ox-query-input p-component',
   box: ({ focused }: { focused: boolean }) => ['ox-query-input-box', { 'ox-query-input-focused': focused }],
   icon: 'ox-query-input-icon',
+  content: 'ox-query-input-content',
   chips: 'ox-query-input-chips',
   chip: ({ chip }: { chip: { negated: boolean; group: boolean; unknown: readonly string[] } }) => [
     'ox-query-input-chip',
@@ -95,6 +162,7 @@ const classes = {
   ],
   warning: 'ox-query-input-warning',
   chipText: 'ox-query-input-chip-text',
+  chipPart: ({ kind }: { kind: 'field' | 'operator' | 'value' }) => `ox-query-input-chip-${kind}`,
   remove: 'ox-query-input-remove',
   field: 'ox-query-input-field',
   clear: 'ox-query-input-clear',
@@ -117,10 +185,14 @@ export enum QueryInputClasses {
   root = 'ox-query-input',
   box = 'ox-query-input-box',
   icon = 'ox-query-input-icon',
+  content = 'ox-query-input-content',
   chips = 'ox-query-input-chips',
   chip = 'ox-query-input-chip',
   warning = 'ox-query-input-warning',
   chipText = 'ox-query-input-chip-text',
+  chipField = 'ox-query-input-chip-field',
+  chipOperator = 'ox-query-input-chip-operator',
+  chipValue = 'ox-query-input-chip-value',
   remove = 'ox-query-input-remove',
   field = 'ox-query-input-field',
   clear = 'ox-query-input-clear',

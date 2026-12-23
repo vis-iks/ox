@@ -9,13 +9,13 @@
 //
 // What it reads, per entry point: the classes, their inputs, outputs, templates and doc comments
 // (TypeScript's checker, inherited inputs included), `<Name>PassThrough`, `<Name>Classes`, the tokens
-// in `<name>-tokens.ts`, the translation keys, the demos in `demos/<name>.ts` and the Accessibility section
+// in each `…-tokens.ts`, the translation keys, the demos in `demos/<name>.ts` and the Accessibility section
 // of `FEATURE-REQUEST.md`. A missing piece is a problem it reports, not a gap in the docs.
 //
 // `npm run ext:docs -- --check` changes nothing and exits 1 when an output is stale (`make lint`).
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
@@ -362,11 +362,18 @@ function enumClasses(symbol) {
 const SKIPPED = /^(colorscheme|light|dark|root|common|states|extend|css)$/i;
 
 async function tokensOf(entry) {
-  const file = join(src, entry, `${entry}-tokens.ts`);
-  if (!existsSync(file)) return undefined;
+  const files = readdirSync(join(src, entry)).filter((file) => file.endsWith('-tokens.ts'));
+  // The component the entry is named after first, then the ones that go with it.
+  files.sort((a, b) => Number(b === `${entry}-tokens.ts`) - Number(a === `${entry}-tokens.ts`) || a.localeCompare(b));
+  const rows = [];
+  for (const file of files) rows.push(...(await tokensIn(join(src, entry, file), basename(file, '-tokens.ts'))));
+  return rows.length ? rows : undefined;
+}
+
+async function tokensIn(file, name) {
   const code = ts.transpileModule(read(file), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
   const tokens = Object.values(await import(`data:text/javascript,${encodeURIComponent(code)}`)).find((v) => v && typeof v === 'object');
-  const component = `ox${entry.replaceAll('-', '')}`;
+  const component = `ox${name.replaceAll('-', '')}`;
   const rows = new Map();
   const walk = (node, path) => {
     for (const [key, value] of Object.entries(node)) {

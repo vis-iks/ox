@@ -123,7 +123,8 @@ export class ShellFocus {
   }
 
   private focusTitle(panel: ShellPanel): void {
-    const title = this.host.querySelector(`${PANEL_SELECTORS[panel]} .ox-side-sheet-title`);
+    // A head of your own has no title: then the panel itself, so that the next Tab is in it.
+    const title = this.host.querySelector(`${PANEL_SELECTORS[panel]} .ox-side-sheet-title`) ?? this.host.querySelector(PANEL_SELECTORS[panel]);
     if (focusable(title)) title.focus();
   }
 

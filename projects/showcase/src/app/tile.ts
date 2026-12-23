@@ -5,7 +5,7 @@ import { SceneView } from './scene-view';
 import { sceneOf } from './scenes';
 
 /** These answer keys pressed anywhere on their page, or cover it, so each gets a page of its own. */
-const FRAMED = new Set('app-shell command-palette frame-player lightbox map-draw map-measure map-shell map-tool-bar shortcuts tour'.split(' '));
+const FRAMED = new Set('app-shell command-palette lightbox map-draw map-measure map-shell map-tool-bar shortcuts tour'.split(' '));
 
 /** A component in the catalogue: to look at, loaded when it comes near the screen. */
 @Component({

@@ -118,6 +118,8 @@ const style = `
     cursor: pointer;
     opacity: 0;
   }
+  /* The icon font sets 1rem on the icon itself. */
+  .ox-diff-plus > .pi { font-size: inherit; }
   .ox-diff-side:hover .ox-diff-plus, .ox-diff-plus:focus-visible { opacity: 1; }
   .ox-diff-plus:focus-visible {
     outline: dt('oxdiff.fold.focus.ring.width') dt('oxdiff.fold.focus.ring.style') dt('oxdiff.fold.focus.ring.color');

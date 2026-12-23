@@ -1,3 +1,6 @@
+import { stripAnsi } from './log-viewer-ansi';
+import { matchesQuery } from './log-viewer-text';
+
 /** The levels a line may have, least to most severe. */
 export const LOG_LEVELS = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
@@ -15,9 +18,11 @@ export const LOG_LEVEL_ICONS: Readonly<Record<LogLevel, string>> = {
 /** What a line needs to be shown; extra properties stay on it and reach `value` and the templates. */
 export interface LogViewerEntry {
   readonly id: string;
-  /** ISO 8601 instant. */
-  readonly time: string;
-  readonly level: LogLevel;
+  /** ISO 8601 instant, if known; without any the time column is left out. */
+  readonly time?: string;
+  /** How severe it is, if known; without any the level column is left out. */
+  readonly level?: LogLevel;
+  /** The text; ANSI colour codes in it are drawn as tones of the theme. */
   readonly message: string;
 }
 
@@ -34,47 +39,18 @@ export interface LogViewerColumn {
   readonly minWidth?: number;
   /** Draws the text in the accent colour instead of the muted one. */
   readonly accent?: boolean;
-  /** What it sorts by, for a column whose text does not sort well (a duration, a size); its text when absent. */
-  readonly sortValue?: (entry: LogViewerEntry) => string | number;
-  /** `false` leaves its filter out: a column where nearly every line has a value of its own. */
-  readonly filterable?: boolean;
 }
 
-/** A piece of text, marked when it matched the search. */
-export interface TextSegment {
-  readonly text: string;
-  readonly match: boolean;
+/** Whether an ISO 8601 instant is written with a fraction of a second. */
+export function hasMilliseconds(iso: string): boolean {
+  return /[.,]\d/.test(iso);
 }
 
-/**
- * `text` cut into plain and matching pieces for every case-insensitive occurrence of `query`, so a
- * template can wrap the matches in `<mark>` without HTML. An empty query gives one plain piece.
- */
-export function highlightSegments(text: string, query: string): readonly TextSegment[] {
-  const needle = query.toLowerCase();
-  if (!needle || !text) return [{ text, match: false }];
-  const haystack = text.toLowerCase();
-  const segments: TextSegment[] = [];
-  let from = 0;
-  for (let at = haystack.indexOf(needle); at !== -1; at = haystack.indexOf(needle, at + needle.length)) {
-    if (at > from) segments.push({ text: text.slice(from, at), match: false });
-    segments.push({ text: text.slice(at, at + needle.length), match: true });
-    from = at + needle.length;
-  }
-  if (from < text.length) segments.push({ text: text.slice(from), match: false });
-  return segments;
-}
-
-/** Whether `text` contains `query`, case-insensitive; an empty query matches everything. */
-export function matchesQuery(text: string, query: string): boolean {
-  return !query || text.toLowerCase().includes(query.toLowerCase());
-}
-
-/** `HH:mm:ss.SSS` of an instant in `locale` and `timeZone` (the browser's when absent); the text itself when it is not a date. */
+/** `HH:mm:ss.SSS` of an instant in `locale` and `timeZone` (the browser's when absent), without the milliseconds when `iso` has none; the text itself when it is not a date. */
 export function formatLogTime(iso: string, locale = 'en-GB', timeZone?: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3, hourCycle: 'h23' }).format(date);
+  return new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', ...(hasMilliseconds(iso) ? { fractionalSecondDigits: 3 as const } : {}), hourCycle: 'h23' }).format(date);
 }
 
 /** The index a key moves the selection to, or `null` for a key that does not move it. `current` is -1 for no selection. */
@@ -106,10 +82,18 @@ export function moveSelection(key: string, current: number, count: number, page:
   return Math.max(0, Math.min(count - 1, next));
 }
 
-/** The grid tracks of the visible columns: time, level, the extra columns and the message. `controls`: the headings hold a sort and a filter button. */
-export function logGridTemplate(columns: readonly LogViewerColumn[], compact: boolean, controls = false): string {
-  const level = controls ? (compact ? '1.75rem' : '6rem') : compact ? '1.25rem' : '4.75rem';
-  return ['6.75rem', level, ...columns.map((column) => column.width ?? (controls ? 'minmax(6.5rem, 9rem)' : 'minmax(4rem, 7rem)')), 'minmax(0, 1fr)'].join(' ');
+/** Which of the fixed columns there are. */
+export interface LogGridParts {
+  readonly time: boolean;
+  /** No time has milliseconds, so its column can be narrower. */
+  readonly short?: boolean;
+  readonly level: boolean;
+}
+
+/** The grid tracks of the visible columns: time, level, the extra columns and the message. */
+export function logGridTemplate(columns: readonly LogViewerColumn[], compact: boolean, parts: LogGridParts = { time: true, level: true }): string {
+  const level = compact ? '1.25rem' : '4.75rem';
+  return [...(parts.time ? [parts.short ? '4.75rem' : '6.75rem'] : []), ...(parts.level ? [level] : []), ...columns.map((column) => column.width ?? 'minmax(4rem, 7rem)'), 'minmax(0, 1fr)'].join(' ');
 }
 
 /** The values picked per column: `level`, or the `id` of a column of yours. A column without any lets every line through. */
@@ -125,7 +109,8 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'bas
 
 /** The text of a line in `field`: `time`, `level`, `message` or the `id` of a column. */
 export function logFieldText(entry: LogViewerEntry, field: string, columns: readonly LogViewerColumn[]): string {
-  if (field === 'time' || field === 'level' || field === 'message') return entry[field];
+  if (field === 'message') return entry.message.includes('\u001b') ? stripAnsi(entry.message) : entry.message;
+  if (field === 'time' || field === 'level') return entry[field] ?? '';
   return columns.find((column) => column.id === field)?.value(entry) ?? '';
 }
 
@@ -139,19 +124,8 @@ export function filterLogEntries(entries: readonly LogViewerEntry[], columns: re
   return entries.filter(
     (entry) =>
       picked.every(([field, values]) => values.has(logFieldText(entry, field, columns))) &&
-      (matchesQuery(entry.message, query) || columns.some((column) => matchesQuery(column.value(entry), query))),
+      (matchesQuery(logFieldText(entry, 'message', columns), query) || columns.some((column) => matchesQuery(column.value(entry), query))),
   );
-}
-
-/** The lines by `field`, upwards (1) or downwards (-1); equal ones stay in the order they came. Time is the order they came in, a level sorts by how severe it is. */
-export function sortLogEntries(entries: readonly LogViewerEntry[], columns: readonly LogViewerColumn[], field: string | null, order: 1 | -1): readonly LogViewerEntry[] {
-  if (!field || field === 'time') return order === -1 && field ? [...entries].reverse() : entries;
-  const own = columns.find((column) => column.id === field)?.sortValue;
-  const keyOf = (entry: LogViewerEntry): string | number => (field === 'level' ? LOG_LEVELS.indexOf(entry.level) : own ? own(entry) : logFieldText(entry, field, columns));
-  return entries
-    .map((entry) => ({ entry, key: keyOf(entry) }))
-    .sort((a, b) => order * (typeof a.key === 'number' && typeof b.key === 'number' ? a.key - b.key : collator.compare(String(a.key), String(b.key))))
-    .map(({ entry }) => entry);
 }
 
 /** The values to filter `field` by: all there are, each with how many lines have it under the other filters. Levels go by severity, the rest by name. */
@@ -162,12 +136,8 @@ export function logFilterOptions(entries: readonly LogViewerEntry[], columns: re
     const value = logFieldText(entry, field, columns);
     counts.set(value, (counts.get(value) ?? 0) + 1);
   }
+  // A line without a level has nothing to pick it by.
+  if (field === 'level') counts.delete('');
   const place = (value: string): number => (LOG_LEVELS as readonly string[]).indexOf(value);
   return [...counts].map(([value, count]) => ({ value, count })).sort((a, b) => (field === 'level' ? place(a.value) - place(b.value) : collator.compare(a.value, b.value)));
-}
-
-/** Where the newest line is in this order: at the end, at the start, or anywhere (`null`), when there is nothing to follow. */
-export function newestAt(field: string | null, order: 1 | -1): 'end' | 'start' | null {
-  if (!field) return 'end';
-  return field === 'time' ? (order === 1 ? 'end' : 'start') : null;
 }

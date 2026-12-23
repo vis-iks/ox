@@ -10,9 +10,11 @@ import { OxTour, type OxTourStep } from 'optimus-ext/tour';
   selector: 'ox-demo-tour-basic',
   imports: [OxTour, ButtonModule],
   template: `
-    <p-button label="Start the tour" (onClick)="touring.set(true)" />
-    <p-button label="Share" severity="secondary" data-tour="share" />
-    <p-button label="Export" severity="secondary" data-tour="export" />
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <p-button label="Start the tour" (onClick)="touring.set(true)" />
+      <p-button label="Share" severity="secondary" data-tour="share" />
+      <p-button label="Export" severity="secondary" data-tour="export" />
+    </div>
     <ox-tour [steps]="steps" [(open)]="touring" keyHints />
   `,
 })
@@ -33,8 +35,10 @@ export class TourBasicDemo {
   selector: 'ox-demo-tour-spotlight',
   imports: [OxTour, ButtonModule],
   template: `
-    <p-button label="Show me" (onClick)="touring.set(true)" />
-    <p-button label="New project" severity="secondary" data-tour="new" />
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <p-button label="Show me" (onClick)="touring.set(true)" />
+      <p-button label="New project" severity="secondary" data-tour="new" />
+    </div>
     <ox-tour [steps]="steps" [(open)]="touring" [showCard]="false" [blocking]="false" />
   `,
 })

@@ -232,14 +232,8 @@ let nextId = 0;
       </span>
       <span [class]="cx('text')" [pBind]="ptm('text')">
         <span [class]="cx('title')" [pBind]="ptm('title')">
-          @for (part of parts; track $index) {
-            @if (part.match) {
-              <mark [class]="cx('match')" [pBind]="ptm('match')">{{ part.text }}</mark>
-            } @else {
-              {{ part.text }}
-            }
-          }
-        </span>
+          <!-- On one line: a space in the template would break the word where the match is. -->
+          @for (part of parts; track $index) {@if (part.match) {<mark [class]="cx('match')" [pBind]="ptm('match')">{{ part.text }}</mark>} @else {<ng-container>{{ part.text }}</ng-container>}}</span>
         @if (place.subtitle ?? place.address; as subtitle) {
           <span [class]="cx('subtitle')" [pBind]="ptm('subtitle')">{{ subtitle }}</span>
         }

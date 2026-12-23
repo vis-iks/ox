@@ -51,6 +51,8 @@ const style = `
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
+  /* The icon font sets 1rem on the icon itself. */
+  .ox-progress-ring-content > .pi { font-size: inherit; }
   .ox-progress-ring-large .ox-progress-ring-content { font-size: dt('oxprogressring.large.fontSize'); }
   .ox-progress-ring-xlarge .ox-progress-ring-content { font-size: dt('oxprogressring.xlarge.fontSize'); }
   .ox-progress-ring-value small {

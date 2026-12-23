@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
 import type { LngLat } from 'optimus-ext/geo';
 import { OxMap } from 'optimus-ext/map';
-import { type MeasureResult, type MeasureValue, OxMapMeasure } from 'optimus-ext/map-measure';
+import { type MeasureResult, type MeasureValue, OxMapMeasure, OxMapMeasurePanel } from 'optimus-ext/map-measure';
 
 const STREETS = 'https://tiles.openfreemap.org/styles/liberty';
 const CAMERA = { center: [4.9, 52.37], zoom: 13 } as const;
@@ -120,4 +120,83 @@ export class MapMeasureOwnDemo {
       [4.9, 52.375],
     ],
   });
+}
+
+/**
+ * With the panel
+ * Give the panel the measure (`#m` on `ox-map-measure`): the total, and the legs under it. Point at one to see it on the map, remove a point, undo.
+ */
+@Component({
+  selector: 'ox-demo-map-measure-panel',
+  imports: [OxMap, OxMapMeasure, OxMapMeasurePanel],
+  template: `
+    <div class="page">
+      <ox-map [basemap]="basemap" [camera]="{ center: [4.9, 52.37], zoom: 13 }" style="height: 24rem">
+        <ox-map-measure #m [(value)]="drawing" />
+      </ox-map>
+      <ox-map-measure-panel [measure]="m" locale="en" />
+    </div>
+  `,
+  styles: `
+    .page { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.5rem; }
+    @media (max-width: 40rem) { .page { grid-template-columns: minmax(0, 1fr); } }
+  `,
+})
+export class MapMeasurePanelDemo {
+  readonly basemap = STREETS;
+  readonly drawing = signal<MeasureValue>({
+    kind: 'line',
+    points: [
+      [4.89, 52.37],
+      [4.9, 52.375],
+      [4.915, 52.372],
+    ],
+  });
+}
+
+/**
+ * Panel on the map
+ * In a corner of the map (`oxCorner`) the panel is a card.
+ */
+@Component({
+  selector: 'ox-demo-map-measure-corner',
+  imports: [OxMap, OxMapMeasure, OxMapMeasurePanel],
+  template: `
+    <ox-map [basemap]="basemap" [camera]="{ center: [4.905, 52.37], zoom: 13 }" style="height: 26rem">
+      <ox-map-measure #m [(value)]="drawing" />
+      <ox-map-measure-panel oxCorner="top-left" [measure]="m" locale="en" />
+    </ox-map>
+  `,
+})
+export class MapMeasureCornerDemo {
+  readonly basemap = STREETS;
+  readonly drawing = signal<MeasureValue>({
+    kind: 'area',
+    points: [
+      [4.9, 52.365],
+      [4.92, 52.365],
+      [4.925, 52.374],
+      [4.905, 52.377],
+    ],
+  });
+}
+
+/**
+ * Panel, read only
+ * Without a measure the panel shows `value` and nothing can be changed: a saved measurement in a list.
+ */
+@Component({
+  selector: 'ox-demo-map-measure-readonly',
+  imports: [OxMapMeasurePanel],
+  template: `<ox-map-measure-panel [value]="saved" locale="en" />`,
+})
+export class MapMeasureReadonlyDemo {
+  readonly saved: MeasureValue = {
+    kind: 'area',
+    points: [
+      [4.89, 52.365],
+      [4.915, 52.365],
+      [4.915, 52.378],
+    ],
+  };
 }

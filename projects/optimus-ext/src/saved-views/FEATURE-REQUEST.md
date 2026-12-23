@@ -34,25 +34,26 @@ is the page's (`localStorage`, a server), and every change is an output.
 | `onSave` | *Save current view as*: store the page's state under this name |
 | `onRename` | `{ id, name }`, from the inline field (Enter or blur; Escape cancels) |
 | `onDelete` | The id of a view deleted |
-| `onRestore` | *Restore default view* |
+| `onRestore` | *Restore default view*, offered while another view is active or the page is `modified` |
 
 Built-in views can be picked but not renamed or deleted; a name already in use (any case) cannot be saved.
 
-**Pass-through sections:** `host`, `root`, `trigger`, `panel`, `title`, `list`, `item`, `pick`, `name`,
-`builtIn`, `empty`, `input`, `save`, `hint`.
+**Pass-through sections:** `host`, `root`, `trigger`, `current`, `panel`, `list`, `item`, `pick`, `name`,
+`builtIn`, `actions`, `empty`, `input`, `save`, `hint`, `restore`.
 
-**Classes:** `ox-saved-views` on the root; `-trigger`, `-panel`, `-title`, `-list`, `-item` (`-item-active`),
-`-pick`, `-check`, `-name`, `-builtin`, `-empty`, `-input`, `-save`, `-save-row`, `-label`, `-hint`.
+**Classes:** `ox-saved-views` on the root; `-trigger`, `-current`, `-panel`, `-list`, `-item` (`-item-active`, `-item-renaming`),
+`-pick`, `-name`, `-builtin`, `-actions`, `-restore`, `-empty`, `-input`, `-save`, `-save-row`, `-label`, `-hint`.
 
 **Tokens:** `oxsavedviews.*`, in `../theme/saved-views-tokens.ts`.
-- `panel.gap|width`, `title.fontSize`, `list.gap|maxHeight`, `muted.color|fontSize`
-- `item.gap|padding|borderRadius|color|hoverBackground|activeBackground|activeColor|focusRingColor`
-- `save.gap|paddingTop|borderColor`
+- `panel.width`, `trigger.fontWeight`, `list.gap|maxHeight`, `action.size`, `muted.color|fontSize`
+- `item.gap|padding|borderRadius|color|hoverBackground|hoverColor|activeBackground|activeColor|activeHoverBackground|activeHoverColor|focusRing.*`
+- `save.gap|marginTop|borderColor`
 
 ## Accessibility
 
-- The button's name is *Saved views, current: Mine*; *modified* is a badge on it, in text.
-- The active view is `aria-current`, with a check mark as well as the highlight.
+- The button's name is *Saved views, current: Mine*; *modified* is a badge on it, in text. It has
+  `aria-haspopup="dialog"` and `aria-expanded`.
+- The active view is `aria-current`, on the highlight of a selected option.
 - Rename and delete are icon buttons named *Rename Mine* and *Delete Mine*; the rename field is named *New name* and takes focus.
 - A duplicate name is announced (`role="status"`) and disables *Save*.
 - Spoken texts are `translation.aria.oxSavedViewsPicker|Rename|Delete|NewName` (`{name}` is filled in);

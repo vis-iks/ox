@@ -306,7 +306,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|---|---|
 | `oxmapplacelist.color` | `--p-oxmapplacelist-color` | `{text.color}` | Color of root |
 | `oxmapplacelist.head.padding` | `--p-oxmapplacelist-head-padding` | `0.5rem 0.75rem` | Padding of head |
-| `oxmapplacelist.row.padding` | `--p-oxmapplacelist-row-padding` | `0.625rem 0.75rem` | Padding of row |
+| `oxmapplacelist.row.padding` | `--p-oxmapplacelist-row-padding` | `0.5rem 0.75rem` | Padding of row |
 | `oxmapplacelist.row.gap` | `--p-oxmapplacelist-row-gap` | `0.75rem` | Gap of row |
 | `oxmapplacelist.row.border.radius` | `--p-oxmapplacelist-row-border-radius` | `{border.radius.md}` | Border radius of row |
 | `oxmapplacelist.row.border.color` | `--p-oxmapplacelist-row-border-color` | `{content.border.color}` | Border color of row |
@@ -314,8 +314,9 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxmapplacelist.row.selected.background` | `--p-oxmapplacelist-row-selected-background` | `{highlight.background}` | Selected background of row |
 | `oxmapplacelist.row.selected.color` | `--p-oxmapplacelist-row-selected-color` | `{highlight.color}` | Selected color of row |
 | `oxmapplacelist.row.focus.ring.color` | `--p-oxmapplacelist-row-focus-ring-color` | `{primary.color}` | Focus ring color of row |
-| `oxmapplacelist.icon.size` | `--p-oxmapplacelist-icon-size` | `2rem` | Size of icon |
-| `oxmapplacelist.icon.color` | `--p-oxmapplacelist-icon-color` | `{primary.color}` | Color of icon |
-| `oxmapplacelist.title.font.size` | `--p-oxmapplacelist-title-font-size` | `0.8125rem` | Font size of title |
+| `oxmapplacelist.icon.size` | `--p-oxmapplacelist-icon-size` | `2.25rem` | Size of icon |
+| `oxmapplacelist.icon.background` | `--p-oxmapplacelist-icon-background` | `{primary.color}` | Background of icon |
+| `oxmapplacelist.icon.color` | `--p-oxmapplacelist-icon-color` | `{surface.0}` | Color of icon |
+| `oxmapplacelist.title.font.size` | `--p-oxmapplacelist-title-font-size` | `1rem` | Font size of title |
 | `oxmapplacelist.meta.color` | `--p-oxmapplacelist-meta-color` | `{text.muted.color}` | Color of meta |
-| `oxmapplacelist.meta.font.size` | `--p-oxmapplacelist-meta-font-size` | `0.75rem` | Font size of meta |
+| `oxmapplacelist.meta.font.size` | `--p-oxmapplacelist-meta-font-size` | `0.875rem` | Font size of meta |

@@ -32,7 +32,7 @@ nothing and needs no map: the page owns the layers and applies what it is told.
 **Pure, exported:** `layerSections`, `moveId`, `reorderWithin`, `opacityOf`.
 **Pass-through sections:** `host`, `root`, `section`, `group`, `rows`, `row`, `symbol`, `label`, `count`, `busy`,
 `toggle`, `handle`, `opacity`, `slider`, `opacityValue`, `extra`, `error`, `empty`.
-**Tokens:** `oxmaplayerlist.*`: `root`, `group`, `row`, `off`, `count`, `error`, `slider`.
+**Tokens:** `oxmaplayerlist.*`: `root`, `group`, `row`, `off`, `count`, `handle`, `toggle`, `busy`, `error`, `slider`.
 **Translation:** `oxMapLayerListEmpty`; spoken, under `aria`: `oxMapLayerListLabel`, `Loading`,
 `LayerLoading`, `Show`, `Hide`, `Opacity`, `Count`, `Move`.
 
@@ -42,7 +42,7 @@ nothing and needs no map: the page owns the layers and applies what it is told.
 - The eye is a button named for the layer ("Hide Stops"); a hidden layer's row is dimmed and its sliders are left out.
 - Reordering is not drag-only: the handle is a button; the arrow keys move the layer inside its group and the focus stays on it.
 - The opacity slider is Optimus's, with the layer's name; a count is read as "12 features".
-- A failed layer says so in an alert; a loading one has a status spinner. The spinner and the group chevron stand still with `prefers-reduced-motion`.
+- A failed layer says so in an alert, in place of its opacity; a loading one has a status spinner. The spinner and the group chevron stand still with `prefers-reduced-motion`.
 
 ## Presets
 

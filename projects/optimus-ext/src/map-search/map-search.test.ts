@@ -92,6 +92,8 @@ describe('ox-map-search', () => {
     const options = el.querySelectorAll('[role=option]');
     expect(options).toHaveLength(3);
     expect(el.querySelectorAll('mark')[0].textContent).toBe('Cen');
+    // The match is cut out of a word without breaking it.
+    expect(options[1].textContent).toContain('Central Station');
     expect([...el.querySelectorAll('li[role=presentation]')].map((li) => li.textContent)).toEqual(['Places', 'Addresses']);
     // A link when the place has an href.
     expect(options[0].querySelector('a')?.getAttribute('href')).toBe('/places/a');

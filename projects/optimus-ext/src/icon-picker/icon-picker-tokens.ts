@@ -1,19 +1,48 @@
-/** Design tokens of `ox-icon-picker` (`components.oxiconpicker` in a preset), from semantic tokens only. */
+/**
+ * Design tokens of `ox-icon-picker` (`components.oxiconpicker` in a preset), from semantic tokens
+ * only: the field is that of `p-select`, a tile has the states of its options.
+ */
 export const iconPickerTokens = {
   root: { maxWidth: '18rem' },
-  trigger: {
-    height: '2.25rem',
+  field: {
+    paddingX: '{form.field.padding.x}',
+    paddingY: '{form.field.padding.y}',
+    gap: '0.5rem',
+    dropdownWidth: '2.5rem',
     background: '{form.field.background}',
+    disabledBackground: '{form.field.disabled.background}',
     color: '{form.field.color}',
+    disabledColor: '{form.field.disabled.color}',
+    placeholderColor: '{form.field.placeholder.color}',
+    iconColor: '{form.field.icon.color}',
     borderColor: '{form.field.border.color}',
     hoverBorderColor: '{form.field.hover.border.color}',
+    focusBorderColor: '{form.field.focus.border.color}',
     invalidBorderColor: '{form.field.invalid.border.color}',
     borderRadius: '{form.field.border.radius}',
-    focusRing: { width: '{focus.ring.width}', style: '{focus.ring.style}', color: '{focus.ring.color}', offset: '1px' },
+    shadow: '{form.field.shadow}',
+    transitionDuration: '{form.field.transition.duration}',
+    focusRing: {
+      width: '{form.field.focus.ring.width}',
+      style: '{form.field.focus.ring.style}',
+      color: '{form.field.focus.ring.color}',
+      offset: '{form.field.focus.ring.offset}',
+      shadow: '{form.field.focus.ring.shadow}',
+    },
   },
-  preview: { size: '1.25rem', background: '{highlight.background}', color: '{primary.color}', mutedColor: '{text.muted.color}' },
-  panel: { width: '21rem', gap: '0.5rem', borderColor: '{content.border.color}' },
-  grid: { gap: '0.25rem', maxHeight: '15rem' },
-  tile: { size: '2.375rem', borderRadius: '{content.border.radius}', color: '{text.color}', activeBackground: '{content.hover.background}', selectedColor: '{primary.color}' },
-  text: { mutedColor: '{text.muted.color}', monoFontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' },
+  button: { focusRing: { width: '{focus.ring.width}', style: '{focus.ring.style}', color: '{focus.ring.color}', offset: '{focus.ring.offset}', shadow: '{focus.ring.shadow}' } },
+  panel: { width: '20rem', gap: '0.75rem' },
+  grid: { gap: '{list.gap}', maxHeight: '16rem' },
+  group: { color: '{list.option.group.color}', fontWeight: '{list.option.group.font.weight}', fontSize: '0.875rem' },
+  tile: {
+    borderRadius: '{list.option.border.radius}',
+    color: '{list.option.color}',
+    activeBackground: '{list.option.focus.background}',
+    activeColor: '{list.option.focus.color}',
+    selectedBackground: '{list.option.selected.background}',
+    selectedColor: '{list.option.selected.color}',
+    selectedActiveBackground: '{list.option.selected.focus.background}',
+    selectedActiveColor: '{list.option.selected.focus.color}',
+  },
+  text: { mutedColor: '{text.muted.color}', fontSize: '0.875rem' },
 };

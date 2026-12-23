@@ -48,7 +48,7 @@ const MESSAGES = ['Request accepted', 'Cache hit for session', 'Connection pool 
 
     <section>
       <h3>Logs</h3>
-      <ox-log-viewer [entries]="logs" sortable filterable height="16rem" [(selectedId)]="selected" />
+      <ox-log-viewer [entries]="logs" height="16rem" [(selectedId)]="selected" />
     </section>
   `,
   styles: `

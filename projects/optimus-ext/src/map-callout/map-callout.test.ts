@@ -67,7 +67,7 @@ describe('OxMapCallout', () => {
   it('closes on Esc and draws the close button you give it', async () => {
     const { fixture, host, element } = await start();
     const own = element.querySelector<HTMLElement>('.own') as HTMLElement;
-    expect(own.querySelector('.mine')?.textContent).toBe('Close');
+    expect(own.querySelector('.ox-map-callout-close .mine')?.textContent).toBe('Close');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
     expect(host.open()).toBe(false);

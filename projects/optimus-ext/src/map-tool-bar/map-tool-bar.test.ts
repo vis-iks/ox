@@ -85,6 +85,7 @@ describe('map tool bar', () => {
     expect(root.querySelector('.ox-map-tool-bar-options')?.textContent).toBe('snap');
     expect(root.querySelector('.ox-map-tool-bar-hint')?.getAttribute('aria-live')).toBe('polite');
     expect(root.querySelector('.ox-map-tool-bar-hint')?.textContent?.trim()).toBe('Click to add a point');
+    expect(root.querySelector('.ox-map-tool-bar-heading')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Measure Click to add a point');
     expect(button('cancel')).toBeNull();
     button('done')?.click();
     expect(host.log).toEqual(['done']);

@@ -29,8 +29,8 @@ Inside `ox-map` it finds the map; elsewhere give it `map`.
 | `align` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Above/below: which way it opens; auto: towards the middle |
 | `gap` | `number` | `16` | Pixels between the point and the card |
 | `accent` | CSS colour `\| null` | `null` | The frame's colour |
-| `variant` | `'card' \| 'bubble'` | `'card'` | An accent bar on top, or a speech bubble |
-| `width` | CSS length | `'15rem'` | Never wider than the map less 16 px |
+| `variant` | `'card' \| 'bubble'` | `'card'` | A popover's shape, or a rounder speech bubble |
+| `width` | CSS length `\| null` | `null` | As wide as its content up to 18rem; never wider than the map less 16 px |
 | `interactive` | `boolean` | `false` | Takes the pointer; passive otherwise |
 | `closable` | `boolean` | `false` | A close button; Esc closes |
 | `open` | `boolean` | `true` | Two-way |
@@ -39,7 +39,7 @@ Inside `ox-map` it finds the map; elsewhere give it `map`.
 `close()`), also `closeTemplate`; the content is projected.
 **Pure, exported:** `placeCallout({ anchor, size, frame, side, align, gap })`.
 **Pass-through sections:** `host`, `root`, `body`, `close`.
-**Tokens:** `oxmapcallout.*`: `root` (surface, border, radius, shadow, accent) and `body`.
+**Tokens:** `oxmapcallout.*`: `root` (surface, border, radius, shadow and widest, from the popover), `body`, `accent`, `bubble`.
 **Translation:** `aria.oxMapCalloutClose`.
 
 ## Accessibility
@@ -54,7 +54,7 @@ Inside `ox-map` it finds the map; elsewhere give it `map`.
 
 ## Presets
 
-Aura, Lara, Nora and Material, light and dark: surface, border, radius and shadow are the theme's.
+Aura, Lara, Nora and Material, light and dark: surface, border, radius, padding and shadow are those of the theme's popover.
 
 ## Demo
 

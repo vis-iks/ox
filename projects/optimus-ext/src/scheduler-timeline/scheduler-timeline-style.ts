@@ -100,6 +100,8 @@ const style =
   .ox-scheduler-timeline-now { position: absolute; top: 0; bottom: 0; z-index: 1; border-left: 2px solid dt('oxschedulertimeline.now.color'); pointer-events: none; }
   .ox-scheduler-timeline-empty { grid-column: 1 / -1; margin: 1rem; color: dt('oxschedulertimeline.corner.color'); }
   .ox-scheduler-timeline-icon { display: inline-flex; flex: none; margin-right: 0.25rem; vertical-align: -2px; opacity: 0.85; line-height: 1; }
+  /* As tall as the event's text; the icon font sets 1rem on the icon itself. */
+  .ox-scheduler-timeline-icon > .pi { font-size: inherit; }
   .ox-scheduler-timeline-bar .ox-scheduler-timeline-icon { margin-right: 0; }
   .ox-scheduler-timeline-bar-editable { touch-action: none; user-select: none; cursor: grab; }
   .ox-scheduler-timeline-bar-editable.ox-scheduler-timeline-bar-dragging {

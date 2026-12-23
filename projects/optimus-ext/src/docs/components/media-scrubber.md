@@ -7,7 +7,7 @@ The seek bar of a player: a slider over a span of numbers (seconds, milliseconds
 ## Import
 
 ```typescript
-import { OxMediaScrubber } from 'optimus-ext/media-scrubber';
+import { OxMediaScrubber, OxFramePlayer } from 'optimus-ext/media-scrubber';
 ```
 
 ## Basic
@@ -77,11 +77,100 @@ export class MediaScrubberLineDemo {
 }
 ```
 
+## Frame player
+
+`ox-frame-player` puts previous, play, next, a clock and a loop toggle around the bar, for a series of frames (a radar loop); you draw the frame at `[(index)]`.
+
+```typescript
+import { Component, signal } from '@angular/core';
+import { type FramePlayerFrame, OxFramePlayer } from 'optimus-ext/media-scrubber';
+
+const NOW = Date.UTC(2026, 9, 23, 12, 0);
+
+const STEP = 10 * 60_000;
+
+const FRAMES: readonly FramePlayerFrame[] = Array.from({ length: 9 }, (_, i) => ({
+  id: `f${i}`,
+  time: NOW + (i - 5) * STEP,
+  future: i > 5,
+}));
+
+@Component({
+  selector: 'ox-demo-media-scrubber-frames',
+  imports: [OxFramePlayer],
+  template: `
+    <ox-frame-player [frames]="frames" [(index)]="index" [(playing)]="playing" [now]="now" [utcOffsetSeconds]="0" locale="en" />
+    <p>Frame {{ index() + 1 }} of {{ frames.length }}</p>
+  `,
+})
+export class MediaScrubberFramesDemo {
+  readonly frames = FRAMES;
+  readonly now = NOW;
+  readonly index = signal(5);
+  readonly playing = signal(false);
+}
+```
+
+## Frame player, timing and keys
+
+`interval` and `endPause` set the pace, `[(loop)]` false stops at the last frame, and `globalKeys` makes Space and the arrows work anywhere on the page.
+
+```typescript
+import { Component, signal } from '@angular/core';
+import { type FramePlayerFrame, OxFramePlayer } from 'optimus-ext/media-scrubber';
+
+const NOW = Date.UTC(2026, 9, 23, 12, 0);
+
+const STEP = 10 * 60_000;
+
+const FRAMES: readonly FramePlayerFrame[] = Array.from({ length: 9 }, (_, i) => ({
+  id: `f${i}`,
+  time: NOW + (i - 5) * STEP,
+  future: i > 5,
+}));
+
+@Component({
+  selector: 'ox-demo-media-scrubber-timing',
+  imports: [OxFramePlayer],
+  template: `
+    <ox-frame-player
+      [frames]="frames"
+      [(index)]="index"
+      [(playing)]="playing"
+      [(loop)]="loop"
+      [interval]="300"
+      [endPause]="0"
+      [now]="now"
+      [utcOffsetSeconds]="0"
+      locale="en"
+      globalKeys
+      ariaLabel="Rain radar"
+    />
+  `,
+})
+export class MediaScrubberTimingDemo {
+  readonly frames = FRAMES;
+  readonly now = NOW;
+  readonly index = signal(0);
+  readonly playing = signal(false);
+  readonly loop = signal(false);
+}
+```
+
 ## Accessibility
 
 - A `role="slider"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and, when given, `aria-valuetext`; one tab stop.
 - Arrows, Page Up and Down, Home and End move it; a handled key stops there, so a viewer's own arrows wait until focus leaves the bar.
 - `aria-disabled` when disabled. Spans and the hatched part are decoration: say them in `valueText` or beside the bar.
+
+The frame player:
+
+- A `role="group"` named by `ariaLabel`; every button has a name and a tooltip that names its key.
+- Its bar is `ox-media-scrubber`, named, with the frame's time as `aria-valuetext`.
+- Loop is a toggle (`aria-pressed`). Ticks and scale are decoration (`aria-hidden`); the time is printed.
+- Keys: Space plays or pauses, left and right step. Typing, buttons, sliders, dialogs and menus keep their own keys.
+- Animation is the caller's: the player draws no motion itself, so `prefers-reduced-motion` is the caller's to honour when it picks `playing`.
+- Texts are keys of the translation. In `translation.aria`: `oxFramePlayerLabel`, `Previous`, `Next`, `Play`, `Pause`, `Loop`, `Scrub`, `PreviousHint`, `NextHint`, `PlayHint`. Top level: `oxFramePlayerNow`, `oxFramePlayerAgo` and `oxFramePlayerAhead` (`{minutes}`), `oxFramePlayerEmpty`.
 
 ## API
 
@@ -124,13 +213,78 @@ the component only emits `onSeek`, the owner of the position decides what to do 
 |---|---|---|
 | `onSeek` | `number` | The position the user asks for, by click, drag or key. |
 
+### OxFramePlayer
+
+Selector: `ox-frame-player` · Component, standalone
+
+Plays a sequence of timed frames: a replay, a timelapse, an animation. Step back, play or pause,
+step on; a scrubber over every frame, paler after "now"; the frame's time (or date) and how
+far it is from now; loop on or off. Space plays or pauses and the left and right arrows step,
+while focus is in the player, or anywhere on the page with `globalKeys` (typing is left alone).
+The caller draws the frames; `[(index)]`, `[(playing)]` and `[(loop)]` are its state.
+
+#### Inputs
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ariaLabel` | `string \| null` | - | The group's accessible name; default from the translation. |
+| `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
+| `endPause` | `number` | `1400` | Extra milliseconds on the last frame before a loop starts again. |
+| `frames` | `readonly FramePlayerFrame[]` | `[]` | The frames in time order; the caller draws each one from the `index`. |
+| `globalKeys` | `boolean` | `false` | Space and the arrows work anywhere on the page, not only with focus in the player. |
+| `index` | `number` | `0` | The frame on show. Two-way: `[(index)]`. |
+| `interval` | `number` | `600` | Milliseconds each frame stays while playing. |
+| `locale` | `string \| undefined` | - | The language of the clock times; the browser's when absent. |
+| `loop` | `boolean` | `true` | Whether playing and stepping wrap from the last frame to the first (two-way). Two-way: `[(loop)]`. |
+| `now` | `number \| null` | - | The instant "now" (epoch ms) offsets are counted from; the last frame not marked `future` when null. |
+| `playing` | `boolean` | `false` | Whether it steps through the frames on its own (two-way); it stops on a manual step or, without `loop`, at the last frame. Two-way: `[(playing)]`. |
+| `pt` | `FramePlayerPassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
+| `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
+| `texts` | `Partial<FramePlayerTexts>` | `{}` | Texts from the caller instead of the translation (any subset). |
+| `timeFormatter` | `((time: number) => string) \| null` | - | Builds a frame's clock text itself; by default the time in `locale`, or the date when the frames are days apart. |
+| `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
+| `utcOffsetSeconds` | `number \| null` | - | Shows clock times at this offset from UTC (a place's own time); the browser's zone when null. |
+
 ### Functions
 
 | Name | Signature | Description |
 |---|---|---|
+| `frameDistance` | `(minutes: number): { readonly value: number; readonly unit: "day" \| "month" \| "hour" \| "year"; } \| null` | How far a frame is from the present, in the unit a person would use; `null` under an hour and a half, which is said in minutes. |
+| `frameTimeFormat` | `(frames: readonly FramePlayerFrame[]): DateTimeFormatOptions` | What a frame's label has to say to tell the frames apart: the time within a day, the date when they are whole days apart, and both for a series of hours over several days. The year only when there is more than one. |
 | `scrubberFraction` | `(value: number, min: number, max: number): number` | Where `value` sits between `min` and `max`, from 0 to 1 (0 when there is no span). |
 | `scrubberKey` | `(key: string, value: number, steps: ScrubberSteps, shift?: boolean): number \| null` | Where a key moves the value to, or `null` for a key that is not a scrub key: arrows one `step` (`largeStep` with Shift), Page Up and Down a `pageStep`, Home and End the ends of the span. Never outside `[min, max]`. |
 | `scrubberValue` | `(fraction: number, min: number, max: number, round?: number): number` | The value at `fraction` (0 to 1) of the span, rounded to a multiple of `round` when that is above 0. |
+
+### FramePlayerFrame
+
+One frame of an animation: when it shows, and whether it is after "now" (a forecast, a planned state).
+
+| Name | Type | Description |
+|---|---|---|
+| `id` | `string` | - |
+| `time` | `number` | Epoch milliseconds. |
+| `future?` | `boolean \| undefined` | Drawn after the "now" mark. |
+
+### FramePlayerTexts
+
+Every text the player shows or speaks.
+
+| Name | Type | Description |
+|---|---|---|
+| `label` | `string` | The group's name. |
+| `previous` | `string` | - |
+| `next` | `string` | - |
+| `play` | `string` | - |
+| `pause` | `string` | - |
+| `loop` | `string` | - |
+| `scrub` | `string` | The scrubber's name. |
+| `previousHint` | `string` | Tooltips of the previous, next and play buttons (they may name the key). |
+| `nextHint` | `string` | - |
+| `playHint` | `string` | - |
+| `now` | `string` | The frame is at "now", also the mark's name on the scale. |
+| `ago` | `string` | `{minutes}` before "now". |
+| `ahead` | `string` | `{minutes}` after "now". |
+| `empty` | `string` | No frames. |
 
 ### ScrubberSpan
 
@@ -161,9 +315,25 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Key | Default |
 |---|---|
+| `oxFramePlayerAgo` | {minutes} min ago |
+| `oxFramePlayerAhead` | In {minutes} min |
+| `oxFramePlayerEmpty` | No frames |
+| `oxFramePlayerLabel` | Frames |
+| `oxFramePlayerLoop` | Loop |
+| `oxFramePlayerNext` | Next frame |
+| `oxFramePlayerNextHint` | Next frame (→) |
+| `oxFramePlayerNow` | Now |
+| `oxFramePlayerPause` | Pause |
+| `oxFramePlayerPlay` | Play |
+| `oxFramePlayerPlayHint` | Play or pause (Space) |
+| `oxFramePlayerPrevious` | Previous frame |
+| `oxFramePlayerPreviousHint` | Previous frame (←) |
+| `oxFramePlayerScrub` | Frame |
 | `oxMediaScrubberLabel` | - |
 
 ## Pass Through Options
+
+### OxMediaScrubber
 
 | Name | Type | Description |
 |---|---|---|
@@ -175,6 +345,25 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `span` | `Record<string, unknown>` | Used to pass attributes to the span's DOM element. |
 | `future` | `Record<string, unknown>` | Used to pass attributes to the future's DOM element. |
 | `thumb` | `Record<string, unknown>` | Used to pass attributes to the thumb's DOM element. |
+
+### OxFramePlayer
+
+| Name | Type | Description |
+|---|---|---|
+| `host` | `Record<string, unknown>` | Used to pass attributes to the host's DOM element. |
+| `root` | `Record<string, unknown>` | Used to pass attributes to the root's DOM element. |
+| `group` | `Record<string, unknown>` | Used to pass attributes to the group's DOM element. |
+| `buttons` | `Record<string, unknown>` | Used to pass attributes to the buttons's DOM element. |
+| `button` | `Record<string, unknown>` | Used to pass attributes to the button's DOM element. |
+| `time` | `Record<string, unknown>` | Used to pass attributes to the time's DOM element. |
+| `clock` | `Record<string, unknown>` | Used to pass attributes to the clock's DOM element. |
+| `relative` | `Record<string, unknown>` | Used to pass attributes to the relative's DOM element. |
+| `track` | `Record<string, unknown>` | Used to pass attributes to the track's DOM element. |
+| `slider` | `Record<string, unknown>` | Used to pass attributes to the slider's DOM element. |
+| `ticks` | `Record<string, unknown>` | Used to pass attributes to the ticks's DOM element. |
+| `tick` | `Record<string, unknown>` | Used to pass attributes to the tick's DOM element. |
+| `scale` | `Record<string, unknown>` | Used to pass attributes to the scale's DOM element. |
+| `scaleNow` | `Record<string, unknown>` | Used to pass attributes to the scale now's DOM element. |
 
 ## Theming
 
@@ -191,6 +380,22 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-media-scrubber-span` | Class name of the span element |
 | `ox-media-scrubber-future` | Class name of the future element |
 | `ox-media-scrubber-thumb` | Class name of the thumb element |
+| `ox-frame-player` | Class name of the root element |
+| `ox-frame-player-group` | Class name of the group element |
+| `ox-frame-player-buttons` | Class name of the buttons element |
+| `ox-frame-player-button` | Class name of the button element |
+| `ox-frame-player-play` | Class name of the play element |
+| `ox-frame-player-loop` | Class name of the loop element |
+| `ox-frame-player-icon` | Class name of the icon element |
+| `ox-frame-player-time` | Class name of the time element |
+| `ox-frame-player-clock` | Class name of the clock element |
+| `ox-frame-player-relative` | Class name of the relative element |
+| `ox-frame-player-track` | Class name of the track element |
+| `ox-frame-player-ticks` | Class name of the ticks element |
+| `ox-frame-player-tick` | Class name of the tick element |
+| `ox-frame-player-scale` | Class name of the scale element |
+| `ox-frame-player-scale-end` | Class name of the scale end element |
+| `ox-frame-player-scale-now` | Class name of the scale now element |
 
 ### Design Tokens
 
@@ -218,3 +423,26 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxmediascrubber.focus.ring.width` | `--p-oxmediascrubber-focus-ring-width` | `2px` | Ring width of focus |
 | `oxmediascrubber.focus.ring.color` | `--p-oxmediascrubber-focus-ring-color` | `{focus.ring.color}` | Ring color of focus |
 | `oxmediascrubber.focus.ring.offset` | `--p-oxmediascrubber-focus-ring-offset` | `2px` | Ring offset of focus |
+| `oxframeplayer.gap` | `--p-oxframeplayer-gap` | `0.5rem 0.75rem` | Gap of root |
+| `oxframeplayer.button.size` | `--p-oxframeplayer-button-size` | `2rem` | Size of button |
+| `oxframeplayer.button.icon.size` | `--p-oxframeplayer-button-icon-size` | `0.875rem` | Icon size of button |
+| `oxframeplayer.play.size` | `--p-oxframeplayer-play-size` | `2.5rem` | Size of play |
+| `oxframeplayer.play.icon.size` | `--p-oxframeplayer-play-icon-size` | `1.25rem` | Icon size of play |
+| `oxframeplayer.play.color` | `--p-oxframeplayer-play-color` | `{text.color}` | Color of play |
+| `oxframeplayer.loop.active.background` | `--p-oxframeplayer-loop-active-background` | `{highlight.background}` | Active background of loop |
+| `oxframeplayer.loop.active.color` | `--p-oxframeplayer-loop-active-color` | `{highlight.color}` | Active color of loop |
+| `oxframeplayer.time.min.width` | `--p-oxframeplayer-time-min-width` | `5.5rem` | Min width of time |
+| `oxframeplayer.time.font.size` | `--p-oxframeplayer-time-font-size` | `1rem` | Font size of time |
+| `oxframeplayer.time.font.weight` | `--p-oxframeplayer-time-font-weight` | `600` | Font weight of time |
+| `oxframeplayer.relative.color` | `--p-oxframeplayer-relative-color` | `{text.muted.color}` | Color of relative |
+| `oxframeplayer.relative.font.size` | `--p-oxframeplayer-relative-font-size` | `0.875rem` | Font size of relative |
+| `oxframeplayer.relative.future.color` | `--p-oxframeplayer-relative-future-color` | `{text.muted.color}` | Future color of relative |
+| `oxframeplayer.track.size` | `--p-oxframeplayer-track-size` | `0.25rem` | Size of track |
+| `oxframeplayer.track.background` | `--p-oxframeplayer-track-background` | `{content.border.color}` | Background of track |
+| `oxframeplayer.handle.size` | `--p-oxframeplayer-handle-size` | `0.875rem` | Size of handle |
+| `oxframeplayer.tick.width` | `--p-oxframeplayer-tick-width` | `2px` | Width of tick |
+| `oxframeplayer.tick.color` | `--p-oxframeplayer-tick-color` | `{content.background}` | Color of tick |
+| `oxframeplayer.tick.now.color` | `--p-oxframeplayer-tick-now-color` | `{text.muted.color}` | Now color of tick |
+| `oxframeplayer.tick.future.opacity` | `--p-oxframeplayer-tick-future-opacity` | `0.55` | Future opacity of tick |
+| `oxframeplayer.scale.color` | `--p-oxframeplayer-scale-color` | `{text.muted.color}` | Color of scale |
+| `oxframeplayer.scale.font.size` | `--p-oxframeplayer-scale-font-size` | `0.75rem` | Font size of scale |

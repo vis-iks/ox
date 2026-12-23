@@ -29,15 +29,12 @@ import { map } from 'rxjs';
 import {
   LIGHTBOX_DOUBLE_TAP_MS,
   LIGHTBOX_IDLE_MS,
-  LIGHTBOX_INTERVALS,
   LIGHTBOX_MAX_ZOOM,
   type LightboxItem,
-  advanceTo,
   clamp,
   clampZoom,
   lightboxKey,
   nativeZoom,
-  nextInterval,
   pinchZoom,
   swipeFade,
   swipeOffset,
@@ -72,8 +69,8 @@ export interface LightboxPassThrough {
 
 /**
  * The texts of `ox-lightbox`: keys of Optimus's `translation`. The spoken ones are under `aria`
- * (`label` has `{name}`, `interval` has `{seconds}`); the visible ones are top-level (`position`
- * has `{position}` and `{total}`, `zoom` has `{percent}`, `seconds` has `{seconds}`).
+ * (`label` has `{name}`); the visible ones are top-level (`position`
+ * has `{position}` and `{total}`, `zoom` has `{percent}`).
  */
 export const LIGHTBOX_TRANSLATION_KEYS = {
   label: 'oxLightboxLabel',
@@ -83,17 +80,13 @@ export const LIGHTBOX_TRANSLATION_KEYS = {
   zoomIn: 'oxLightboxZoomIn',
   zoomOut: 'oxLightboxZoomOut',
   details: 'oxLightboxDetails',
-  slideshow: 'oxLightboxSlideshow',
-  stopSlideshow: 'oxLightboxStopSlideshow',
-  interval: 'oxLightboxInterval',
   toggleInfo: 'oxLightboxToggleInfo',
   position: 'oxLightboxPosition',
   zoom: 'oxLightboxZoom',
-  seconds: 'oxLightboxSeconds',
   keys: 'oxLightboxKeys',
 } as const;
 type TextKey = keyof typeof LIGHTBOX_TRANSLATION_KEYS;
-const SPOKEN: ReadonlySet<TextKey> = new Set(['label', 'close', 'previous', 'next', 'zoomIn', 'zoomOut', 'details', 'slideshow', 'stopSlideshow', 'interval', 'toggleInfo']);
+const SPOKEN: ReadonlySet<TextKey> = new Set(['label', 'close', 'previous', 'next', 'zoomIn', 'zoomOut', 'details', 'toggleInfo']);
 const DEFAULT_TEXTS: Readonly<Record<TextKey, string>> = {
   label: 'Preview of {name}',
   close: 'Close (Esc)',
@@ -102,14 +95,10 @@ const DEFAULT_TEXTS: Readonly<Record<TextKey, string>> = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   details: 'Details',
-  slideshow: 'Slideshow (P)',
-  stopSlideshow: 'Stop the slideshow (P)',
-  interval: 'Every {seconds} seconds — change',
   toggleInfo: 'Info (I)',
   position: '{position} of {total}',
   zoom: '{percent}%',
-  seconds: '{seconds} s',
-  keys: '← → previous/next · wheel, pinch or + − zoom · double-click 1:1 · 0 fit · drag to pan · P slideshow · I info · Esc closes',
+  keys: '← → previous/next · wheel, pinch or + − zoom · double-click 1:1 · 0 fit · drag to pan · I info · Esc closes',
 };
 
 function fill(text: string, params: Readonly<Record<string, string | number>>): string {
@@ -136,8 +125,6 @@ export interface LightboxView {
   readonly count: number;
   /** The info panel is open. */
   readonly infoOpen: boolean;
-  /** A slideshow runs. */
-  readonly slideshow: boolean;
 }
 export interface LightboxContext {
   readonly $implicit: LightboxView;
@@ -196,8 +183,6 @@ const LIGHTBOX_INSTANCE = new InjectionToken<OxLightbox>('LIGHTBOX_INSTANCE');
  * - Zoom with the wheel, a pinch, + and −, or a double click or tap (fit and 1:1, the picture's own
  *   pixels), drag to pan, 0 to fit; the zoom shows as a percentage of the real pixels.
  * - The bar, arrows and actions fade while the pointer rests and come back when it moves.
- * - A slideshow (`[(slideshow)]`, every `interval` seconds, P): pictures move on by themselves, a
- *   `playable` item when the app calls `advance()` at its end.
  * - I opens the info panel (`[(infoOpen)]`). Keys the lightbox does not use go on to the page.
  *
  * The media, the player, the info panel and the actions are slots.
@@ -256,14 +241,6 @@ const LIGHTBOX_INSTANCE = new InjectionToken<OxLightbox>('LIGHTBOX_INSTANCE');
             <span [class]="cx('zoom')" [pBind]="ptm('zoom')" aria-live="polite">{{ fill(t.zoom, { percent: percent() }) }}</span>
             <ng-container [ngTemplateOutlet]="tool" [ngTemplateOutletContext]="{ icon: 'pi-search-minus', label: t.zoomOut, click: zoomOut, disabled: zoom() <= 1, wide: true }" />
             <ng-container [ngTemplateOutlet]="tool" [ngTemplateOutletContext]="{ icon: 'pi-search-plus', label: t.zoomIn, click: zoomIn, disabled: zoom() >= maxZoom(), wide: true }" />
-          }
-          <ng-container
-            [ngTemplateOutlet]="tool"
-            [ngTemplateOutletContext]="{ icon: slideshow() ? 'pi-pause' : 'pi-play-circle', label: slideshow() ? t.stopSlideshow : t.slideshow, click: toggleSlideshow, active: slideshow() }"
-          />
-          @if (slideshow()) {
-            <ng-container [ngTemplateOutlet]="tool" [ngTemplateOutletContext]="{ icon: 'pi-stopwatch', label: fill(t.interval, { seconds: interval() }), click: cycleInterval }" />
-            <span [class]="cx('counter')" [pBind]="ptm('counter')">{{ fill(t.seconds, { seconds: interval() }) }}</span>
           }
           <ng-container [ngTemplateOutlet]="tool" [ngTemplateOutletContext]="{ icon: 'pi-info-circle', label: t.toggleInfo, click: toggleInfo, active: infoOpen() }" />
           <div [class]="cx('actions')" [pBind]="ptm('actions')">
@@ -361,12 +338,6 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
   readonly open = model(false);
   /** Whether the info panel is open; two-way. */
   readonly infoOpen = model(true);
-  /** Whether a slideshow runs; two-way. It stops when the viewer closes. */
-  readonly slideshow = model(false);
-  /** Seconds a picture stays in a slideshow; two-way. */
-  readonly interval = model(5);
-  /** The seconds the interval button steps through. */
-  readonly intervals = input<readonly number[]>(LIGHTBOX_INTERVALS);
   /** The most the picture zooms, as a multiple of the fit. */
   readonly maxZoom = input(LIGHTBOX_MAX_ZOOM);
   /** The media query under which the viewer takes its phone layout: edge to edge, the actions at the bottom, the info a sheet. */
@@ -417,7 +388,6 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
   private lastTap = 0;
   private returnFocus: HTMLElement | null = null;
   private idleTimer: ReturnType<typeof setTimeout> | undefined;
-  private slideTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected rootClass(): string {
     return `${this.cx('root') ?? ''} ${this.darkClass() ?? ''}`.trim();
@@ -439,7 +409,7 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
   protected readonly transform = computed(() => `translate(${this.pan().x + this.swipe().x}px, ${this.pan().y + this.swipe().y}px) scale(${this.zoom()})`);
   protected readonly percent = computed(() => zoomPercent(this.zoom(), this.frameWidth(), this.current()?.width ?? 0));
   protected readonly fade = computed(() => swipeFade(this.swipe().y));
-  protected readonly view = computed<LightboxView>(() => ({ item: this.current() as LightboxItem, index: this.index(), count: this.items().length, infoOpen: this.infoOpen(), slideshow: this.slideshow() }));
+  protected readonly view = computed<LightboxView>(() => ({ item: this.current() as LightboxItem, index: this.index(), count: this.items().length, infoOpen: this.infoOpen() }));
   protected readonly mediaView = computed<LightboxMediaView>(() => {
     const item = this.current() as LightboxItem;
     return { item, index: this.index(), loaded: this.loaded().has(item.id), markLoaded: () => this.markLoaded(item.id) };
@@ -454,7 +424,6 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
       untracked(() => {
         this.resetZoom();
         this.preloadAround();
-        this.scheduleSlide();
       });
     });
     effect(() => {
@@ -464,18 +433,12 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
           this.wake();
         });
       } else {
-        untracked(() => this.slideshow.set(false));
         if (this.returnFocus) {
           const target = this.returnFocus;
           this.returnFocus = null;
           queueMicrotask(() => target.focus({ preventScroll: true }));
         }
       }
-    });
-    effect(() => {
-      this.slideshow();
-      this.interval();
-      untracked(() => this.scheduleSlide());
     });
     // The fitted frame's width, for the zoom percentage and 1:1.
     effect((onCleanup) => {
@@ -495,7 +458,6 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
     });
     destroyRef.onDestroy(() => {
       clearTimeout(this.idleTimer);
-      clearTimeout(this.slideTimer);
     });
   }
 
@@ -509,13 +471,6 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
     this.onClose.emit();
   };
 
-  /** The next item, round to the first in a slideshow; for the app to call when a `playable` item ends. */
-  advance(): void {
-    const next = advanceTo(this.index(), this.items().length, this.slideshow());
-    if (next !== null) this.index.set(next);
-    else this.slideshow.set(false);
-  }
-
   /** Moves `by` items, kept in range. */
   go(by: number): void {
     const count = this.items().length;
@@ -528,16 +483,6 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
   protected zoomIn = (): void => this.zoomBy(1.25);
   protected zoomOut = (): void => this.zoomBy(0.8);
   protected toggleInfo = (): void => this.infoOpen.set(!this.infoOpen());
-  protected toggleSlideshow = (): void => this.slideshow.set(!this.slideshow());
-  protected cycleInterval = (): void => this.interval.set(nextInterval(this.interval(), this.intervals()));
-
-  private scheduleSlide(): void {
-    clearTimeout(this.slideTimer);
-    if (!this.slideshow() || !this.open()) return;
-    // A playable item moves on when it ends (`advance()`), not on the clock.
-    if (this.playable() && this.current()?.playable) return;
-    this.slideTimer = setTimeout(() => this.advance(), this.interval() * 1000);
-  }
 
   private preloadAround(): void {
     const items = this.items();
@@ -669,8 +614,7 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
     if (!action) return;
     switch (action.kind) {
       case 'escape':
-        if (this.slideshow()) this.slideshow.set(false);
-        else this.close();
+        this.close();
         break;
       case 'step':
         this.go(action.by);
@@ -695,9 +639,6 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
         break;
       case 'info':
         this.toggleInfo();
-        break;
-      case 'slideshow':
-        this.toggleSlideshow();
         break;
     }
     event.preventDefault();

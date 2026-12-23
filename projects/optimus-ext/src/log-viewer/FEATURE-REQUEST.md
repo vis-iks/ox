@@ -22,18 +22,15 @@ build output, audit trail or live event feed.
 
 | Input | Type | Default | What |
 |---|---|---|---|
-| `entries` | `{ id, time, level, message }[]` | `[]` | Oldest first; extra properties stay on the line |
-| `columns` | `{ id, label, value, width?, minWidth?, accent?, sortValue?, filterable? }[]` | `[]` | Between the level and the message |
-| `search` | `string` | `''` | Two-way; matches are marked, and with `filterable` only lines that contain it stay |
-| `sortable` | `boolean` | `false` | The headings sort: up, down, and back to the order the lines came in |
-| `sortField`, `sortOrder` | `string \| null`, `1 \| -1` | `null`, `1` | Two-way, as in `p-table`; `time`, `level`, `message` or a column's `id` |
-| `filterable` | `boolean` | `false` | A filter on the level and your columns (values with counts), a search field in the bar |
-| `filters` | `Record<string, string[]>` | `{}` | Two-way: the picked values per column |
+| `entries` | `{ id, time?, level?, message }[]` | `[]` | Oldest first; extra properties stay on the line. Without any `time` or `level` that column is left out; ANSI colours in `message` are drawn |
+| `columns` | `{ id, label, value, width?, minWidth?, accent? }[]` | `[]` | Between the level and the message |
+| `search` | `string` | `''` | Matches are marked |
 | `follow` | `boolean` | `true` | Two-way |
 | `wrap` | `boolean` | `false` | Two-way: up to three lines per message |
 | `selectedId` | `string \| null` | `null` | Two-way |
 | `height` | CSS length | `24rem` | Of the scrolling area |
 | `showToolbar` | `boolean` | `true` | Follow, wrap and the count |
+| `showHeadings` | `boolean` | `true` | The row of headings |
 | `compactBelow` | `number` | `416` | The level is only an icon below this width |
 | `formatTime`, `locale`, `timeZone` | | `HH:mm:ss.SSS` | |
 | `emptyText`, `ariaLabel` | `string \| null` | translation | |
@@ -43,22 +40,23 @@ build output, audit trail or live event feed.
 `LogLineView` (`entry`, `index`, `selected`, `time`, `level` in words, `icon`, `cells`, `segments`);
 also as the inputs `lineTemplate` and `messageTemplate`, for a wrapper. `oxLogState` (input
 `stateTemplate`) stands in place of the grid, for a skeleton or an error; the bar stays and works.
-**Pure, exported:** `filterLogEntries`, `sortLogEntries`, `logFilterOptions`, `logFieldText`, `newestAt`, `highlightSegments`, `matchesQuery`, `formatLogTime`, `moveSelection`,
+**Pure, exported:** `filterLogEntries`, `logFilterOptions`, `logFieldText`, `highlightSegments`, `logSegments`, `parseAnsi`, `stripAnsi`, `matchesQuery`, `formatLogTime`, `moveSelection`,
 `logGridTemplate`, `LOG_LEVELS`, `LOG_LEVEL_ICONS`.
-**Pass-through sections:** `host`, `root`, `bar`, `search`, `follow`, `wrapToggle`, `clear`, `status`, `live`, `body`,
-`grid`, `head`, `heading`, `sort`, `filter`, `panel`, `option`, `optionCount`, `viewport`, `entry`, `time`, `level`, `levelText`, `column`, `message`,
+**Pass-through sections:** `host`, `root`, `bar`, `follow`, `wrapToggle`, `status`, `live`, `body`,
+`grid`, `head`, `heading`, `viewport`, `entry`, `time`, `level`, `levelText`, `column`, `message`,
 `mark`, `empty`, `jump`, `probe`.
 **Tokens:** `oxlogviewer.*`: surface, `line`, `head`, `selected`, `time`, `column`, `match`, a colour
-per level (and a background for `warn`, `error` and `fatal`), `status`.
-**Translation:** `oxLogViewerFollow|Pause|FollowHint|Wrap|NoWrap|Following|Paused|NewEntries|Empty|NoMatches|ShownOf|InOrder|Search|Clear|HeadTime|HeadLevel|HeadMessage|LevelTrace…LevelFatal`
-and `aria.oxLogViewerLabel|FilterBy|FilteredBy`.
+per level (and a background for `warn`, `error` and `fatal`), `ansi`, `state`, `status`.
+**Translation:** `oxLogViewerFollow|Pause|FollowHint|Wrap|NoWrap|Following|Paused|NewEntries|Empty|HeadTime|HeadLevel|HeadMessage|LevelTrace…LevelFatal`
+and `aria.oxLogViewerLabel`.
+
+It shows the lines it gets, in their order. Whole pages are recipes: `templates/logs.ts` puts a search field and
+two `p-multiselect` filters over it, `templates/build-log.ts` a viewer in each panel of a `p-accordion`.
 
 ## Accessibility
 
 - A `role="grid"` that is one tab stop, with `aria-activedescendant` on the selected row; rows have `aria-rowindex`, `aria-selected`; counts in `aria-rowcount` and `aria-colcount`.
 - Arrow keys, Page Up and Down, Home and End move the selection, Enter reports it.
-- A sorted heading has `aria-sort`; sorting and filtering are buttons in it, reached with Tab, and a filter button says how many values are chosen.
-- The filter is a popover with an Optimus `Listbox`.
 - The level is an icon and a word (the word stays in the page when only the icon shows); the follow state is a live status.
 
 ## Presets

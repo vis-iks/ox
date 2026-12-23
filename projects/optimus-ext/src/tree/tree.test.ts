@@ -31,11 +31,8 @@ const NODES: readonly OxTreeNode[] = [
       [maxSelection]="max()"
       [(selected)]="selected"
       [(expanded)]="expanded"
-      [(filter)]="filter"
-      [filterable]="filterable()"
+      [filter]="filter()"
       [loadingIds]="loadingIds()"
-      [loading]="loading()"
-      [error]="error()"
       [reorderable]="reorderable()"
       [canDrop]="canDrop()"
       [contextMenu]="menu()"
@@ -64,10 +61,7 @@ class Host {
   readonly selected = signal<readonly string[]>([]);
   readonly expanded = signal<readonly string[]>(['src']);
   readonly filter = signal('');
-  readonly filterable = signal(false);
   readonly loadingIds = signal<readonly string[]>([]);
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly reorderable = signal(false);
   readonly canDrop = signal<((check: TreeMoveCheck) => boolean) | null>(null);
   readonly menu = signal<OxContextMenuTarget | ((node: OxTreeNode) => OxContextMenuTarget | null) | null>(null);
@@ -232,22 +226,15 @@ describe('OxTree', () => {
     expect(host.activated[0]).toMatchObject({ href: '/readme', node: { id: 'readme' } });
   });
 
-  it('filters after a pause, keeps the ancestors of a match open, and clears', async () => {
-    const { el, ids, host, settle } = await render((h) => h.filterable.set(true));
-    const box = el.querySelector<HTMLInputElement>('input[type="search"]')!;
-    expect(box.getAttribute('aria-label')).toBe('Filter');
-    box.value = 'readme';
-    box.dispatchEvent(new Event('input'));
+  it('filters by the text it is given and keeps the parents of a match open', async () => {
+    const { el, ids, host, settle } = await render();
+    host.filter.set('readme');
     await settle();
-    await new Promise((resolve) => setTimeout(resolve, 160));
-    await settle();
-    expect(host.filter()).toBe('readme');
     expect(ids()).toEqual(['docs', 'readme']);
     host.filter.set('zzz');
     await settle();
-    expect(box.value).toBe('zzz');
     expect(el.querySelector('.ox-tree-note')!.textContent).toBe('Nothing matches “zzz”.');
-    el.querySelector<HTMLButtonElement>('button[aria-label="Clear filter"]')!.click();
+    host.filter.set('');
     await settle();
     expect(ids()).toHaveLength(6);
   });
@@ -351,10 +338,8 @@ describe('OxTree', () => {
     expect(host.log).toEqual(['double styles']);
   });
 
-  it('shows an error, nothing at all, and the words of the translation', async () => {
-    const { el, host, settle } = await render((h) => h.error.set('No connection'));
-    expect(el.querySelector('[role="alert"]')!.textContent).toContain('No connection');
-    host.error.set(null);
+  it('says when there is nothing, in the words of the translation', async () => {
+    const { el, host, settle } = await render();
     host.nodes.set([]);
     await settle();
     expect(el.querySelector('.ox-tree-note')!.textContent).toBe('Nothing here yet.');

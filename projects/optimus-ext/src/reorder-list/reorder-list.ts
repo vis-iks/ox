@@ -1,6 +1,6 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, computed, inject, input, output } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, Injector, type OnInit, afterNextRender, computed, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Optimus } from '@openng/optimus-ui/config';
 import { map } from 'rxjs';
@@ -33,6 +33,10 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
  * `ReorderMove`, which the parent applies (`applyReorder`) and which is announced in a polite live
  * region ("Pasta moved to place 2 of 5"). Focus stays on the moved item.
  *
+ * An item drags along the list only: up and down, or sideways in a list with
+ * `cdkDropListOrientation="horizontal"`. Set `[cdkDropListLockAxis]="null"` to let it go anywhere, as for a
+ * second list beside it.
+ *
  * The value is the item ids in their current order, so the move can say which item it was; the
  * i-th `cdkDrag` of the list is `ids[i]`. The announcement names the item by `data-reorder-label`,
  * else its `aria-label`, else its text.
@@ -50,7 +54,7 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
     '(keydown)': 'onKeydown($event)',
   },
 })
-export class OxReorderList {
+export class OxReorderList implements OnInit {
   /** The item ids in their current order. */
   readonly oxReorderList = input.required<readonly string[]>();
   /** Any text, already translated (with the `{label}` style placeholders); each falls back to Optimus's translation, then to English. */
@@ -71,6 +75,8 @@ export class OxReorderList {
   private readonly resolved = computed<ReorderListTexts>(() => ({ ...this.translated(), ...this.texts() }));
 
   constructor() {
+    // Before the list's own inputs are set, so a page's `cdkDropListLockAxis` wins.
+    this.dropList.lockAxis = 'y';
     this.dropList.dropped.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event.previousIndex === event.currentIndex) return;
       const id = this.oxReorderList()[event.previousIndex];
@@ -85,9 +91,13 @@ export class OxReorderList {
     inject(DestroyRef).onDestroy(() => this.live.remove());
   }
 
+  ngOnInit(): void {
+    if (this.dropList.lockAxis === 'y' && this.dropList.orientation !== 'vertical') this.dropList.lockAxis = this.dropList.orientation === 'horizontal' ? 'x' : null;
+  }
+
   protected onKeydown(event: KeyboardEvent): void {
     // An inner list's own handler has already moved its item.
-    if (event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey) return;
+    if (this.dropList.disabled || event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey) return;
     const items = this.dropList.getSortedItems();
     const from = items.findIndex((item) => item.element.nativeElement.contains(event.target as Node));
     const id = this.oxReorderList()[from];

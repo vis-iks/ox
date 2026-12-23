@@ -31,7 +31,7 @@ stays, through `app-facet-panel`.
 
 **Pure, exported:** `histogramBars`, `histogramStep`.
 **Pass-through sections:** `host`, `root`, `bars`, `bar`, `slider`, `labels`.
-**Tokens:** `oxhistogramslider.*` (`bars`, `bar`, `labels`).
+**Tokens:** `oxhistogramslider.*` (`transitionDuration`, `bars`, `bar`, `labels`).
 **Translation:** `aria.oxHistogramSliderFrom`, `aria.oxHistogramSliderUntil` (`{label}`).
 
 ## Accessibility

@@ -88,8 +88,9 @@ export class SavedViewsModifiedDemo {
 
 ## Accessibility
 
-- The button's name is *Saved views, current: Mine*; *modified* is a badge on it, in text.
-- The active view is `aria-current`, with a check mark as well as the highlight.
+- The button's name is *Saved views, current: Mine*; *modified* is a badge on it, in text. It has
+  `aria-haspopup="dialog"` and `aria-expanded`.
+- The active view is `aria-current`, on the highlight of a selected option.
 - Rename and delete are icon buttons named *Rename Mine* and *Delete Mine*; the rename field is named *New name* and takes focus.
 - A duplicate name is announced (`role="status"`) and disables *Save*.
 - Spoken texts are `translation.aria.oxSavedViewsPicker|Rename|Delete|NewName` (`{name}` is filled in);
@@ -125,7 +126,7 @@ keeps and is never read here.
 |---|---|---|
 | `onDelete` | `string` | The id of the view to delete. |
 | `onRename` | `SavedViewRename` | A custom view was renamed to a new, non-empty name; the page stores it. Built-in views cannot be renamed. |
-| `onRestore` | `void` | *Restore default view*. |
+| `onRestore` | `void` | *Restore default view*; offered while another view is active or the page is `modified`. |
 | `onSave` | `string` | *Save current view as*: the page stores its current state under this name. |
 | `onSelect` | `SavedView<S>` | A view was picked. |
 
@@ -175,17 +176,19 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `host` | `Record<string, unknown>` | Used to pass attributes to the host's DOM element. |
 | `root` | `Record<string, unknown>` | Used to pass attributes to the root's DOM element. |
 | `trigger` | `Record<string, unknown>` | Used to pass attributes to the trigger's DOM element. |
+| `current` | `Record<string, unknown>` | Used to pass attributes to the current's DOM element. |
 | `panel` | `Record<string, unknown>` | Used to pass attributes to the panel's DOM element. |
-| `title` | `Record<string, unknown>` | Used to pass attributes to the title's DOM element. |
 | `list` | `Record<string, unknown>` | Used to pass attributes to the list's DOM element. |
 | `item` | `Record<string, unknown>` | Used to pass attributes to the item's DOM element. |
 | `pick` | `Record<string, unknown>` | Used to pass attributes to the pick's DOM element. |
 | `name` | `Record<string, unknown>` | Used to pass attributes to the name's DOM element. |
 | `builtIn` | `Record<string, unknown>` | Used to pass attributes to the built in's DOM element. |
+| `actions` | `Record<string, unknown>` | Used to pass attributes to the actions's DOM element. |
 | `empty` | `Record<string, unknown>` | Used to pass attributes to the empty's DOM element. |
 | `input` | `Record<string, unknown>` | Used to pass attributes to the input's DOM element. |
 | `save` | `Record<string, unknown>` | Used to pass attributes to the save's DOM element. |
 | `hint` | `Record<string, unknown>` | Used to pass attributes to the hint's DOM element. |
+| `restore` | `Record<string, unknown>` | Used to pass attributes to the restore's DOM element. |
 
 ## Theming
 
@@ -195,40 +198,48 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|
 | `ox-saved-views` | Class name of the root element |
 | `ox-saved-views-trigger` | Class name of the trigger element |
+| `ox-saved-views-current` | Class name of the current element |
 | `ox-saved-views-panel` | Class name of the panel element |
-| `ox-saved-views-title` | Class name of the title element |
 | `ox-saved-views-list` | Class name of the list element |
 | `ox-saved-views-item` | Class name of the item element |
 | `ox-saved-views-pick` | Class name of the pick element |
-| `ox-saved-views-check` | Class name of the check element |
 | `ox-saved-views-name` | Class name of the name element |
 | `ox-saved-views-builtin` | Class name of the built in element |
+| `ox-saved-views-actions` | Class name of the actions element |
 | `ox-saved-views-empty` | Class name of the empty element |
 | `ox-saved-views-input` | Class name of the input element |
 | `ox-saved-views-save` | Class name of the save element |
 | `ox-saved-views-save-row` | Class name of the save row element |
 | `ox-saved-views-label` | Class name of the label element |
 | `ox-saved-views-hint` | Class name of the hint element |
+| `ox-saved-views-restore` | Class name of the restore element |
 
 ### Design Tokens
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxsavedviews.panel.gap` | `--p-oxsavedviews-panel-gap` | `0.5rem` | Gap of panel |
+| `oxsavedviews.transition.duration` | `--p-oxsavedviews-transition-duration` | `{transition.duration}` | Transition duration of root |
+| `oxsavedviews.trigger.font.weight` | `--p-oxsavedviews-trigger-font-weight` | `500` | Font weight of trigger |
 | `oxsavedviews.panel.width` | `--p-oxsavedviews-panel-width` | `20rem` | Width of panel |
-| `oxsavedviews.title.font.size` | `--p-oxsavedviews-title-font-size` | `0.875rem` | Font size of title |
-| `oxsavedviews.list.gap` | `--p-oxsavedviews-list-gap` | `0.125rem` | Gap of list |
+| `oxsavedviews.list.gap` | `--p-oxsavedviews-list-gap` | `{list.gap}` | Gap of list |
 | `oxsavedviews.list.max.height` | `--p-oxsavedviews-list-max-height` | `16rem` | Max height of list |
 | `oxsavedviews.item.gap` | `--p-oxsavedviews-item-gap` | `0.5rem` | Gap of item |
-| `oxsavedviews.item.padding` | `--p-oxsavedviews-item-padding` | `0.375rem 0.5rem` | Padding of item |
-| `oxsavedviews.item.border.radius` | `--p-oxsavedviews-item-border-radius` | `{border.radius.sm}` | Border radius of item |
-| `oxsavedviews.item.color` | `--p-oxsavedviews-item-color` | `{text.color}` | Color of item |
-| `oxsavedviews.item.hover.background` | `--p-oxsavedviews-item-hover-background` | `{content.hover.background}` | Hover background of item |
-| `oxsavedviews.item.active.background` | `--p-oxsavedviews-item-active-background` | `{highlight.background}` | Active background of item |
-| `oxsavedviews.item.active.color` | `--p-oxsavedviews-item-active-color` | `{highlight.color}` | Active color of item |
-| `oxsavedviews.item.focus.ring.color` | `--p-oxsavedviews-item-focus-ring-color` | `{primary.color}` | Focus ring color of item |
+| `oxsavedviews.item.padding` | `--p-oxsavedviews-item-padding` | `{list.option.padding}` | Padding of item |
+| `oxsavedviews.item.border.radius` | `--p-oxsavedviews-item-border-radius` | `{list.option.border.radius}` | Border radius of item |
+| `oxsavedviews.item.color` | `--p-oxsavedviews-item-color` | `{list.option.color}` | Color of item |
+| `oxsavedviews.item.hover.background` | `--p-oxsavedviews-item-hover-background` | `{list.option.focus.background}` | Hover background of item |
+| `oxsavedviews.item.hover.color` | `--p-oxsavedviews-item-hover-color` | `{list.option.focus.color}` | Hover color of item |
+| `oxsavedviews.item.active.background` | `--p-oxsavedviews-item-active-background` | `{list.option.selected.background}` | Active background of item |
+| `oxsavedviews.item.active.color` | `--p-oxsavedviews-item-active-color` | `{list.option.selected.color}` | Active color of item |
+| `oxsavedviews.item.active.hover.background` | `--p-oxsavedviews-item-active-hover-background` | `{list.option.selected.focus.background}` | Active hover background of item |
+| `oxsavedviews.item.active.hover.color` | `--p-oxsavedviews-item-active-hover-color` | `{list.option.selected.focus.color}` | Active hover color of item |
+| `oxsavedviews.item.focus.ring.width` | `--p-oxsavedviews-item-focus-ring-width` | `{focus.ring.width}` | Width of item focus ring |
+| `oxsavedviews.item.focus.ring.style` | `--p-oxsavedviews-item-focus-ring-style` | `{focus.ring.style}` | Style of item focus ring |
+| `oxsavedviews.item.focus.ring.color` | `--p-oxsavedviews-item-focus-ring-color` | `{focus.ring.color}` | Color of item focus ring |
+| `oxsavedviews.item.focus.ring.shadow` | `--p-oxsavedviews-item-focus-ring-shadow` | `{focus.ring.shadow}` | Shadow of item focus ring |
+| `oxsavedviews.action.size` | `--p-oxsavedviews-action-size` | `2rem` | Size of action |
 | `oxsavedviews.muted.color` | `--p-oxsavedviews-muted-color` | `{text.muted.color}` | Color of muted |
-| `oxsavedviews.muted.font.size` | `--p-oxsavedviews-muted-font-size` | `0.75rem` | Font size of muted |
-| `oxsavedviews.save.gap` | `--p-oxsavedviews-save-gap` | `0.25rem` | Gap of save |
-| `oxsavedviews.save.padding.top` | `--p-oxsavedviews-save-padding-top` | `0.5rem` | Padding top of save |
+| `oxsavedviews.muted.font.size` | `--p-oxsavedviews-muted-font-size` | `0.875rem` | Font size of muted |
+| `oxsavedviews.save.gap` | `--p-oxsavedviews-save-gap` | `0.375rem` | Gap of save |
+| `oxsavedviews.save.margin.top` | `--p-oxsavedviews-save-margin-top` | `0.75rem` | Margin top of save |
 | `oxsavedviews.save.border.color` | `--p-oxsavedviews-save-border-color` | `{content.border.color}` | Border color of save |

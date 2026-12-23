@@ -2,12 +2,12 @@
 export const mapFilterTokens = {
   /** `cornerWidth` is its width in a corner of a map, where it would otherwise follow its longest text. */
   root: { gap: '0.625rem', cornerWidth: '22.5rem' },
-  chips: { gap: '0.25rem' },
+  chips: { gap: '0.5rem' },
   chip: {
-    height: '1.875rem',
-    paddingX: '0.625rem',
+    height: '2rem',
+    paddingX: '0.75rem',
     gap: '0.375rem',
-    fontSize: '0.8125rem',
+    fontSize: '0.875rem',
     borderRadius: '1rem',
     borderColor: '{content.border.color}',
     background: '{content.background}',

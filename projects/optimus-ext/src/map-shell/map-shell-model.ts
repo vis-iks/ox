@@ -1,5 +1,6 @@
 import type { MapInset } from 'optimus-ext/geo';
 import { type MapCover, coverInsetOf } from 'optimus-ext/geo';
+import { inMenu, isTyping } from 'optimus-ext/side-sheet';
 
 /** One icon of the rail: a panel of the side sheet, or a command. */
 export interface ShellRailItem {
@@ -36,17 +37,6 @@ export function hasBadge(badge: ShellRailItem['badge']): boolean {
 /** What pressing a rail icon does to the sheet: the open panel again folds or unfolds it, another opens it unfolded. */
 export function railPress(panel: string | null, folded: boolean, id: string): { readonly panel: string; readonly folded: boolean } {
   return panel === id ? { panel, folded: !folded } : { panel: id, folded: false };
-}
-
-/** A key pressed while typing (an input, a text area, an editable element) is not the page's. */
-export function isTyping(target: EventTarget | null): boolean {
-  const element = target as HTMLElement | null;
-  return !!element && (['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) || element.isContentEditable);
-}
-
-/** A key pressed in an open pop-up menu: the menu closes itself on Escape and the page must not also act. */
-export function inMenu(target: EventTarget | null): boolean {
-  return target instanceof Element && !!target.closest('[role="menu"], [role="menubar"], [role="listbox"], [role="dialog"], .p-menu, .p-contextmenu, .p-tieredmenu, .p-select-overlay');
 }
 
 /** What a key press means to the shell: `[` folds the side panel, Escape leaves a panel. Typing, modifiers and open menus mean nothing. */

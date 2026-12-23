@@ -5,24 +5,6 @@ import { treeTokens } from './tree-tokens';
 /** The CSS of `ox-tree`, in Optimus's form: classes named per element, values as `dt()` tokens. */
 const style = `
   .ox-tree { display: flex; flex-direction: column; gap: dt('oxtree.root.gap'); min-width: 0; min-height: 0; }
-  .ox-tree-filter { display: block; flex: none; position: relative; }
-  .ox-tree-filter input { width: 100%; padding-inline-end: 2rem; }
-  .ox-tree-filter input::-webkit-search-cancel-button { display: none; }
-  .ox-tree-filter-clear {
-    display: inline-flex;
-    position: absolute;
-    top: 50%;
-    inset-inline-end: 0.375rem;
-    padding: 0.25rem;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: dt('oxtree.note.color');
-    transform: translateY(-50%);
-    cursor: pointer;
-  }
-  .ox-tree-filter-clear:hover { background: dt('oxtree.row.hoverBackground'); color: dt('oxtree.row.color'); }
-  .ox-tree-filter-clear:focus-visible { outline: 2px solid dt('oxtree.row.focusRingColor'); }
   .ox-tree-note { margin: 0; padding: dt('oxtree.note.padding'); color: dt('oxtree.note.color'); }
 
   .ox-tree-list { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
@@ -157,8 +139,6 @@ interface RowState {
 
 const classes = {
   root: 'ox-tree p-component',
-  filter: 'ox-tree-filter',
-  filterClear: 'ox-tree-filter-clear',
   note: 'ox-tree-note',
   list: ({ dragging }: { dragging: boolean }) => ['ox-tree-list', { 'ox-tree-dragging': dragging }],
   row: ({ selected, disabled, drop, refused }: RowState) => [
@@ -189,8 +169,6 @@ export class TreeStyle extends OxStyle {
 /** The class of each element, for `pt` and for styling unstyled mode. */
 export enum TreeClasses {
   root = 'ox-tree',
-  filter = 'ox-tree-filter',
-  filterClear = 'ox-tree-filter-clear',
   note = 'ox-tree-note',
   list = 'ox-tree-list',
   row = 'ox-tree-row',

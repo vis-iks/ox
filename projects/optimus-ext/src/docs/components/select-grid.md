@@ -116,7 +116,8 @@ export class SelectGridTemplateDemo {
   spoken name; one tab stop that arrows move (roving `tabindex`).
 - Arrows, Home and End (Ctrl: the first and last), Space toggles (Shift: range), Ctrl or ⌘ with A
   selects all, Escape clears, Enter opens.
-- The selection mark is `aria-hidden`; the state is `aria-selected`, not the colour.
+- A selected tile has `aria-selected`, and its picture draws in on the highlight colour, so the state
+  shows in shape as well as colour. Without `prefers-reduced-motion` that is a short transition.
 
 ## API
 
@@ -161,7 +162,7 @@ Inside the element: `<ng-template oxSelectGridTile let-context>`.
 | Name | Context | Description |
 |---|---|---|
 | `oxSelectGridTile` | `SelectGridTileContext` | Draws what is inside a tile in place of the thumbnail and the title. The option keeps its role, `aria-selected`, name, focus and keys. |
-| `oxSelectGridThumb` | `SelectGridTileContext` | Draws what is in the thumbnail box in place of the picture (artwork, a badge). The selection mark stays above it. |
+| `oxSelectGridThumb` | `SelectGridTileContext` | Draws what is in the thumbnail box in place of the picture (artwork, a badge). It draws in with the box when the tile is selected. |
 
 ### OxSelectGridNear
 
@@ -185,7 +186,7 @@ Draws what is inside a tile in place of the thumbnail and the title. The option 
 
 Selector: `ng-template[oxSelectGridThumb]` · Directive, standalone
 
-Draws what is in the thumbnail box in place of the picture (artwork, a badge). The selection mark stays above it.
+Draws what is in the thumbnail box in place of the picture (artwork, a badge). It draws in with the box when the tile is selected.
 
 ### Functions
 
@@ -269,7 +270,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `tile` | `Record<string, unknown>` | Used to pass attributes to the tile's DOM element. |
 | `thumb` | `Record<string, unknown>` | Used to pass attributes to the thumb's DOM element. |
 | `image` | `Record<string, unknown>` | Used to pass attributes to the image's DOM element. |
-| `check` | `Record<string, unknown>` | Used to pass attributes to the check's DOM element. |
 | `meta` | `Record<string, unknown>` | Used to pass attributes to the meta's DOM element. |
 | `title` | `Record<string, unknown>` | Used to pass attributes to the title's DOM element. |
 | `caption` | `Record<string, unknown>` | Used to pass attributes to the caption's DOM element. |
@@ -284,7 +284,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-select-grid-tile` | Class name of the tile element |
 | `ox-select-grid-thumb` | Class name of the thumb element |
 | `ox-select-grid-image` | Class name of the image element |
-| `ox-select-grid-check` | Class name of the check element |
 | `ox-select-grid-meta` | Class name of the meta element |
 | `ox-select-grid-title` | Class name of the title element |
 | `ox-select-grid-caption` | Class name of the caption element |
@@ -293,18 +292,27 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxselectgrid.font.size` | `--p-oxselectgrid-font-size` | `0.75rem` | Font size of root |
-| `oxselectgrid.tile.padding` | `--p-oxselectgrid-tile-padding` | `0.25rem` | Padding of tile |
+| `oxselectgrid.font.size` | `--p-oxselectgrid-font-size` | `0.875rem` | Font size of root |
+| `oxselectgrid.transition.duration` | `--p-oxselectgrid-transition-duration` | `{transition.duration}` | Transition duration of root |
+| `oxselectgrid.tile.padding` | `--p-oxselectgrid-tile-padding` | `0.375rem` | Padding of tile |
 | `oxselectgrid.tile.border.radius` | `--p-oxselectgrid-tile-border-radius` | `{content.border.radius}` | Border radius of tile |
 | `oxselectgrid.tile.hover.background` | `--p-oxselectgrid-tile-hover-background` | `{content.hover.background}` | Hover background of tile |
-| `oxselectgrid.tile.selected.border.color` | `--p-oxselectgrid-tile-selected-border-color` | `{primary.color}` | Selected border color of tile |
+| `oxselectgrid.tile.hover.color` | `--p-oxselectgrid-tile-hover-color` | `{content.hover.color}` | Hover color of tile |
 | `oxselectgrid.tile.selected.background` | `--p-oxselectgrid-tile-selected-background` | `{highlight.background}` | Selected background of tile |
-| `oxselectgrid.tile.focus.ring.color` | `--p-oxselectgrid-tile-focus-ring-color` | `{primary.color}` | Focus ring color of tile |
+| `oxselectgrid.tile.selected.color` | `--p-oxselectgrid-tile-selected-color` | `{highlight.color}` | Selected color of tile |
+| `oxselectgrid.tile.selected.hover.background` | `--p-oxselectgrid-tile-selected-hover-background` | `{highlight.focus.background}` | Selected hover background of tile |
+| `oxselectgrid.tile.selected.hover.color` | `--p-oxselectgrid-tile-selected-hover-color` | `{highlight.focus.color}` | Selected hover color of tile |
+| `oxselectgrid.tile.focus.ring.width` | `--p-oxselectgrid-tile-focus-ring-width` | `{focus.ring.width}` | Width of tile focus ring |
+| `oxselectgrid.tile.focus.ring.style` | `--p-oxselectgrid-tile-focus-ring-style` | `{focus.ring.style}` | Style of tile focus ring |
+| `oxselectgrid.tile.focus.ring.color` | `--p-oxselectgrid-tile-focus-ring-color` | `{focus.ring.color}` | Color of tile focus ring |
+| `oxselectgrid.tile.focus.ring.offset` | `--p-oxselectgrid-tile-focus-ring-offset` | `{focus.ring.offset}` | Offset of tile focus ring |
+| `oxselectgrid.tile.focus.ring.shadow` | `--p-oxselectgrid-tile-focus-ring-shadow` | `{focus.ring.shadow}` | Shadow of tile focus ring |
 | `oxselectgrid.thumb.aspect.ratio` | `--p-oxselectgrid-thumb-aspect-ratio` | `4 / 3` | Aspect ratio of thumb |
 | `oxselectgrid.thumb.border.radius` | `--p-oxselectgrid-thumb-border-radius` | `{border.radius.sm}` | Border radius of thumb |
-| `oxselectgrid.thumb.background` | `--p-oxselectgrid-thumb-background` | `{content.background}` | Background of thumb |
-| `oxselectgrid.check.background` | `--p-oxselectgrid-check-background` | `{content.background}` | Background of check |
-| `oxselectgrid.check.color` | `--p-oxselectgrid-check-color` | `{text.muted.color}` | Color of check |
-| `oxselectgrid.check.selected.color` | `--p-oxselectgrid-check-selected-color` | `{primary.color}` | Selected color of check |
+| `oxselectgrid.thumb.background` | `--p-oxselectgrid-thumb-background` | `{content.hover.background}` | Background of thumb |
+| `oxselectgrid.thumb.selected.scale` | `--p-oxselectgrid-thumb-selected-scale` | `0.88` | Selected scale of thumb |
+| `oxselectgrid.thumb.current.ring.width` | `--p-oxselectgrid-thumb-current-ring-width` | `2px` | Current ring width of thumb |
+| `oxselectgrid.thumb.current.ring.color` | `--p-oxselectgrid-thumb-current-ring-color` | `{primary.color}` | Current ring color of thumb |
+| `oxselectgrid.meta.padding` | `--p-oxselectgrid-meta-padding` | `0.375rem 0.125rem 0` | Padding of meta |
 | `oxselectgrid.title.font.weight` | `--p-oxselectgrid-title-font-weight` | `500` | Font weight of title |
 | `oxselectgrid.caption.color` | `--p-oxselectgrid-caption-color` | `{text.muted.color}` | Color of caption |

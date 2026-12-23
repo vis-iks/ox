@@ -66,7 +66,7 @@ Aura, Lara, Nora and Material, light and dark, through the token set above.
 
 ## Demo
 
-- The template's Widget Lab: `/widgets/components/force-graph` and `/widgets/components/node-editor`.
+- `demos/pan-zoom.ts`.
 - Unit tests in headless Chromium: `pan-zoom.test.ts`, `pan-zoom-minimap.test.ts`.
 
 ## Open questions for the maintainers

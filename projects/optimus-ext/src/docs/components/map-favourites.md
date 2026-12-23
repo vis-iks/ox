@@ -109,7 +109,7 @@ const VIEWS: readonly FavouriteView[] = [{ id: 'v1', name: 'Canal ring', camera:
   imports: [OxMap, OxMapFavourites, OxMapFavouriteButton],
   template: `
     <ox-map [basemap]="basemap" [camera]="{ center: [4.8952, 52.3702], zoom: 13 }">
-      <ox-map-favourites oxCorner="top-left" style="width: 20rem; background: var(--p-content-background)" [items]="items()" [lists]="lists" [views]="views()" (onViewSave)="views.set([...views(), { id: 'v' + views().length, name: $event.name, camera: $event.camera }])" />
+      <ox-map-favourites oxCorner="top-left" [items]="items()" [lists]="lists" [views]="views()" (onViewSave)="views.set([...views(), { id: 'v' + views().length, name: $event.name, camera: $event.camera }])" />
       <ox-map-favourite-button oxCorner="top-right" [place]="place" [lists]="lists" [savedIn]="savedIn()" (onToggle)="toggle($event)" />
     </ox-map>
   `,
@@ -272,7 +272,7 @@ Draws what is inside a saved place's row, in place of the icon, title and subtit
 | `listCounts` | `(items: readonly FavouriteItem<unknown>[], lists: readonly FavouriteList[]): Readonly<Record<string, number>>` | How many places each list holds. |
 | `nextListLook` | `(lists: readonly FavouriteList[]): { readonly color: string; readonly icon: string; }` | The next colour and icon for a new list: those the fewest lists use, in order. |
 | `placesInList` | `<T>(items: readonly FavouriteItem<T>[], listId: string \| null): readonly FavouriteItem<T>[]` | The saved places in a list (all of them for `null`). |
-| `readFavouriteTexts` | `(translation: unknown): Readonly<Record<"count" \| "label" \| "removed" \| "tabPlaces" \| "tabLists" \| "tabViews" \| "allPlaces" \| "emptyPlaces" \| "emptyLists" \| "emptyViews" \| "newList" \| "listName" \| "viewName" \| "saveView" \| "save" \| "cancel" \| "undo" \| "rename" \| "remove" \| "edit" \| "reorder" \| "colour" \| "icon" \| "star" \| "unstar" \| "chooseLists", string>>` | The texts from Optimus's translation (`config.translation`), English where a key is missing. |
+| `readFavouriteTexts` | `(translation: unknown): Readonly<Record<"label" \| "removed" \| "tabPlaces" \| "tabLists" \| "tabViews" \| "allPlaces" \| "emptyPlaces" \| "emptyLists" \| "emptyViews" \| "newList" \| "listName" \| "viewName" \| "saveView" \| "save" \| "cancel" \| "undo" \| "count" \| "rename" \| "remove" \| "edit" \| "reorder" \| "colour" \| "icon" \| "star" \| "unstar" \| "chooseLists", string>>` | The texts from Optimus's translation (`config.translation`), English where a key is missing. |
 | `savedIn` | `(items: readonly FavouriteItem<unknown>[], placeId: string): readonly string[]` | The lists a place is saved in. |
 | `viewSummary` | `(view: FavouriteView): string` | A view in a few words: "Zoom 12.3 · 52.370, 4.895". |
 
@@ -481,6 +481,10 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|---|---|
 | `oxmapfavourites.color` | `--p-oxmapfavourites-color` | `{text.color}` | Color of root |
 | `oxmapfavourites.shadow` | `--p-oxmapfavourites-shadow` | `{overlay.select.shadow}` | Shadow of root |
+| `oxmapfavourites.panel.width` | `--p-oxmapfavourites-panel-width` | `20rem` | Width of panel |
+| `oxmapfavourites.panel.background` | `--p-oxmapfavourites-panel-background` | `{content.background}` | Background of panel |
+| `oxmapfavourites.panel.border.color` | `--p-oxmapfavourites-panel-border-color` | `{content.border.color}` | Border color of panel |
+| `oxmapfavourites.panel.border.radius` | `--p-oxmapfavourites-panel-border-radius` | `{content.border.radius}` | Border radius of panel |
 | `oxmapfavourites.row.padding` | `--p-oxmapfavourites-row-padding` | `0.5rem 0.75rem` | Padding of row |
 | `oxmapfavourites.row.border.radius` | `--p-oxmapfavourites-row-border-radius` | `{border.radius.md}` | Border radius of row |
 | `oxmapfavourites.row.border.color` | `--p-oxmapfavourites-row-border-color` | `{content.border.color}` | Border color of row |

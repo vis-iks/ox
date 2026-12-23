@@ -1,14 +1,15 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Optimus } from '@openng/optimus-ui/config';
 import { OxSideSheet, OxSideSheetHead } from './side-sheet';
-import { PEEK_PX, dragHeight, nearestSnap, snapHeight, stepSnap } from './side-sheet-model';
+import { PEEK_PX, closesSheet, dragHeight, nearestSnap, snapHeight, stepSnap } from './side-sheet-model';
 
 @Component({
   imports: [OxSideSheet, OxSideSheetHead],
   template: `
     <div style="position: relative; height: 600px; width: 400px">
-      <ox-side-sheet [title]="'Places'" [phone]="phone()" [(folded)]="folded" closable (onClose)="closed = closed + 1" (onHeight)="height = $event">
+      <ox-side-sheet [title]="'Places'" [phone]="phone()" [(folded)]="folded" [foldable]="foldable()" closable (onClose)="closed = closed + 1" (onHeight)="height = $event">
         <p>{{ 'Body' }}</p>
         @if (own()) {
           <ng-template oxSideSheetHead let-view><input [attr.aria-label]="'Search'" [value]="view.title" /></ng-template>
@@ -21,6 +22,7 @@ class Host {
   readonly phone = signal(false);
   readonly folded = signal(false);
   readonly own = signal(false);
+  readonly foldable = signal(true);
   closed = 0;
   height = -1;
 }
@@ -69,6 +71,16 @@ describe('OxSideSheet', () => {
     expect(sheet().classList).toContain('ox-side-sheet-folded');
   });
 
+  it('leaves the fold button out, and focuses the panel under a head of your own', () => {
+    fixture.componentInstance.foldable.set(false);
+    fixture.componentInstance.own.set(true);
+    fixture.detectChanges();
+    expect(host.querySelector('button[aria-label="Fold the panel"]')).toBeNull();
+    expect(sheet().getAttribute('aria-label')).toBe('Places');
+    fixture.debugElement.query(By.directive(OxSideSheet)).componentInstance.focusTitle();
+    expect(document.activeElement).toBe(sheet());
+  });
+
   it('is a bottom sheet on a phone that steps with the keyboard and tells how high it is', () => {
     fixture.componentInstance.phone.set(true);
     fixture.componentInstance.folded.set(true);
@@ -85,6 +97,22 @@ describe('OxSideSheet', () => {
     fixture.detectChanges();
     expect(sheet().style.height).toBe('552px');
     expect(grip.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('asks to close on Escape inside it, but not while typing or when something else took the key', () => {
+    const escape = (target: Element): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event;
+    };
+    expect(escape(host.querySelector('h2')!).defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.closed).toBe(1);
+    fixture.componentInstance.own.set(true);
+    fixture.detectChanges();
+    escape(host.querySelector('input')!);
+    escape(document.body);
+    expect(fixture.componentInstance.closed).toBe(1);
+    expect(closesSheet({ key: 'Escape', defaultPrevented: true, target: sheet() })).toBe(false);
   });
 
   it('draws the head you give it and takes its words from the translation', () => {

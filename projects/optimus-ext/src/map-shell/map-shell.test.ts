@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { OxMapCover, OxMapShell, OxShellRailItem } from './map-shell';
+import { OxMapCover, OxMapShell, OxShellRailItem, OxShellSidebarHead } from './map-shell';
 import { type ShellRailItem, hasBadge, mapCoverInset, railPress, shellKey } from './map-shell-model';
 
 const ITEMS: readonly ShellRailItem[] = [
@@ -11,7 +11,7 @@ const ITEMS: readonly ShellRailItem[] = [
 ];
 
 @Component({
-  imports: [OxMapShell, OxMapCover, OxShellRailItem],
+  imports: [OxMapShell, OxMapCover, OxShellRailItem, OxShellSidebarHead],
   template: `
     <div style="width: 800px; height: 500px">
       <ox-map-shell
@@ -21,6 +21,7 @@ const ITEMS: readonly ShellRailItem[] = [
         [(inspectorOpen)]="inspector"
         inspectorTitle="Place"
         [phone]="phone()"
+        [railLabels]="labels()"
         sidebarTitle="Side"
         (onItemPress)="pressed.push($event.id)"
         (onSheetHeight)="height = $event"
@@ -30,6 +31,9 @@ const ITEMS: readonly ShellRailItem[] = [
         <span oxShellTop oxMapCover="top" style="display: block; height: 40px; width: 100px">{{ 'Top' }}</span>
         <span oxShellStatus>{{ 'Status line' }}</span>
         <div id="map" style="position: absolute; inset: 0">{{ 'Map' }}</div>
+        @if (ownHead()) {
+          <ng-template oxShellSidebarHead let-view><b class="mine">{{ view.title }}</b></ng-template>
+        }
         @if (custom) {
           <ng-template oxShellRailItem let-view><b>{{ view.item.id }}</b></ng-template>
         }
@@ -43,6 +47,8 @@ class Host {
   readonly folded = signal(false);
   readonly inspector = signal(false);
   readonly phone = signal<boolean | null>(false);
+  readonly labels = signal(false);
+  readonly ownHead = signal(false);
   custom = false;
   pressed: string[] = [];
   height = -1;
@@ -114,6 +120,27 @@ describe('OxMapShell', () => {
     expect(fixture.componentInstance.panel()).toBe('filter');
     expect(fixture.componentInstance.pressed).toEqual(['explore', 'explore', 'filter', 'share']);
     expect(host.querySelector('[data-ox-rail="filter"] button')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('writes the labels under the icons, except on a phone', async () => {
+    const button = (): HTMLElement => host.querySelector('[data-ox-rail=explore] button') as HTMLElement;
+    const tip = (): string => host.querySelector('[data-ox-rail=explore] [title], [data-ox-rail=explore][title]')?.getAttribute('title') ?? '';
+    expect([button().textContent.trim(), tip()]).toEqual(['', 'Explore']);
+    fixture.componentInstance.labels.set(true);
+    await fixture.whenStable();
+    expect([button().textContent.trim(), tip()]).toEqual(['Explore', '']);
+    fixture.componentInstance.phone.set(true);
+    await fixture.whenStable();
+    expect(button().textContent.trim()).toBe('');
+  });
+
+  it('puts your own head on the side panel, which keeps its name', async () => {
+    fixture.componentInstance.ownHead.set(true);
+    await fixture.whenStable();
+    const sheet = host.querySelector('ox-side-sheet') as HTMLElement;
+    expect(sheet.querySelector('.mine')?.textContent).toBe('Side');
+    expect(sheet.querySelector('.ox-side-sheet-title')).toBeNull();
+    expect(sheet.getAttribute('aria-label')).toBe('Side');
   });
 
   it('folds with [ and the edge handle, but not while typing', () => {

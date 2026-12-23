@@ -24,8 +24,11 @@ import { FormsModule } from '@angular/forms';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
 import { ButtonModule } from '@openng/optimus-ui/button';
-import { SpinnerIcon } from '@openng/optimus-ui/icons/spinner';
+import { BarsIcon } from '@openng/optimus-ui/icons/bars';
+import { ChevronDownIcon } from '@openng/optimus-ui/icons/chevrondown';
+import { ExclamationTriangleIcon } from '@openng/optimus-ui/icons/exclamationtriangle';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { ProgressSpinner } from '@openng/optimus-ui/progressspinner';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { SliderModule } from '@openng/optimus-ui/slider';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
@@ -127,9 +130,9 @@ const MAP_LAYER_LIST_INSTANCE = new InjectionToken<OxMapLayerList>('MAP_LAYER_LI
 /**
  * The layers of a map in one list, the top layer first: its symbol (shape and pattern, not only
  * colour), name, feature count and an eye to show or hide it, the opacity of the visible ones, and
- * a spinner or an error while it loads or fails. The drawing order changes by dragging the handle
- * that shows on hover, or from the keyboard: the handle takes focus and the arrow keys move the
- * layer, also inside its group. Layers can stand under titles that fold away. The list holds
+ * a spinner while it loads, or the reason it failed in place of the opacity. The drawing order changes
+ * by dragging the handle in front of the row, or from the keyboard: the handle takes focus and the
+ * arrow keys move the layer, also inside its group. Layers can stand under titles that fold away. The list holds
  * nothing: the page owns the layers, applies what it is told (`onVisibilityChange`,
  * `onOpacityChange`, `onOrderChange`) and gives the new state back.
  *
@@ -139,7 +142,7 @@ const MAP_LAYER_LIST_INSTANCE = new InjectionToken<OxMapLayerList>('MAP_LAYER_LI
  */
 @Component({
   selector: 'ox-map-layer-list',
-  imports: [Bind, NgTemplateOutlet, DecimalPipe, FormsModule, CdkDropList, CdkDrag, CdkDragHandle, ButtonModule, MessageModule, SkeletonModule, SliderModule, TooltipModule, OxMapLegendSwatch, SpinnerIcon],
+  imports: [Bind, NgTemplateOutlet, DecimalPipe, FormsModule, CdkDropList, CdkDrag, CdkDragHandle, BarsIcon, ButtonModule, ChevronDownIcon, ExclamationTriangleIcon, MessageModule, ProgressSpinner, SkeletonModule, SliderModule, TooltipModule, OxMapLegendSwatch],
   template: `
     @if (error()) {
       <p-message severity="error" [text]="error() ?? undefined" />
@@ -156,8 +159,8 @@ const MAP_LAYER_LIST_INSTANCE = new InjectionToken<OxMapLayerList>('MAP_LAYER_LI
         <div [class]="cx('section')" [pBind]="ptm('section')" role="group" [attr.aria-label]="section.group?.title ?? texts().label">
           @if (section.group; as group) {
             <button type="button" [class]="cx('group')" [pBind]="ptm('group')" [attr.aria-expanded]="!collapsedGroups().includes(group.id)" (click)="toggleGroup(group.id)">
+              <svg data-p-icon="chevron-down" [class]="cx('chevron')" aria-hidden="true"></svg>
               {{ group.title }}
-              <i [class]="cx('chevron') + ' pi pi-chevron-down'" aria-hidden="true"></i>
             </button>
           }
           @if (!section.group || !collapsedGroups().includes(section.group.id)) {
@@ -165,12 +168,27 @@ const MAP_LAYER_LIST_INSTANCE = new InjectionToken<OxMapLayerList>('MAP_LAYER_LI
               [class]="cx('rows')"
               [pBind]="ptm('rows')"
               cdkDropList
+              cdkDropListLockAxis="y"
               [cdkDropListDisabled]="!reorderable()"
               [attr.aria-label]="section.group?.title ?? texts().label"
               (cdkDropListDropped)="onDrop($event, section)"
             >
               @for (layer of section.layers; track layer.id; let index = $index) {
-                <li [class]="cx('row', { off: layer.visible === false })" [pBind]="ptm('row')" cdkDrag [cdkDragDisabled]="!reorderable()" [attr.data-layer]="layer.id">
+                <li [class]="cx('row', { off: layer.visible === false, movable: reorderable() })" [pBind]="ptm('row')" cdkDrag [cdkDragDisabled]="!reorderable()" [attr.data-layer]="layer.id">
+                  @if (reorderable()) {
+                    <button
+                      type="button"
+                      [class]="cx('handle')"
+                      [pBind]="ptm('handle')"
+                      cdkDragHandle
+                      [attr.data-handle]="layer.id"
+                      [attr.aria-label]="fill('move', layer)"
+                      [pTooltip]="fill('move', layer)"
+                      (keydown)="onHandleKey($event, section, layer, index)"
+                    >
+                      <svg data-p-icon="bars" aria-hidden="true"></svg>
+                    </button>
+                  }
                   <span [class]="cx('symbol')" [pBind]="ptm('symbol')">
                     @if (ownSymbol(); as own) {
                       <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: layer }" />
@@ -180,11 +198,9 @@ const MAP_LAYER_LIST_INSTANCE = new InjectionToken<OxMapLayerList>('MAP_LAYER_LI
                   </span>
                   <span [class]="cx('label')" [pBind]="ptm('label')" [pTooltip]="layer.description ?? ''" [tooltipDisabled]="!layer.description">{{ layer.label }}</span>
                   @if (layer.loading) {
-                    <svg data-p-icon="spinner" [class]="cx('busy') + ' pi-spin'" style="width: 1em; height: 1em" role="status" [attr.aria-label]="fill('layerLoading', layer)"></svg>
+                    <span [class]="cx('busy')" [pBind]="ptm('busy')" role="status" [attr.aria-label]="fill('layerLoading', layer)"><p-progress-spinner strokeWidth="6" aria-hidden="true" /></span>
                   } @else if (layer.count !== undefined && layer.count !== null) {
                     <span [class]="cx('count')" [pBind]="ptm('count')" [attr.aria-label]="fill('count', layer, { count: layer.count })">{{ layer.count }}</span>
-                  } @else {
-                    <span></span>
                   }
                   <span [class]="cx('toggle')" [pBind]="ptm('toggle')">
                     <p-button
@@ -198,21 +214,7 @@ const MAP_LAYER_LIST_INSTANCE = new InjectionToken<OxMapLayerList>('MAP_LAYER_LI
                       (onClick)="onVisibilityChange.emit({ id: layer.id, visible: layer.visible === false })"
                     />
                   </span>
-                  @if (reorderable()) {
-                    <button
-                      type="button"
-                      [class]="cx('handle')"
-                      [pBind]="ptm('handle')"
-                      cdkDragHandle
-                      [attr.data-handle]="layer.id"
-                      [attr.aria-label]="fill('move', layer)"
-                      [pTooltip]="fill('move', layer)"
-                      (keydown)="onHandleKey($event, section, layer, index)"
-                    >
-                      <i class="pi pi-bars" aria-hidden="true"></i>
-                    </button>
-                  }
-                  @if (showOpacity() && layer.visible !== false) {
+                  @if (showOpacity() && layer.visible !== false && !layer.error) {
                     <span [class]="cx('opacity')" [pBind]="ptm('opacity')">
                       <p-slider
                         [class]="cx('slider')"
@@ -231,7 +233,7 @@ const MAP_LAYER_LIST_INSTANCE = new InjectionToken<OxMapLayerList>('MAP_LAYER_LI
                     <div [class]="cx('extra')" [pBind]="ptm('extra')"><ng-container [ngTemplateOutlet]="extra" [ngTemplateOutletContext]="{ $implicit: layer }" /></div>
                   }
                   @if (layer.error) {
-                    <p [class]="cx('error')" [pBind]="ptm('error')" role="alert">{{ layer.error }}</p>
+                    <p [class]="cx('error')" [pBind]="ptm('error')" role="alert"><svg data-p-icon="exclamation-triangle" aria-hidden="true"></svg>{{ layer.error }}</p>
                   }
                 </li>
               }

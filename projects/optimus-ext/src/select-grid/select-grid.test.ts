@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Optimus } from '@openng/optimus-ui/config';
+import { Optimus, provideOptimus } from '@openng/optimus-ui/config';
+import Aura from '@openng/optimus-ui-themes/aura';
 import { OxSelectGrid, OxSelectGridThumb, OxSelectGridTile } from './select-grid';
 import { type SelectGridItem, type SelectGridState, clickChange, gridColumns, keyChange, moveInGrid, rangeBetween, toggleId } from './select-grid-model';
 
@@ -150,7 +151,6 @@ describe('OxSelectGrid', () => {
     fixture.componentInstance.mode.set('thumb');
     fixture.detectChanges();
     expect(tile(2).querySelector('.ox-select-grid-thumb .own-thumb')?.textContent).toBe('2');
-    expect(tile(2).querySelector('.ox-select-grid-check')).not.toBeNull();
     expect(tile(2).textContent).toContain('Photo c');
     fixture.componentInstance.mode.set('tile');
     fixture.detectChanges();
@@ -169,5 +169,22 @@ describe('OxSelectGrid', () => {
     TestBed.tick();
     fixture.detectChanges();
     expect(grid().getAttribute('aria-label')).toBe('Foto\'s');
+  });
+});
+
+describe('OxSelectGrid on a preset', () => {
+  it('shows a selected tile by its picture drawn in, with no icon over it', async () => {
+    TestBed.resetTestingModule().configureTestingModule({ providers: [provideOptimus({ theme: { preset: Aura } })] });
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const thumb = (i: number): HTMLElement => host.querySelector(`[data-index="${i}"] .ox-select-grid-thumb`) as HTMLElement;
+    const before = thumb(1).getBoundingClientRect().width;
+    fixture.componentInstance.selected.set(['b']);
+    await fixture.whenStable();
+    await Promise.all(thumb(1).getAnimations().map((animation) => animation.finished));
+    expect(thumb(1).getBoundingClientRect().width).toBeLessThan(before);
+    expect(thumb(0).getBoundingClientRect().width).toBeCloseTo(before);
+    expect(host.querySelector('ox-select-grid i, ox-select-grid svg')).toBeNull();
   });
 });

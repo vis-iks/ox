@@ -30,7 +30,7 @@ The value is the icon's stored form (`rocket_launch`, `game:crossed-swords`) or 
 
 An `IconSet` is `{ id, label, loadNames, prefix?, suggestions?, search?, tileSize? }`: `loadNames` is
 called when the set is first shown; `prefix` is what is stored before a name (a value belongs to
-the set with the longest prefix it starts with); `suggestions` come first; `search` ranks a
+the set with the longest prefix it starts with); `suggestions` come first, under a heading of their own; `search` ranks a
 query (`searchIcons` by default; a set with keywords brings its own).
 
 | Output | Payload | When |
@@ -42,25 +42,25 @@ query (`searchIcons` by default; a set with keywords brings its own).
 Without it a tile shows the name as text.
 **Pure, exported:** `searchIcons`, `browseIcons`, `iconGridTarget`, `iconPickerValue`, `parseIconPickerValue`.
 
-**Pass-through sections:** `host`, `root`, `field`, `trigger`, `preview`, `name`, `clear`, `panel`, `sets`, `hint`, `grid`, `tile`, `footer`, `remove`.
+**Pass-through sections:** `host`, `root`, `field`, `trigger`, `preview`, `name`, `clear`, `chevron`, `panel`, `sets`, `search`, `hint`, `scroll`, `group`, `groupLabel`, `grid`, `tile`, `footer`, `footerName`, `remove`.
 
 **Classes:** `ox-icon-picker` (plus `-compact`, `-invalid`), `-field`, `-trigger`, `-preview`, `-name`,
-`-chevron`, `-clear`, `-panel`, `-sets`, `-hint`, `-grid`, `-tile` (plus `-tile-selected`, `-tile-active`), `-footer`, `-remove`.
+`-chevron`, `-clear`, `-panel`, `-sets`, `-search`, `-hint`, `-scroll`, `-group`, `-group-label`, `-grid`, `-tile` (plus `-tile-selected`, `-tile-active`), `-footer`, `-remove`.
 
-**Tokens:** `oxiconpicker.*`, from semantic tokens only: `root.maxWidth`, `trigger.*` (the form-field tokens),
-`preview.*`, `panel.width|gap|borderColor`, `grid.gap|maxHeight`, `tile.*`, `text.*`.
+**Tokens:** `oxiconpicker.*`, from semantic tokens only: `root.maxWidth`, `field.*` (the form-field tokens),
+`button.focusRing.*`, `panel.width|gap`, `grid.gap|maxHeight`, `group.*`, `tile.*` (the states of a list's option), `text.*`.
 
 **Texts**, keys of Optimus's `translation`: `oxIconPickerChoose`, `oxIconPickerClear`,
-`oxIconPickerSearchPlaceholder`, `oxIconPickerSuggested`, `oxIconPickerLoading`,
+`oxIconPickerSearchPlaceholder`, `oxIconPickerSuggested`, `oxIconPickerAll`, `oxIconPickerLoading`,
 `oxIconPickerNoResults` (`{query}`), `oxIconPickerResults` (`{total}`), `oxIconPickerBrowse` (`{total}`);
 under `aria`: `oxIconPickerChange`, `oxIconPickerSearch`, `oxIconPickerSet`.
 
 ## Accessibility
 
-- The field is a button with `aria-haspopup="listbox"` and `aria-expanded`, named "Choose icon" or "Change".
+- The field is a button with `aria-haspopup="dialog"` and `aria-expanded`, named "Choose icon" or "Change".
 - Focus moves to the search box on open; the grid is a `listbox` of `option`s (each named by its icon) and the search box points at the highlighted one with `aria-activedescendant`.
 - The arrow keys move one tile or one row (eight tiles), Enter picks, Escape closes and focus returns to the field.
-- How many icons match, or that none do, is in a polite live region.
+- How many icons match is spoken by a polite live region; that none do is shown as well.
 - The set switch is a named group; the highlighted icon's name is also written under the grid.
 
 ## Demo

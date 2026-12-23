@@ -22,16 +22,18 @@ interface StyleLayer {
   readonly type: string;
   readonly 'source-layer'?: unknown;
   readonly layout?: unknown;
+  readonly paint?: unknown;
 }
 
 /**
  * The map's label font: the one the basemap letters its own POIs in (its `poi` layer), else its
- * first lettering, else Noto Sans. A font of the basemap's, since its glyphs are the only ones the
+ * first upright lettering (italics are for water), else Noto Sans. A font of the basemap's, since its glyphs are the only ones the
  * map can draw.
  */
 export function labelFont(layers: readonly StyleLayer[]): string[] {
   const fonts = layers.filter((layer) => layer.type === 'symbol').map((layer) => ({ poi: layer['source-layer'] === 'poi', font: fontOf(layer) }));
-  return (fonts.find((each) => each.poi && each.font) ?? fonts.find((each) => each.font))?.font ?? DEFAULT_FONT;
+  const upright = fonts.filter((each) => each.font && !/italic|oblique/i.test(each.font[0]));
+  return (upright.find((each) => each.poi) ?? upright[0] ?? fonts.find((each) => each.font))?.font ?? DEFAULT_FONT;
 }
 
 /** A layer's `text-font` when it is a plain font stack (not an expression). */
@@ -48,8 +50,9 @@ export interface LabelLook {
 }
 
 /**
- * The look now: the basemap's label font, the theme's text colour ringed in its ground colour,
- * as the map's own halo labels are. Read again when the theme flips.
+ * The look now: the basemap's label font, and the theme's text colour ringed in its ground colour.
+ * Under a dark theme on a light basemap (or the other way round) the two change places, because a name
+ * lies on the map and not on the page. Read again when the theme flips.
  */
 export function labelLook(element: HTMLElement, map: MapLibreMap): LabelLook {
   let layers: readonly StyleLayer[] = [];
@@ -58,11 +61,27 @@ export function labelLook(element: HTMLElement, map: MapLibreMap): LabelLook {
   } catch {
     // No style yet: the default font.
   }
-  return {
-    font: labelFont(layers),
-    color: resolveCssColor(element, 'var(--p-text-color)'),
-    halo: resolveCssColor(element, 'var(--p-content-background)'),
-  };
+  const text = resolveCssColor(element, 'var(--p-text-color)');
+  const ground = resolveCssColor(element, 'var(--p-content-background)');
+  const basemap = basemapGround(layers);
+  const swap = basemap !== null && isDark(resolveCssColor(element, basemap)) !== isDark(ground) && isDark(text) !== isDark(ground);
+  return { font: labelFont(layers), color: swap ? ground : text, halo: swap ? text : ground };
+}
+
+/**
+ * The colour the basemap is drawn on, when its style says so in a plain colour (a raster basemap does
+ * not). Our own background layers, the ground under the map and the slot markers, start with `ox-`.
+ */
+function basemapGround(layers: readonly StyleLayer[]): string | null {
+  const paint = layers.find((layer) => layer.type === 'background' && !layer.id.startsWith('ox-'))?.paint as { readonly 'background-color'?: unknown } | undefined;
+  const color = paint?.['background-color'];
+  return typeof color === 'string' ? color : null;
+}
+
+/** Whether an `rgba(…)` colour is darker than middle grey, by how bright each channel looks. */
+function isDark(color: string): boolean {
+  const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
+  return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 }
 
 /** Under the icon: the marker images are 40 px with a 24 px disc in the middle. */

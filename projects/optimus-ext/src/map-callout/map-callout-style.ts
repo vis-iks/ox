@@ -5,29 +5,30 @@ import { mapCalloutTokens } from './map-callout-tokens';
 /** The CSS of `ox-map-callout`, in Optimus's form: classes named per element, values as `dt()` tokens. */
 const style = `
   .ox-map-callout {
-    --ox-map-callout-accent: dt('oxmapcallout.root.accentColor');
-    --ox-map-callout-border: dt('oxmapcallout.root.borderColor');
+    --ox-map-callout-accent: dt('oxmapcallout.accent.color');
+    --ox-map-callout-border: dt('oxmapcallout.border.color');
+    --ox-map-callout-border-width: 1px;
     --ox-map-callout-tail: 18px;
-    --ox-map-callout-tail-size: 10px;
+    /* Half the tail's diagonal is how far it sticks out: 10px, the popover's gutter. */
+    --ox-map-callout-tail-size: 14px;
+    --ox-map-callout-tail-offset: calc(var(--ox-map-callout-tail-size) / -2 - var(--ox-map-callout-border-width));
     position: absolute;
     top: 0;
     left: 0;
     z-index: 2;
     display: flex;
-    flex-direction: column;
+    align-items: flex-start;
     box-sizing: border-box;
-    width: var(--ox-map-callout-width, 15rem);
-    max-width: calc(100% - 16px);
+    width: var(--ox-map-callout-width, max-content);
+    max-width: min(var(--ox-map-callout-width, dt('oxmapcallout.max.width')), 100% - 16px);
     /* Never taller than the map: a long card scrolls in its body. The host itself never clips (its
        tail sits outside it, and a scroller moved by a transform leaves a stale layer behind in Chrome). */
     max-height: calc(100% - 16px);
-    border: 1px solid var(--ox-map-callout-border);
-    border-radius: dt('oxmapcallout.root.borderRadius');
-    background: dt('oxmapcallout.root.background');
-    color: dt('oxmapcallout.root.color');
-    box-shadow: dt('oxmapcallout.root.shadow');
-    font-size: dt('oxmapcallout.root.fontSize');
-    line-height: 1.4;
+    border: var(--ox-map-callout-border-width) solid var(--ox-map-callout-border);
+    border-radius: dt('oxmapcallout.border.radius');
+    background: dt('oxmapcallout.background');
+    color: dt('oxmapcallout.color');
+    box-shadow: dt('oxmapcallout.shadow');
     overflow-wrap: anywhere;
     pointer-events: none;
     will-change: transform;
@@ -37,58 +38,44 @@ const style = `
   .ox-map-overlay > .ox-map-callout.ox-map-callout-interactive { pointer-events: auto; }
   .ox-map-overlay > .ox-map-callout:not(.ox-map-callout-interactive) { pointer-events: none; }
   .ox-map-callout-body {
-    min-height: 0;
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    min-width: 0;
+    max-height: 100%;
     padding: dt('oxmapcallout.body.padding');
     overflow-y: auto;
     overscroll-behavior: contain;
     border-radius: inherit;
   }
-  .ox-map-callout-closable .ox-map-callout-body { padding-inline-end: 2.25rem; }
-  .ox-map-callout-close { position: absolute; top: 0.125rem; inset-inline-end: 0.125rem; z-index: 1; }
-  .ox-map-callout-accent { border-top: dt('oxmapcallout.root.accentWidth') solid var(--ox-map-callout-accent); }
-  .ox-map-callout-bubble {
+  .ox-map-callout-closable .ox-map-callout-body { padding-inline-end: 0.5rem; }
+  /* As high as a line of text, with the button over it: their middles line up in every font. */
+  .ox-map-callout-close { position: relative; z-index: 1; display: flex; flex: none; align-items: center; height: 1lh; margin-block-start: dt('oxmapcallout.body.padding'); margin-inline-end: calc(dt('oxmapcallout.body.padding') - 0.25rem); pointer-events: auto; }
+  .ox-map-callout-close .p-button.p-button-icon-only { width: 2rem; height: 2rem; }
+  .ox-map-callout-accent, .ox-map-callout-bubble {
     --ox-map-callout-border: var(--ox-map-callout-accent);
-    border: 2px solid var(--ox-map-callout-accent);
-    border-radius: calc(dt('oxmapcallout.root.borderRadius') * 2);
+    --ox-map-callout-border-width: dt('oxmapcallout.accent.width');
   }
+  .ox-map-callout-bubble { border-radius: dt('oxmapcallout.bubble.border.radius'); }
 
-  /* The tail: a rotated square on the edge facing the point, in the frame's border. */
+  /* The tail: a rotated square behind the content, on the edge facing the point, in the frame's border. */
   .ox-map-callout::after {
     content: '';
     position: absolute;
+    box-sizing: border-box;
     width: var(--ox-map-callout-tail-size);
     height: var(--ox-map-callout-tail-size);
     border: 0 solid var(--ox-map-callout-border);
-    background: dt('oxmapcallout.root.background');
+    background: dt('oxmapcallout.background');
     transform: rotate(45deg);
   }
-  .ox-map-callout-bubble::after { --ox-map-callout-tail-width: 2px; }
-  .ox-map-callout[data-side='above']::after {
-    bottom: -6px;
-    left: calc(var(--ox-map-callout-tail) - 5px);
-    border-width: 0 var(--ox-map-callout-tail-width, 1px) var(--ox-map-callout-tail-width, 1px) 0;
-  }
-  .ox-map-callout[data-side='below']::after {
-    top: -6px;
-    left: calc(var(--ox-map-callout-tail) - 5px);
-    border-width: var(--ox-map-callout-tail-width, 1px) 0 0 var(--ox-map-callout-tail-width, 1px);
-  }
-  /* Below a card with an accent bar, the tail joins the bar. */
-  .ox-map-callout-accent:not(.ox-map-callout-bubble)[data-side='below']::after {
-    top: -8px;
-    border-color: var(--ox-map-callout-accent);
-    background: var(--ox-map-callout-accent);
-  }
-  .ox-map-callout[data-side='left']::after {
-    top: calc(var(--ox-map-callout-tail) - 5px);
-    right: -6px;
-    border-width: var(--ox-map-callout-tail-width, 1px) var(--ox-map-callout-tail-width, 1px) 0 0;
-  }
-  .ox-map-callout[data-side='right']::after {
-    top: calc(var(--ox-map-callout-tail) - 5px);
-    left: -6px;
-    border-width: 0 0 var(--ox-map-callout-tail-width, 1px) var(--ox-map-callout-tail-width, 1px);
-  }
+  .ox-map-callout[data-side='above']::after, .ox-map-callout[data-side='below']::after { left: calc(var(--ox-map-callout-tail) - var(--ox-map-callout-tail-size) / 2 - var(--ox-map-callout-border-width)); }
+  .ox-map-callout[data-side='left']::after, .ox-map-callout[data-side='right']::after { top: calc(var(--ox-map-callout-tail) - var(--ox-map-callout-tail-size) / 2 - var(--ox-map-callout-border-width)); }
+  .ox-map-callout[data-side='above']::after { bottom: var(--ox-map-callout-tail-offset); border-right-width: var(--ox-map-callout-border-width); border-bottom-width: var(--ox-map-callout-border-width); }
+  .ox-map-callout[data-side='below']::after { top: var(--ox-map-callout-tail-offset); border-left-width: var(--ox-map-callout-border-width); border-top-width: var(--ox-map-callout-border-width); }
+  .ox-map-callout[data-side='left']::after { right: var(--ox-map-callout-tail-offset); border-top-width: var(--ox-map-callout-border-width); border-right-width: var(--ox-map-callout-border-width); }
+  .ox-map-callout[data-side='right']::after { left: var(--ox-map-callout-tail-offset); border-bottom-width: var(--ox-map-callout-border-width); border-left-width: var(--ox-map-callout-border-width); }
 `;
 
 const classes = {

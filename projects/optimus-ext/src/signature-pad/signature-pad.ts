@@ -24,7 +24,6 @@ export interface SignaturePadPassThrough {
   surface?: Record<string, unknown>;
   canvas?: Record<string, unknown>;
   line?: Record<string, unknown>;
-  x?: Record<string, unknown>;
   hint?: Record<string, unknown>;
   actions?: Record<string, unknown>;
   undo?: Record<string, unknown>;
@@ -46,7 +45,7 @@ export const SIGNATURE_PAD_TRANSLATION_KEYS = {
   empty: 'oxSignaturePadEmpty',
 } as const;
 
-const DEFAULT_TEXTS = { hint: 'Draw here', undo: 'Undo', clear: 'Clear' };
+const DEFAULT_TEXTS = { hint: 'Sign here', undo: 'Undo', clear: 'Clear' };
 const DEFAULT_ARIA = {
   surface: 'Draw with a pointer, or press Enter to put the pen down, move it with the arrow keys and press Enter to lift it. Backspace undoes the last stroke.',
   penDown: 'Pen down',
@@ -138,7 +137,7 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
         (keydown)="onKey($event)"
         (blur)="leaveCanvas()"
       ></canvas>
-      <span [class]="cx('line')" [pBind]="ptm('line')" aria-hidden="true"><span [class]="cx('x')" [pBind]="ptm('x')">×</span></span>
+      <span [class]="cx('line')" [pBind]="ptm('line')" aria-hidden="true"></span>
       @if (!strokes().length && !current()) {
         <span [class]="cx('hint')" [pBind]="ptm('hint')">{{ hint() ?? texts().hint }}</span>
       }

@@ -14,8 +14,6 @@ const style = `
     color: dt('oxpropertylist.heading.color');
     font-size: dt('oxpropertylist.heading.fontSize');
     font-weight: dt('oxpropertylist.heading.fontWeight');
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
   .ox-property-list-heading:first-child { margin-top: 0; }
   .ox-property-list-list {
@@ -29,6 +27,7 @@ const style = `
     padding: dt('oxpropertylist.row.paddingY') 0;
     border-bottom: 1px solid dt('oxpropertylist.row.borderColor');
   }
+  .ox-property-list-row:last-child > * { border-bottom: 0; }
   .ox-property-list-label {
     display: flex;
     align-items: center;
@@ -62,6 +61,7 @@ const style = `
     white-space: nowrap;
   }
   a.ox-property-list-text { color: dt('oxpropertylist.link.color'); }
+  .ox-property-list-text:has(+ .ox-property-list-note), .ox-property-list-note { align-self: baseline; }
   .ox-property-list-external { font-size: 0.625rem; }
   .ox-property-list-empty,
   .ox-property-list-note,
@@ -76,6 +76,8 @@ const style = `
     line-height: dt('oxpropertylist.chip.lineHeight');
     white-space: nowrap;
   }
+  /* The button takes no height of its own, so a row with one is as high as the others. */
+  p-button.ox-property-list-copy { display: flex; margin-block: -0.5rem; }
   .ox-property-list-copy.p-button {
     flex: none;
     width: dt('oxpropertylist.copy.size');

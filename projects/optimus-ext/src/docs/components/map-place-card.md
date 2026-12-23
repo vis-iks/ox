@@ -182,10 +182,10 @@ export class MapPlaceCardTemplateDemo {
 Selector: `ox-map-place-card` · Component, standalone
 
 A place as a card: a compact one for a popup on the map, a full one for a side panel. An icon in
-the place's colour, the title (a link when the place has an `href`), a line under it, the
-address, the coordinates with a copy button, the distance, further facts, a photo and your own
-sections. The actions are yours: the primary ones are labelled buttons, the rest wait in a "more"
-menu. While the place loads there is a skeleton; for a bare `point` it offers "What's here?".
+the place's colour, the title (a link when the place has an `href`), a line under it with the
+distance, the address, further facts, the coordinates with a copy button, a photo and your own
+sections. The actions are yours: the primary ones are buttons, the first the strongest, and the rest
+wait in a "more" menu. In a side sheet the full card is the page of the place: no frame, edge to edge. While the place loads there is a skeleton; for a bare `point` it offers "What's here?".
 It fetches and stores nothing: the copy, the actions and the close are outputs.
 
 #### Inputs
@@ -289,6 +289,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxMapPlaceCardLoading` | Loading place |
 | `oxMapPlaceCardLooking` | Looking up the address |
 | `oxMapPlaceCardMore` | More actions |
+| `oxMapPlaceCardMoreLabel` | More |
 | `oxMapPlaceCardNoAddress` | No address nearby |
 | `oxMapPlaceCardPoint` | Dropped pin |
 | `oxMapPlaceCardWhatsHere` | What's here? |
@@ -350,14 +351,15 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxmapplacecard.border.radius` | `--p-oxmapplacecard-border-radius` | `{content.border.radius}` | Border radius of root |
 | `oxmapplacecard.shadow` | `--p-oxmapplacecard-shadow` | `{overlay.select.shadow}` | Shadow of root |
 | `oxmapplacecard.compact.width` | `--p-oxmapplacecard-compact-width` | `19rem` | Compact width of root |
-| `oxmapplacecard.icon.size` | `--p-oxmapplacecard-icon-size` | `2rem` | Size of icon |
+| `oxmapplacecard.icon.size` | `--p-oxmapplacecard-icon-size` | `2.5rem` | Size of icon |
 | `oxmapplacecard.icon.background` | `--p-oxmapplacecard-icon-background` | `{primary.color}` | Background of icon |
-| `oxmapplacecard.icon.color` | `--p-oxmapplacecard-icon-color` | `{primary.contrast.color}` | Color of icon |
-| `oxmapplacecard.title.font.size` | `--p-oxmapplacecard-title-font-size` | `0.9375rem` | Font size of title |
-| `oxmapplacecard.title.full.font.size` | `--p-oxmapplacecard-title-full-font-size` | `1.125rem` | Full font size of title |
-| `oxmapplacecard.fact.font.size` | `--p-oxmapplacecard-fact-font-size` | `0.8125rem` | Font size of fact |
+| `oxmapplacecard.icon.color` | `--p-oxmapplacecard-icon-color` | `{surface.0}` | Color of icon |
+| `oxmapplacecard.title.font.size` | `--p-oxmapplacecard-title-font-size` | `1rem` | Font size of title |
+| `oxmapplacecard.title.full.font.size` | `--p-oxmapplacecard-title-full-font-size` | `1.25rem` | Full font size of title |
+| `oxmapplacecard.fact.font.size` | `--p-oxmapplacecard-fact-font-size` | `0.875rem` | Font size of fact |
+| `oxmapplacecard.fact.min.height` | `--p-oxmapplacecard-fact-min-height` | `2.75rem` | Min height of fact |
+| `oxmapplacecard.fact.link.color` | `--p-oxmapplacecard-fact-link-color` | `{primary.color}` | Link color of fact |
 | `oxmapplacecard.meta.color` | `--p-oxmapplacecard-meta-color` | `{text.muted.color}` | Color of meta |
-| `oxmapplacecard.meta.font.size` | `--p-oxmapplacecard-meta-font-size` | `0.75rem` | Font size of meta |
+| `oxmapplacecard.meta.font.size` | `--p-oxmapplacecard-meta-font-size` | `0.875rem` | Font size of meta |
 | `oxmapplacecard.meta.background` | `--p-oxmapplacecard-meta-background` | `{content.hover.background}` | Background of meta |
-| `oxmapplacecard.section.padding` | `--p-oxmapplacecard-section-padding` | `0.75rem` | Padding of section |
-| `oxmapplacecard.actions.padding` | `--p-oxmapplacecard-actions-padding` | `0.25rem 0.5rem` | Padding of actions |
+| `oxmapplacecard.section.padding` | `--p-oxmapplacecard-section-padding` | `1rem` | Padding of section |

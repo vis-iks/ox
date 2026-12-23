@@ -131,6 +131,8 @@ const style = `
   .ox-app-bar-phone:not(.ox-app-bar-stacked) .ox-app-bar-tabs { flex: 1 1 0; gap: 1rem; }
   .ox-app-bar-phone .ox-app-bar-sections { display: none; }
   .ox-app-bar-phone .ox-app-bar-sections-menu { display: inline-flex; flex: none; max-width: 40%; padding-right: 0.5rem; border-right: 1px solid dt('oxappbar.root.borderColor'); }
+  /* No tabs after it: the whole name fits, and there is nothing to set it apart from. */
+  .ox-app-bar-phone .ox-app-bar-page:not(:has(.ox-app-bar-tabs:not(.ox-app-bar-sections))) .ox-app-bar-sections-menu { flex: 0 1 auto; min-width: 0; max-width: none; border-right: 0; }
   .ox-app-bar-sections-menu .p-button { max-width: 100%; min-width: 0; }
   .ox-app-bar-sections-menu .p-button-label { overflow: hidden; color: dt('oxappbar.root.color'); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 

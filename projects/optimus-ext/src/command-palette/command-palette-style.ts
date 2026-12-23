@@ -51,7 +51,6 @@ const style = `
     font-size: dt('oxcommandpalette.search.fontSize');
   }
   .ox-command-palette-esc { padding: 0 0.375rem; border: 1px solid dt('oxcommandpalette.kbd.borderColor'); border-radius: 0.25rem; color: dt('oxcommandpalette.kbd.color'); font-family: inherit; font-size: 0.75rem; }
-  .ox-command-palette-summary { padding: 0.5rem 1rem; color: dt('oxcommandpalette.detail.color'); font-size: dt('oxcommandpalette.detail.fontSize'); }
   .ox-command-palette-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0.375rem; }
   .ox-command-palette-heading { padding: dt('oxcommandpalette.heading.padding'); color: dt('oxcommandpalette.heading.color'); font-size: dt('oxcommandpalette.heading.fontSize'); font-weight: 600; }
   .ox-command-palette-option {
@@ -74,7 +73,6 @@ const style = `
   .ox-command-palette-shortcut { flex: none; margin-inline-start: auto; }
   .ox-command-palette-empty,
   .ox-command-palette-loading { margin: 0; padding: 1rem; color: dt('oxcommandpalette.detail.color'); }
-  .ox-command-palette-more { display: flex; justify-content: center; padding: 0.25rem; }
   .ox-command-palette-footer { padding: 0.375rem 1rem; border-top: 1px solid dt('oxcommandpalette.panel.borderColor'); color: dt('oxcommandpalette.hint.color'); font-size: dt('oxcommandpalette.hint.fontSize'); }
 `;
 
@@ -86,7 +84,6 @@ const classes = {
   searchIcon: 'ox-command-palette-search-icon',
   input: 'ox-command-palette-input',
   esc: 'ox-command-palette-esc',
-  summary: 'ox-command-palette-summary',
   list: 'ox-command-palette-list',
   group: 'ox-command-palette-group',
   heading: 'ox-command-palette-heading',
@@ -99,7 +96,6 @@ const classes = {
   shortcut: 'ox-command-palette-shortcut',
   empty: 'ox-command-palette-empty',
   loading: 'ox-command-palette-loading',
-  more: 'ox-command-palette-more',
   footer: 'ox-command-palette-footer',
 };
 
@@ -119,7 +115,6 @@ export enum CommandPaletteClasses {
   search = 'ox-command-palette-search',
   input = 'ox-command-palette-input',
   esc = 'ox-command-palette-esc',
-  summary = 'ox-command-palette-summary',
   list = 'ox-command-palette-list',
   heading = 'ox-command-palette-heading',
   option = 'ox-command-palette-option',
@@ -131,6 +126,5 @@ export enum CommandPaletteClasses {
   shortcut = 'ox-command-palette-shortcut',
   empty = 'ox-command-palette-empty',
   loading = 'ox-command-palette-loading',
-  more = 'ox-command-palette-more',
   footer = 'ox-command-palette-footer',
 }

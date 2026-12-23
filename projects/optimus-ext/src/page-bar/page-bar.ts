@@ -20,12 +20,12 @@ export class OxPaneBar extends BaseComponent {
   _componentStyle = inject(PageBarStyle);
 }
 
-/** On a phone: one row that scrolls sideways (`scroll`), or as many rows as the controls need (`wrap`). */
+/** When the controls do not fit: one row that scrolls sideways (`scroll`), or as many rows as the controls need (`wrap`). */
 export type PageToolbarNarrow = 'scroll' | 'wrap';
 
 /**
  * The bar over a page's body: the search, filters and view switches of what is under it. One height
- * on every page. On a phone (48rem and less) it stays one row and scrolls sideways, the far edge fading while more
+ * on every page. Where it does not fit it stays one row and scrolls sideways, the far edge fading while more
  * is hidden; `narrow="wrap"` shows every control at once instead.
  *
  * ```html
@@ -42,7 +42,7 @@ export class OxPageToolbar extends BaseComponent {
   componentName = 'OxPageToolbar';
   _componentStyle = inject(PageBarStyle);
 
-  /** What it does on a phone. */
+  /** What it does when the controls do not fit. */
   readonly narrow = input<PageToolbarNarrow>('scroll');
 }
 

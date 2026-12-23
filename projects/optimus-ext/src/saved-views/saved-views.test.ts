@@ -56,6 +56,7 @@ describe('OxSavedViews', () => {
     const button = host.querySelector('button') as HTMLButtonElement;
     expect(button.textContent).toContain('Mine');
     expect(button.getAttribute('aria-label')).toBe('Saved views, current: Mine');
+    expect([button.getAttribute('aria-haspopup'), button.getAttribute('aria-expanded')]).toEqual(['dialog', 'false']);
     fixture.componentInstance.activeId.set(null);
     fixture.componentInstance.modified.set(true);
     fixture.detectChanges();

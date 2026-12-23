@@ -23,10 +23,9 @@ describe('command palette model', () => {
     expect(filterGroups(GROUPS, '  ')).toBe(GROUPS);
   });
 
-  it('numbers rows across groups and cuts after a limit', () => {
+  it('numbers rows across groups and leaves an empty group out', () => {
     expect(paletteSections(GROUPS).map((section) => section.rows.map((row) => row.index))).toEqual([[0, 1], [2, 3]]);
-    expect(paletteSections(GROUPS, 3).map((section) => section.rows.length)).toEqual([2, 1]);
-    expect(paletteSections(GROUPS, 2).map((section) => section.id)).toEqual(['pages']);
+    expect(paletteSections([{ id: 'none', label: 'None', items: [] }, GROUPS[1]]).map((section) => [section.id, section.rows[0].index])).toEqual([['commands', 0]]);
   });
 
   it('cuts a label into marked pieces that join back', () => {
@@ -42,13 +41,12 @@ describe('command palette model', () => {
 
 @Component({
   imports: [OxCommandPalette],
-  template: `<button id="before">before</button><ox-command-palette [(visible)]="open" [groups]="groups" [recent]="recent" [batch]="batch()" [inline]="inline" [filter]="filter()" [loading]="loading()" showCount (onPick)="picks.push($event)" (onClose)="closes = closes + 1" (onSearch)="searches.push($event)" />`,
+  template: `<button id="before">before</button><ox-command-palette [(visible)]="open" [groups]="groups" [recent]="recent" [inline]="inline" [filter]="filter()" [loading]="loading()" (onPick)="picks.push($event)" (onClose)="closes = closes + 1" (onSearch)="searches.push($event)" />`,
 })
 class Host {
   readonly open = signal(true);
   readonly groups = GROUPS;
   recent = [{ id: 'old', label: 'Old thing' }];
-  readonly batch = signal<number | null>(null);
   readonly filter = signal(true);
   readonly loading = signal(false);
   inline = false;
@@ -96,7 +94,6 @@ describe('OxCommandPalette', () => {
     expect(labels()).toEqual(['Calendar']);
     expect(root.querySelector('mark')?.textContent).toBe('Cal');
     expect(fixture.componentInstance.searches.at(-1)).toBe('cal');
-    expect(root.querySelector('[role="status"]')?.textContent).toBe('1 results');
     await type('zzz');
     expect(root.querySelector('.ox-command-palette-empty')?.textContent).toBe('Nothing matches “zzz”.');
   });
@@ -145,16 +142,8 @@ describe('OxCommandPalette', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(before));
   });
 
-  it('shows more in batches and reports it, and says when it is loading', async () => {
-    const { fixture, root, labels } = await setup();
-    fixture.componentInstance.recent = [];
-    fixture.componentInstance.batch.set(2);
-    await fixture.whenStable();
-    expect(labels()).toHaveLength(2);
-    root.querySelector<HTMLElement>('.ox-command-palette-more button')!.click();
-    await fixture.whenStable();
-    expect(labels()).toHaveLength(4);
-    expect(root.querySelector('.ox-command-palette-more')).toBeNull();
+  it('says when it is loading', async () => {
+    const { fixture, root } = await setup();
     fixture.componentInstance.loading.set(true);
     await fixture.whenStable();
     expect(root.querySelector('[role="listbox"]')?.getAttribute('aria-busy')).toBe('true');

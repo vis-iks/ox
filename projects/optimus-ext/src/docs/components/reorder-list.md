@@ -12,7 +12,7 @@ import { OxReorderList } from 'optimus-ext/reorder-list';
 
 ## Basic
 
-A CDK drop list whose items also move with Alt+Arrow keys, announced to screen readers. The list applies each move it is told about.
+A CDK drop list whose items drag up and down only, and also move with Alt+Arrow keys, announced to screen readers. The list applies each move it is told about.
 
 ```typescript
 import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
@@ -30,9 +30,19 @@ interface Step {
   template: `
     <ul cdkDropList [oxReorderList]="ids()" (onReorder)="move($event)">
       @for (step of steps(); track step.id) {
-        <li cdkDrag tabindex="0" [attr.data-reorder-label]="step.name">{{ step.name }}</li>
+        <li cdkDrag tabindex="0" [attr.data-reorder-label]="step.name"><i class="pi pi-bars" aria-hidden="true"></i>{{ step.name }}</li>
       }
     </ul>
+  `,
+  styles: `
+    ul { max-width: 24rem; margin: 0; padding: var(--p-list-padding); border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius); list-style: none; }
+    li { display: flex; align-items: center; gap: 0.75rem; padding: var(--p-list-option-padding); border-radius: var(--p-list-option-border-radius); background: var(--p-content-background); color: var(--p-text-color); list-style: none; cursor: grab; }
+    li:hover { background: var(--p-content-hover-background); }
+    li:focus-visible { outline: var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color); box-shadow: var(--p-focus-ring-shadow); }
+    li i { color: var(--p-text-muted-color); }
+    .cdk-drag-preview { box-shadow: 0 0 0 1px var(--p-content-border-color), var(--p-overlay-navigation-shadow); }
+    .cdk-drag-placeholder { opacity: 0.4; }
+    .cdk-drag-animating, .cdk-drop-list-dragging li:not(.cdk-drag-placeholder) { transition: transform 0.2s; }
   `,
 })
 export class ReorderListBasicDemo {
@@ -71,6 +81,10 @@ Alt+ArrowUp / Alt+ArrowDown on a focused item (or on anything inside it) move it
 Alt+Home / Alt+End to the ends; dragging works as the CDK gives it. Both emit `onReorder` with a
 `ReorderMove`, which the parent applies (`applyReorder`) and which is announced in a polite live
 region ("Pasta moved to place 2 of 5"). Focus stays on the moved item.
+
+An item drags along the list only: up and down, or sideways in a list with
+`cdkDropListOrientation="horizontal"`. Set `[cdkDropListLockAxis]="null"` to let it go anywhere, as for a
+second list beside it.
 
 The value is the item ids in their current order, so the move can say which item it was; the
 i-th `cdkDrag` of the list is `ids[i]`. The announcement names the item by `data-reorder-label`,

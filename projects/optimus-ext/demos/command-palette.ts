@@ -49,37 +49,30 @@ export class CommandPaletteDialogDemo {
 
 /**
  * Inline, answered by you
- * `inline` draws just the panel in the page. With `filter` off the palette only reports the text (`onSearch`); you answer with new `groups`, from a server say, and `loading` while you wait. Results come in batches.
+ * `inline` draws just the panel in the page. With `filter` off the palette only reports the text (`onSearch`); you answer with new `groups`, from a server say, and `loading` while you wait.
  */
 @Component({
   selector: 'ox-demo-command-palette-inline',
   imports: [OxCommandPalette],
-  template: `<ox-command-palette inline [filter]="false" [groups]="groups()" [loading]="loading()" [debounceMs]="200" [batch]="4" [total]="total()" showCount placeholder="Search the archive" (onSearch)="search($event)" (onMore)="more($event)" style="max-width: 36rem" />`,
+  template: `<ox-command-palette inline [filter]="false" [groups]="groups()" [loading]="loading()" [debounceMs]="200" placeholder="Search the archive" (onSearch)="search($event)" style="max-width: 36rem" />`,
 })
 export class CommandPaletteInlineDemo {
   readonly groups = signal<readonly PaletteGroup[]>([]);
   readonly loading = signal(false);
-  readonly total = signal<number | null>(null);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   search(text: string): void {
     clearTimeout(this.timer);
     if (!text) {
       this.groups.set([]);
-      this.total.set(null);
       return;
     }
     this.loading.set(true);
     this.timer = setTimeout(() => {
-      const items = Array.from({ length: 10 }, (_, index) => ({ id: `${text}-${index}`, label: `${text} ${index + 1}`, detail: 'Archive', icon: 'pi pi-file' }));
+      const items = Array.from({ length: 6 }, (_, index) => ({ id: `${text}-${index}`, label: `${text} ${index + 1}`, detail: 'Archive', icon: 'pi pi-file' }));
       this.groups.set([{ id: 'archive', label: 'Archive', items }]);
-      this.total.set(items.length);
       this.loading.set(false);
     }, 400);
-  }
-
-  more(shown: number): void {
-    void shown;
   }
 }
 

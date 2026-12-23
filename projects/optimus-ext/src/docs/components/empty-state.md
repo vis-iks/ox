@@ -125,6 +125,7 @@ itself through its skeleton or spinner, once it shows.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `actionIcon` | `string \| null` | - | The action's icon (`pi pi-plus`), `''` for none. Retrying, refreshing and clearing the filters have their own; `empty` and `permission` have none. |
 | `actionLabel` | `string \| null` | - | Replaces the default action label; setting it also adds an action to kinds without one. |
 | `columns` | `number` | `3` | How many cells per row the `table` loading skeleton draws. |
 | `compact` | `boolean` | `false` | One row instead of a centred block: inside a narrow panel or a toolbar. |
@@ -189,6 +190,7 @@ What there is to say, resolved (your texts over the translation's), for a templa
 | `text` | `string` | Empty when there is nothing to add to the title. |
 | `icon` | `string` | An icon class (`pi pi-inbox`). |
 | `actionLabel` | `string \| null` | `null`: no action here. |
+| `actionIcon` | `string \| null` | The icon class of the action, `null` without one. |
 | `act` | `() => void` | Does what the built-in button does: emits `onAction`. |
 
 ### EmptyStateKind

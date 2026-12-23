@@ -113,10 +113,10 @@ export class IconPickerSetsDemo {
 
 ## Accessibility
 
-- The field is a button with `aria-haspopup="listbox"` and `aria-expanded`, named "Choose icon" or "Change".
+- The field is a button with `aria-haspopup="dialog"` and `aria-expanded`, named "Choose icon" or "Change".
 - Focus moves to the search box on open; the grid is a `listbox` of `option`s (each named by its icon) and the search box points at the highlighted one with `aria-activedescendant`.
 - The arrow keys move one tile or one row (eight tiles), Enter picks, Escape closes and focus returns to the field.
-- How many icons match, or that none do, is in a polite live region.
+- How many icons match is spoken by a polite live region; that none do is shown as well.
 - The set switch is a named group; the highlighted icon's name is also written under the grid.
 
 ## API
@@ -166,13 +166,13 @@ Inside the element: `<ng-template oxIconPickerIcon let-context>`.
 
 | Name | Context | Description |
 |---|---|---|
-| `oxIconPickerIcon` | `IconPickerIconContext` | Draws an icon from its name: the field's preview, the grid's tiles and the footer. The picker knows no icon font, so without it a tile shows the name as text. Give it a `size`-pixel box. |
+| `oxIconPickerIcon` | `IconPickerIconContext` | Draws an icon from its name: the field's preview and the grid's tiles. The picker knows no icon font, so without it a tile shows the name as text. Give it a `size`-pixel box. |
 
 ### OxIconPickerIcon
 
 Selector: `ng-template[oxIconPickerIcon]` · Directive, standalone
 
-Draws an icon from its name: the field's preview, the grid's tiles and the footer. The picker
+Draws an icon from its name: the field's preview and the grid's tiles. The picker
 knows no icon font, so without it a tile shows the name as text. Give it a `size`-pixel box.
 
 ### Functions
@@ -180,7 +180,7 @@ knows no icon font, so without it a tile shows the name as text. Give it a `size
 | Name | Signature | Description |
 |---|---|---|
 | `browseIcons` | `(suggested: readonly string[], names: readonly string[] \| null): readonly string[]` | The browse order with no query: the suggestions, then every other name in the order given. `names` is `null` while they load. |
-| `iconGridTarget` | `(index: number, key: string, count: number): number \| null` | Where an arrow key takes the highlighted tile from `index` among `count`: a tile or a row; `null` for any other key. |
+| `iconGridTarget` | `(index: number, key: string, count: number, split?: number): number \| null` | Where an arrow key takes the highlighted tile from `index` among `count`: a tile or a row; `null` for any other key. The first `split` tiles are a group of their own whose last row may be short, and up and down keep their column from one group to the next. |
 | `iconPickerValue` | `(set: IconSet, name: string): string` | The value a pick of `name` in `set` stores. |
 | `parseIconPickerValue` | `(sets: readonly IconSet[], value: string \| null \| undefined): IconPickerRef \| null` | The set a value belongs to and its name; `null` when no set claims it or the value is empty. |
 | `searchIcons` | `(names: readonly string[], query: string, keywords?: ReadonlyMap<string, readonly string[]> \| undefined): readonly string[]` | Icon names matching every word of `query` (`car wash` finds `local_car_wash`), best first: an exact name, then names starting with the query, then the rest alphabetically. With `keywords`, a word may also start one of an icon's keywords (`mail` finds `envelope`); those rank last. Pure, so the ranking is testable without the component. |
@@ -234,7 +234,8 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Key | Default |
 |---|---|
-| `oxIconPickerBrowse` | Suggested first, then all {total} icons — scroll or type to search. |
+| `oxIconPickerAll` | All icons |
+| `oxIconPickerBrowse` | {total} icons |
 | `oxIconPickerChange` | Change |
 | `oxIconPickerChoose` | Choose icon |
 | `oxIconPickerClear` | Remove icon |
@@ -257,12 +258,18 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `preview` | `Record<string, unknown>` | Used to pass attributes to the preview's DOM element. |
 | `name` | `Record<string, unknown>` | Used to pass attributes to the name's DOM element. |
 | `clear` | `Record<string, unknown>` | Used to pass attributes to the clear's DOM element. |
+| `chevron` | `Record<string, unknown>` | Used to pass attributes to the chevron's DOM element. |
 | `panel` | `Record<string, unknown>` | Used to pass attributes to the panel's DOM element. |
 | `sets` | `Record<string, unknown>` | Used to pass attributes to the sets's DOM element. |
+| `search` | `Record<string, unknown>` | Used to pass attributes to the search's DOM element. |
 | `hint` | `Record<string, unknown>` | Used to pass attributes to the hint's DOM element. |
+| `scroll` | `Record<string, unknown>` | Used to pass attributes to the scroll's DOM element. |
+| `group` | `Record<string, unknown>` | Used to pass attributes to the group's DOM element. |
+| `groupLabel` | `Record<string, unknown>` | Used to pass attributes to the group label's DOM element. |
 | `grid` | `Record<string, unknown>` | Used to pass attributes to the grid's DOM element. |
 | `tile` | `Record<string, unknown>` | Used to pass attributes to the tile's DOM element. |
 | `footer` | `Record<string, unknown>` | Used to pass attributes to the footer's DOM element. |
+| `footerName` | `Record<string, unknown>` | Used to pass attributes to the footer name's DOM element. |
 | `remove` | `Record<string, unknown>` | Used to pass attributes to the remove's DOM element. |
 
 ## Theming
@@ -280,7 +287,11 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-icon-picker-clear` | Class name of the clear element |
 | `ox-icon-picker-panel` | Class name of the panel element |
 | `ox-icon-picker-sets` | Class name of the sets element |
+| `ox-icon-picker-search` | Class name of the search element |
 | `ox-icon-picker-hint` | Class name of the hint element |
+| `ox-icon-picker-scroll` | Class name of the scroll element |
+| `ox-icon-picker-group` | Class name of the group element |
+| `ox-icon-picker-group-label` | Class name of the group label element |
 | `ox-icon-picker-grid` | Class name of the grid element |
 | `ox-icon-picker-tile` | Class name of the tile element |
 | `ox-icon-picker-footer` | Class name of the footer element |
@@ -292,30 +303,47 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
 | `oxiconpicker.max.width` | `--p-oxiconpicker-max-width` | `18rem` | Max width of root |
-| `oxiconpicker.trigger.height` | `--p-oxiconpicker-trigger-height` | `2.25rem` | Height of trigger |
-| `oxiconpicker.trigger.background` | `--p-oxiconpicker-trigger-background` | `{form.field.background}` | Background of trigger |
-| `oxiconpicker.trigger.color` | `--p-oxiconpicker-trigger-color` | `{form.field.color}` | Color of trigger |
-| `oxiconpicker.trigger.border.color` | `--p-oxiconpicker-trigger-border-color` | `{form.field.border.color}` | Border color of trigger |
-| `oxiconpicker.trigger.hover.border.color` | `--p-oxiconpicker-trigger-hover-border-color` | `{form.field.hover.border.color}` | Hover border color of trigger |
-| `oxiconpicker.trigger.invalid.border.color` | `--p-oxiconpicker-trigger-invalid-border-color` | `{form.field.invalid.border.color}` | Invalid border color of trigger |
-| `oxiconpicker.trigger.border.radius` | `--p-oxiconpicker-trigger-border-radius` | `{form.field.border.radius}` | Border radius of trigger |
-| `oxiconpicker.trigger.focus.ring.width` | `--p-oxiconpicker-trigger-focus-ring-width` | `{focus.ring.width}` | Width of trigger focus ring |
-| `oxiconpicker.trigger.focus.ring.style` | `--p-oxiconpicker-trigger-focus-ring-style` | `{focus.ring.style}` | Style of trigger focus ring |
-| `oxiconpicker.trigger.focus.ring.color` | `--p-oxiconpicker-trigger-focus-ring-color` | `{focus.ring.color}` | Color of trigger focus ring |
-| `oxiconpicker.trigger.focus.ring.offset` | `--p-oxiconpicker-trigger-focus-ring-offset` | `1px` | Offset of trigger focus ring |
-| `oxiconpicker.preview.size` | `--p-oxiconpicker-preview-size` | `1.25rem` | Size of preview |
-| `oxiconpicker.preview.background` | `--p-oxiconpicker-preview-background` | `{highlight.background}` | Background of preview |
-| `oxiconpicker.preview.color` | `--p-oxiconpicker-preview-color` | `{primary.color}` | Color of preview |
-| `oxiconpicker.preview.muted.color` | `--p-oxiconpicker-preview-muted-color` | `{text.muted.color}` | Muted color of preview |
-| `oxiconpicker.panel.width` | `--p-oxiconpicker-panel-width` | `21rem` | Width of panel |
-| `oxiconpicker.panel.gap` | `--p-oxiconpicker-panel-gap` | `0.5rem` | Gap of panel |
-| `oxiconpicker.panel.border.color` | `--p-oxiconpicker-panel-border-color` | `{content.border.color}` | Border color of panel |
-| `oxiconpicker.grid.gap` | `--p-oxiconpicker-grid-gap` | `0.25rem` | Gap of grid |
-| `oxiconpicker.grid.max.height` | `--p-oxiconpicker-grid-max-height` | `15rem` | Max height of grid |
-| `oxiconpicker.tile.size` | `--p-oxiconpicker-tile-size` | `2.375rem` | Size of tile |
-| `oxiconpicker.tile.border.radius` | `--p-oxiconpicker-tile-border-radius` | `{content.border.radius}` | Border radius of tile |
-| `oxiconpicker.tile.color` | `--p-oxiconpicker-tile-color` | `{text.color}` | Color of tile |
-| `oxiconpicker.tile.active.background` | `--p-oxiconpicker-tile-active-background` | `{content.hover.background}` | Active background of tile |
-| `oxiconpicker.tile.selected.color` | `--p-oxiconpicker-tile-selected-color` | `{primary.color}` | Selected color of tile |
+| `oxiconpicker.field.padding.x` | `--p-oxiconpicker-field-padding-x` | `{form.field.padding.x}` | Padding x of field |
+| `oxiconpicker.field.padding.y` | `--p-oxiconpicker-field-padding-y` | `{form.field.padding.y}` | Padding y of field |
+| `oxiconpicker.field.gap` | `--p-oxiconpicker-field-gap` | `0.5rem` | Gap of field |
+| `oxiconpicker.field.dropdown.width` | `--p-oxiconpicker-field-dropdown-width` | `2.5rem` | Dropdown width of field |
+| `oxiconpicker.field.background` | `--p-oxiconpicker-field-background` | `{form.field.background}` | Background of field |
+| `oxiconpicker.field.disabled.background` | `--p-oxiconpicker-field-disabled-background` | `{form.field.disabled.background}` | Disabled background of field |
+| `oxiconpicker.field.color` | `--p-oxiconpicker-field-color` | `{form.field.color}` | Color of field |
+| `oxiconpicker.field.disabled.color` | `--p-oxiconpicker-field-disabled-color` | `{form.field.disabled.color}` | Disabled color of field |
+| `oxiconpicker.field.placeholder.color` | `--p-oxiconpicker-field-placeholder-color` | `{form.field.placeholder.color}` | Placeholder color of field |
+| `oxiconpicker.field.icon.color` | `--p-oxiconpicker-field-icon-color` | `{form.field.icon.color}` | Icon color of field |
+| `oxiconpicker.field.border.color` | `--p-oxiconpicker-field-border-color` | `{form.field.border.color}` | Border color of field |
+| `oxiconpicker.field.hover.border.color` | `--p-oxiconpicker-field-hover-border-color` | `{form.field.hover.border.color}` | Hover border color of field |
+| `oxiconpicker.field.focus.border.color` | `--p-oxiconpicker-field-focus-border-color` | `{form.field.focus.border.color}` | Focus border color of field |
+| `oxiconpicker.field.invalid.border.color` | `--p-oxiconpicker-field-invalid-border-color` | `{form.field.invalid.border.color}` | Invalid border color of field |
+| `oxiconpicker.field.border.radius` | `--p-oxiconpicker-field-border-radius` | `{form.field.border.radius}` | Border radius of field |
+| `oxiconpicker.field.shadow` | `--p-oxiconpicker-field-shadow` | `{form.field.shadow}` | Shadow of field |
+| `oxiconpicker.field.transition.duration` | `--p-oxiconpicker-field-transition-duration` | `{form.field.transition.duration}` | Transition duration of field |
+| `oxiconpicker.field.focus.ring.width` | `--p-oxiconpicker-field-focus-ring-width` | `{form.field.focus.ring.width}` | Width of field focus ring |
+| `oxiconpicker.field.focus.ring.style` | `--p-oxiconpicker-field-focus-ring-style` | `{form.field.focus.ring.style}` | Style of field focus ring |
+| `oxiconpicker.field.focus.ring.color` | `--p-oxiconpicker-field-focus-ring-color` | `{form.field.focus.ring.color}` | Color of field focus ring |
+| `oxiconpicker.field.focus.ring.offset` | `--p-oxiconpicker-field-focus-ring-offset` | `{form.field.focus.ring.offset}` | Offset of field focus ring |
+| `oxiconpicker.field.focus.ring.shadow` | `--p-oxiconpicker-field-focus-ring-shadow` | `{form.field.focus.ring.shadow}` | Shadow of field focus ring |
+| `oxiconpicker.button.focus.ring.width` | `--p-oxiconpicker-button-focus-ring-width` | `{focus.ring.width}` | Width of button focus ring |
+| `oxiconpicker.button.focus.ring.style` | `--p-oxiconpicker-button-focus-ring-style` | `{focus.ring.style}` | Style of button focus ring |
+| `oxiconpicker.button.focus.ring.color` | `--p-oxiconpicker-button-focus-ring-color` | `{focus.ring.color}` | Color of button focus ring |
+| `oxiconpicker.button.focus.ring.offset` | `--p-oxiconpicker-button-focus-ring-offset` | `{focus.ring.offset}` | Offset of button focus ring |
+| `oxiconpicker.button.focus.ring.shadow` | `--p-oxiconpicker-button-focus-ring-shadow` | `{focus.ring.shadow}` | Shadow of button focus ring |
+| `oxiconpicker.panel.width` | `--p-oxiconpicker-panel-width` | `20rem` | Width of panel |
+| `oxiconpicker.panel.gap` | `--p-oxiconpicker-panel-gap` | `0.75rem` | Gap of panel |
+| `oxiconpicker.grid.gap` | `--p-oxiconpicker-grid-gap` | `{list.gap}` | Gap of grid |
+| `oxiconpicker.grid.max.height` | `--p-oxiconpicker-grid-max-height` | `16rem` | Max height of grid |
+| `oxiconpicker.group.color` | `--p-oxiconpicker-group-color` | `{list.option.group.color}` | Color of group |
+| `oxiconpicker.group.font.weight` | `--p-oxiconpicker-group-font-weight` | `{list.option.group.font.weight}` | Font weight of group |
+| `oxiconpicker.group.font.size` | `--p-oxiconpicker-group-font-size` | `0.875rem` | Font size of group |
+| `oxiconpicker.tile.border.radius` | `--p-oxiconpicker-tile-border-radius` | `{list.option.border.radius}` | Border radius of tile |
+| `oxiconpicker.tile.color` | `--p-oxiconpicker-tile-color` | `{list.option.color}` | Color of tile |
+| `oxiconpicker.tile.active.background` | `--p-oxiconpicker-tile-active-background` | `{list.option.focus.background}` | Active background of tile |
+| `oxiconpicker.tile.active.color` | `--p-oxiconpicker-tile-active-color` | `{list.option.focus.color}` | Active color of tile |
+| `oxiconpicker.tile.selected.background` | `--p-oxiconpicker-tile-selected-background` | `{list.option.selected.background}` | Selected background of tile |
+| `oxiconpicker.tile.selected.color` | `--p-oxiconpicker-tile-selected-color` | `{list.option.selected.color}` | Selected color of tile |
+| `oxiconpicker.tile.selected.active.background` | `--p-oxiconpicker-tile-selected-active-background` | `{list.option.selected.focus.background}` | Selected active background of tile |
+| `oxiconpicker.tile.selected.active.color` | `--p-oxiconpicker-tile-selected-active-color` | `{list.option.selected.focus.color}` | Selected active color of tile |
 | `oxiconpicker.text.muted.color` | `--p-oxiconpicker-text-muted-color` | `{text.muted.color}` | Muted color of text |
-| `oxiconpicker.text.mono.font.family` | `--p-oxiconpicker-text-mono-font-family` | `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | Mono font family of text |
+| `oxiconpicker.text.font.size` | `--p-oxiconpicker-text-font-size` | `0.875rem` | Font size of text |

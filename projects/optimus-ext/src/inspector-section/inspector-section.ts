@@ -43,7 +43,7 @@ const INSPECTOR_SECTION_INSTANCE = new InjectionToken<OxInspectorSection>('INSPE
 let nextId = 0;
 
 /**
- * One titled part of an `ox-inspector`, its heading a button that folds it (`aria-expanded`,
+ * One titled part of a details panel, its heading a button that folds it (`aria-expanded`,
  * `aria-controls`).
  *
  * ```html

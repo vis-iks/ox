@@ -82,7 +82,7 @@ const STAGES: readonly Stage[] = [
   template: `
     <ox-stage-progress [stages]="stages">
       <ng-template oxStageMarker let-view>{{ view.index + 1 }}</ng-template>
-      <ng-template oxStageContent let-view><strong>{{ view.stage.label }}</strong> {{ view.status }}</ng-template>
+      <ng-template oxStageContent let-view><span style="font-weight: 500">{{ view.stage.label }}</span><small>{{ view.status }}</small></ng-template>
     </ox-stage-progress>
   `,
 })
@@ -94,9 +94,9 @@ export class StageProgressTemplateDemo {
 ## Accessibility
 
 - An ordered list with a name; the stage that matters now is `aria-current="step"`.
-- The status is always a word beside the icon and colour.
+- The status is always a word. A done stage with a duration shows the duration and has the word for a screen reader; its check says it on screen.
 - Stages are buttons with `aria-pressed` only when `selectable`.
-- The spinning icon stands still with `prefers-reduced-motion`.
+- The turning ring of a running stage stands still with `prefers-reduced-motion`.
 
 ## API
 
@@ -125,7 +125,7 @@ stage is a button that sets `selectedId`; without it nothing is pressable.
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
 | `selectable` | `boolean` | `false` | Makes each stage a button that sets `selectedId`. |
 | `selectedId` | `string \| null` | - | The `id` of the selected stage when `selectable`; two-way, `null` for none. Two-way: `[(selectedId)]`. |
-| `showSummary` | `boolean` | `true` | The line above that says where it stands. |
+| `showSummary` | `boolean` | `false` | The line above that says where it stands. A `compact` row too narrow for its labels always shows it, in their place. |
 | `stages` | `readonly Stage[]` | `[]` | The stages in order, each with an `id`, a `label` and a `status`; empty draws nothing. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
 
@@ -191,7 +191,7 @@ type StageStatus = 'pending' | 'running' | 'succeeded' | 'failed' | 'skipped';
 | `current` | `number` | The stage that matters now: the running one, else the failed one, else the next pending, else the last. |
 | `done` | `number` | - |
 | `total` | `number` | - |
-| `outcome` | `"pending" \| "running" \| "failed" \| "succeeded"` | - |
+| `outcome` | `"pending" \| "running" \| "succeeded" \| "failed"` | - |
 
 ### StageView
 
@@ -220,7 +220,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxStageProgressRunning` | Running |
 | `oxStageProgressSkipped` | Skipped |
 | `oxStageProgressSucceeded` | Succeeded |
-| `oxStageProgressSummary` | Stage {n} of {total}: {label} — {status} |
+| `oxStageProgressSummary` | Stage {n} of {total}: {label}, {status} |
 
 ## Pass Through Options
 
@@ -246,6 +246,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | Class | Description |
 |---|---|
 | `ox-stage-progress` | Class name of the root element |
+| `ox-stage-progress-summarized` | Class name of the summarized element |
 | `ox-stage-progress-summary` | Class name of the summary element |
 | `ox-stage-progress-list` | Class name of the list element |
 | `ox-stage-progress-stage` | Class name of the stage element |
@@ -261,24 +262,40 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxstageprogress.summary.font.size` | `--p-oxstageprogress-summary-font-size` | `0.75rem` | Font size of summary |
-| `oxstageprogress.step.padding` | `--p-oxstageprogress-step-padding` | `0.25rem` | Padding of step |
-| `oxstageprogress.step.border.radius` | `--p-oxstageprogress-step-border-radius` | `{border.radius.md}` | Border radius of step |
+| `oxstageprogress.transition.duration` | `--p-oxstageprogress-transition-duration` | `{transition.duration}` | Transition duration of root |
+| `oxstageprogress.summary.margin.bottom` | `--p-oxstageprogress-summary-margin-bottom` | `0.75rem` | Margin bottom of summary |
+| `oxstageprogress.step.gap` | `--p-oxstageprogress-step-gap` | `0.5rem` | Gap of step |
+| `oxstageprogress.step.padding` | `--p-oxstageprogress-step-padding` | `0.5rem` | Padding of step |
+| `oxstageprogress.step.border.radius` | `--p-oxstageprogress-step-border-radius` | `{content.border.radius}` | Border radius of step |
 | `oxstageprogress.step.hover.background` | `--p-oxstageprogress-step-hover-background` | `{content.hover.background}` | Hover background of step |
+| `oxstageprogress.step.hover.color` | `--p-oxstageprogress-step-hover-color` | `{content.hover.color}` | Hover color of step |
 | `oxstageprogress.step.selected.background` | `--p-oxstageprogress-step-selected-background` | `{highlight.background}` | Selected background of step |
-| `oxstageprogress.step.focus.ring.color` | `--p-oxstageprogress-step-focus-ring-color` | `{primary.color}` | Focus ring color of step |
-| `oxstageprogress.row.padding.y` | `--p-oxstageprogress-row-padding-y` | `0.375rem` | Padding y of row |
+| `oxstageprogress.step.selected.color` | `--p-oxstageprogress-step-selected-color` | `{highlight.color}` | Selected color of step |
+| `oxstageprogress.step.focus.ring.width` | `--p-oxstageprogress-step-focus-ring-width` | `{focus.ring.width}` | Width of step focus ring |
+| `oxstageprogress.step.focus.ring.style` | `--p-oxstageprogress-step-focus-ring-style` | `{focus.ring.style}` | Style of step focus ring |
+| `oxstageprogress.step.focus.ring.color` | `--p-oxstageprogress-step-focus-ring-color` | `{focus.ring.color}` | Color of step focus ring |
+| `oxstageprogress.step.focus.ring.offset` | `--p-oxstageprogress-step-focus-ring-offset` | `-1px` | Offset of step focus ring |
+| `oxstageprogress.step.focus.ring.shadow` | `--p-oxstageprogress-step-focus-ring-shadow` | `{focus.ring.shadow}` | Shadow of step focus ring |
+| `oxstageprogress.row.gap` | `--p-oxstageprogress-row-gap` | `1.25rem` | Gap of row |
 | `oxstageprogress.marker.size` | `--p-oxstageprogress-marker-size` | `1.5rem` | Size of marker |
+| `oxstageprogress.marker.border.width` | `--p-oxstageprogress-marker-border-width` | `2px` | Border width of marker |
 | `oxstageprogress.marker.font.size` | `--p-oxstageprogress-marker-font-size` | `0.75rem` | Font size of marker |
 | `oxstageprogress.marker.background` | `--p-oxstageprogress-marker-background` | `{content.background}` | Background of marker |
+| `oxstageprogress.marker.border.color` | `--p-oxstageprogress-marker-border-color` | `{content.border.color}` | Border color of marker |
+| `oxstageprogress.marker.color` | `--p-oxstageprogress-marker-color` | `{text.muted.color}` | Color of marker |
+| `oxstageprogress.connector.size` | `--p-oxstageprogress-connector-size` | `2px` | Size of connector |
+| `oxstageprogress.connector.gap` | `--p-oxstageprogress-connector-gap` | `0.5rem` | Gap of connector |
 | `oxstageprogress.connector.background` | `--p-oxstageprogress-connector-background` | `{content.border.color}` | Background of connector |
 | `oxstageprogress.label.color` | `--p-oxstageprogress-label-color` | `{text.color}` | Color of label |
-| `oxstageprogress.label.font.size` | `--p-oxstageprogress-label-font-size` | `0.8125rem` | Font size of label |
+| `oxstageprogress.label.font.weight` | `--p-oxstageprogress-label-font-weight` | `500` | Font weight of label |
 | `oxstageprogress.meta.color` | `--p-oxstageprogress-meta-color` | `{text.muted.color}` | Color of meta |
-| `oxstageprogress.meta.font.size` | `--p-oxstageprogress-meta-font-size` | `0.6875rem` | Font size of meta |
-| `oxstageprogress.retry.color` | `--p-oxstageprogress-retry-color` | `{amber.500}` | Color of retry |
+| `oxstageprogress.meta.font.size` | `--p-oxstageprogress-meta-font-size` | `0.875rem` | Font size of meta |
 | `oxstageprogress.pending.color` | `--p-oxstageprogress-pending-color` | `{text.muted.color}` | Color of pending |
-| `oxstageprogress.running.color` | `--p-oxstageprogress-running-color` | `{blue.500}` | Color of running |
-| `oxstageprogress.succeeded.color` | `--p-oxstageprogress-succeeded-color` | `{green.500}` | Color of succeeded |
-| `oxstageprogress.failed.color` | `--p-oxstageprogress-failed-color` | `{red.500}` | Color of failed |
+| `oxstageprogress.running.color` | `--p-oxstageprogress-running-color` | `{primary.color}` | Color of running |
+| `oxstageprogress.running.duration` | `--p-oxstageprogress-running-duration` | `1.2s` | Duration of running |
 | `oxstageprogress.skipped.color` | `--p-oxstageprogress-skipped-color` | `{text.muted.color}` | Color of skipped |
+| `oxstageprogress.succeeded.color` | `--p-oxstageprogress-succeeded-color` | `{green.500}` | Color of succeeded |
+| `oxstageprogress.succeeded.icon.color` | `--p-oxstageprogress-succeeded-icon-color` | `{surface.0}` | Icon color of succeeded |
+| `oxstageprogress.failed.color` | `--p-oxstageprogress-failed-color` | `{red.500}` | Color of failed |
+| `oxstageprogress.failed.icon.color` | `--p-oxstageprogress-failed-icon-color` | `{surface.0}` | Icon color of failed |
+| `oxstageprogress.failed.text.color` | `--p-oxstageprogress-failed-text-color` | `{red.600}` | Text color of failed |

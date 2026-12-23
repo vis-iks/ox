@@ -5,6 +5,17 @@ import { mapFavouritesTokens } from './map-favourites-tokens';
 /** The CSS of `ox-map-favourites`, in Optimus's form: classes named per element, values as `dt()` tokens. */
 const style = `
   .ox-map-favourites { display: flex; flex-direction: column; gap: 0.5rem; box-sizing: border-box; min-width: 0; min-height: 0; color: dt('oxmapfavourites.root.color'); }
+  /* In a corner of the map it is a panel of its own; in a side panel it lies on that one. */
+  .ox-map-corner > .ox-map-favourites {
+    width: dt('oxmapfavourites.panel.width');
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    border: 1px solid dt('oxmapfavourites.panel.borderColor');
+    border-radius: dt('oxmapfavourites.panel.borderRadius');
+    background: dt('oxmapfavourites.panel.background');
+    box-shadow: dt('oxmapfavourites.root.shadow');
+  }
   .ox-map-favourites-tabs { padding: 0.5rem 0.75rem 0; }
   .ox-map-favourites-filters { display: flex; gap: 0.25rem; padding: 0 0.75rem; overflow-x: auto; scrollbar-width: none; }
   .ox-map-favourites-filter {

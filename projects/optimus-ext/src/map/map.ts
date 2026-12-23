@@ -245,7 +245,11 @@ export class OxMap extends BaseComponent<MapPassThrough> implements OxMapRef {
       this.failure.set('unsupported');
       return;
     }
-    const resize = new ResizeObserver(() => map.resize());
+    const resize = new ResizeObserver(() => {
+      map.resize();
+      // A new size empties the canvas: draw in the same frame, or a map that grows beside a folding panel flickers.
+      if (map.isStyleLoaded()) map.redraw();
+    });
     resize.observe(container);
     this.destroy.onDestroy(() => {
       clearTimeout(this.timer);

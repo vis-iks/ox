@@ -33,3 +33,19 @@ export function stepSnap(from: SheetSnap, by: number): SheetSnap {
 export function dragHeight(start: number, movedUp: number, frame: number): number {
   return Math.max(PEEK_PX, Math.min(frame * FULL_SHARE, start + movedUp));
 }
+
+/** A key pressed while typing (an input, a text area, an editable element) is not the page's. */
+export function isTyping(target: EventTarget | null): boolean {
+  const element = target as HTMLElement | null;
+  return !!element && (['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) || element.isContentEditable);
+}
+
+/** A key pressed in an open pop-up menu: the menu closes itself on Escape and the page must not also act. */
+export function inMenu(target: EventTarget | null): boolean {
+  return target instanceof Element && !!target.closest('[role="menu"], [role="menubar"], [role="listbox"], [role="dialog"], .p-menu, .p-contextmenu, .p-tieredmenu, .p-select-overlay');
+}
+
+/** Whether a key press closes a closable sheet: Escape, unless it was handled already, is typed in a field or belongs to an open menu. */
+export function closesSheet(event: Pick<KeyboardEvent, 'key' | 'defaultPrevented' | 'target'>): boolean {
+  return event.key === 'Escape' && !event.defaultPrevented && !isTyping(event.target) && !inMenu(event.target);
+}

@@ -43,7 +43,7 @@ export class QueryInputBasicDemo {
 
 ## Negation, groups and unknown fields
 
-`-label:wontfix` excludes, `OR` and parentheses make a group, and a chip that names a field the input does not know is dashed and says so.
+`-label:wontfix` excludes, `OR` and parentheses make a group, and a chip that names a field the input does not know is orange and says so.
 
 ```typescript
 import { Component, signal } from '@angular/core';
@@ -70,10 +70,12 @@ export class QueryInputGroupsDemo {
 
 ## Slots
 
-`oxQueryChip` and `oxQuerySuggestion` draw what is inside a chip and a suggestion; the chip keeps its edit and remove buttons, the option its role and click.
+`oxQueryChip` and `oxQuerySuggestion` draw what is inside a chip and a suggestion, where a picture says more than the text: here a person's avatar and the colour of a priority. The chip keeps its edit and remove buttons, the option its role and click.
 
 ```typescript
 import { Component, signal } from '@angular/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
+import { OxNameColor } from 'optimus-ext/name-color';
 import { type Query, type QueryField, parseQuery } from 'optimus-ext/query';
 import { OxQueryChip, OxQueryInput, OxQuerySuggestion } from 'optimus-ext/query-input';
 
@@ -84,24 +86,53 @@ const FIELDS: readonly QueryField<never>[] = [
   { key: 'label', label: 'Label', type: 'text', value: () => '' },
 ];
 
+const PRIORITY_COLORS: Readonly<Record<string, string>> = { low: 'var(--p-green-500)', medium: 'var(--p-orange-500)', high: 'var(--p-red-500)' };
+
 @Component({
   selector: 'ox-demo-query-input-slots',
-  imports: [OxQueryInput, OxQueryChip, OxQuerySuggestion],
+  imports: [Avatar, OxNameColor, OxQueryInput, OxQueryChip, OxQuerySuggestion],
   template: `
     <ox-query-input [(query)]="query" [fields]="fields">
       <ng-template oxQueryChip let-chip>
-        <i [class]="chip.group ? 'pi pi-sitemap' : 'pi pi-tag'" aria-hidden="true"></i> {{ chip.text }}
+        @let filter = read(chip.text);
+        <span class="chip">
+          @if (filter.field === 'assignee') {
+            <p-avatar shape="circle" [label]="filter.value.charAt(0).toUpperCase()" [oxNameColor]="filter.value" aria-hidden="true" />{{ filter.value }}
+          } @else if (filter.field === 'priority') {
+            <span class="dot" [style.background]="colors[filter.value]"></span>{{ filter.value }}
+          } @else {
+            {{ chip.text }}
+          }
+        </span>
       </ng-template>
-      <ng-template oxQuerySuggestion let-suggestion let-active="active">
-        <span>{{ suggestion.complete ? '→' : '#' }} <strong>{{ suggestion.label }}</strong></span>
-        <small>{{ active ? 'Enter to add' : suggestion.detail }}</small>
+      <ng-template oxQuerySuggestion let-suggestion>
+        <span class="chip">
+          @if (suggestion.complete && suggestion.detail === 'Assignee') {
+            <p-avatar shape="circle" [label]="suggestion.label.charAt(0).toUpperCase()" [oxNameColor]="suggestion.label" aria-hidden="true" />
+          } @else if (suggestion.complete && colors[suggestion.label]; as color) {
+            <span class="dot" [style.background]="color"></span>
+          }
+          {{ suggestion.label }}
+        </span>
       </ng-template>
     </ox-query-input>
+  `,
+  styles: `
+    .chip { display: inline-flex; align-items: center; gap: 0.375rem; vertical-align: top; }
+    .chip p-avatar { width: 1.125rem; height: 1.125rem; font-size: 0.75rem; }
+    .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
   `,
 })
 export class QueryInputSlotsDemo {
   readonly fields = FIELDS;
-  readonly query = signal<Query>(parseQuery('status:review priority:high'));
+  readonly colors = PRIORITY_COLORS;
+  readonly query = signal<Query>(parseQuery('status:review priority:high assignee:robin'));
+
+  /** `assignee:"Ana Popescu"` in its field and its value. */
+  read(text: string): { readonly field: string; readonly value: string } {
+    const at = text.indexOf(':');
+    return { field: text.slice(0, at), value: text.slice(at + 1).replace(/"/g, '') };
+  }
 }
 ```
 
@@ -111,7 +142,7 @@ export class QueryInputSlotsDemo {
   `aria-autocomplete="list"`); focus stays in the field while the arrow keys walk the options.
 - Every chip has two real buttons with names that include its text (*Edit filter status:open*, *Remove filter
   status:open*); the chips are a labelled list; Backspace in the empty field takes the last chip back.
-- A chip naming an unknown field has a warning icon that is an image with a name, not only a tooltip and a dashed border.
+- A chip naming an unknown field has a warning icon that is an image with a name, not only a tooltip and a colour.
 - Escape closes the list, then empties the text; Tab takes the highlighted suggestion.
 
 ## API
@@ -172,6 +203,7 @@ Draws what is inside one suggestion, in place of the name and its field. The opt
 | `endsWithTerm` | `(text: string): boolean` | Whether typing this last character finished a plain `field:value` term, which becomes a chip at once. |
 | `isBalanced` | `(text: string): boolean` | Whether quotes and parentheses in `text` are closed, so it can be turned into chips. |
 | `lastWord` | `(text: string): { readonly start: number; readonly word: string; }` | The word under the caret at the end of the text: after the last space or `(` outside quotes. |
+| `queryChipParts` | `(text: string): readonly QueryChipPart[]` | Splits a chip's text into fields, operators and values; joined again they are the same text. |
 | `queryChips` | `(query: QueryGroup, fields: readonly QueryField<never>[]): readonly QueryChip[]` | The chips of a query: one per top-level term, each flagged when it names an unknown field. |
 | `querySuggestions` | `(text: string, fields: readonly QueryField<never>[], idPrefix?: string, limit?: number): readonly QuerySuggestion[]` | What the word being typed could become. With nothing typed yet, every field (so the syntax is discoverable); a field's name while typing one; after `field:`, its values: an enum's `options` or a field's suggested `values`, matching anywhere in the value, the ones that start with what is typed first. `no:` and `has:` take a field's key. Nothing while a finished word has no space after it. |
 
@@ -194,6 +226,15 @@ The context of `oxQueryChip`.
 | Name | Type | Description |
 |---|---|---|
 | `$implicit` | `QueryChip` | The chip. |
+
+### QueryChipPart
+
+A piece of a chip's text, so the field, its value and the words between them can look different.
+
+| Name | Type | Description |
+|---|---|---|
+| `text` | `string` | - |
+| `kind` | `"field" \| "operator" \| "value"` | `field` is a `status:` or `-label:`, `operator` an `OR` or a parenthesis, `value` the rest. |
 
 ### QueryInputTexts
 
@@ -254,6 +295,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `root` | `Record<string, unknown>` | Used to pass attributes to the root's DOM element. |
 | `box` | `Record<string, unknown>` | Used to pass attributes to the box's DOM element. |
 | `icon` | `Record<string, unknown>` | Used to pass attributes to the icon's DOM element. |
+| `content` | `Record<string, unknown>` | Used to pass attributes to the content's DOM element. |
 | `chips` | `Record<string, unknown>` | Used to pass attributes to the chips's DOM element. |
 | `chip` | `Record<string, unknown>` | Used to pass attributes to the chip's DOM element. |
 | `warning` | `Record<string, unknown>` | Used to pass attributes to the warning's DOM element. |
@@ -275,10 +317,14 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-query-input` | Class name of the root element |
 | `ox-query-input-box` | Class name of the box element |
 | `ox-query-input-icon` | Class name of the icon element |
+| `ox-query-input-content` | Class name of the content element |
 | `ox-query-input-chips` | Class name of the chips element |
 | `ox-query-input-chip` | Class name of the chip element |
 | `ox-query-input-warning` | Class name of the warning element |
 | `ox-query-input-chip-text` | Class name of the chip text element |
+| `ox-query-input-chip-field` | Class name of the chip field element |
+| `ox-query-input-chip-operator` | Class name of the chip operator element |
+| `ox-query-input-chip-value` | Class name of the chip value element |
 | `ox-query-input-remove` | Class name of the remove element |
 | `ox-query-input-field` | Class name of the field element |
 | `ox-query-input-clear` | Class name of the clear element |
@@ -291,38 +337,50 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxqueryinput.min.height` | `--p-oxqueryinput-min-height` | `2.25rem` | Min height of root |
-| `oxqueryinput.padding` | `--p-oxqueryinput-padding` | `0 0.375rem 0 0.625rem` | Padding of root |
-| `oxqueryinput.gap` | `--p-oxqueryinput-gap` | `0.25rem` | Gap of root |
+| `oxqueryinput.padding.x` | `--p-oxqueryinput-padding-x` | `{form.field.padding.x}` | Padding x of root |
+| `oxqueryinput.padding.y` | `--p-oxqueryinput-padding-y` | `{form.field.padding.y}` | Padding y of root |
 | `oxqueryinput.background` | `--p-oxqueryinput-background` | `{form.field.background}` | Background of root |
 | `oxqueryinput.border.color` | `--p-oxqueryinput-border-color` | `{form.field.border.color}` | Border color of root |
-| `oxqueryinput.border.radius` | `--p-oxqueryinput-border-radius` | `{form.field.border.radius}` | Border radius of root |
+| `oxqueryinput.hover.border.color` | `--p-oxqueryinput-hover-border-color` | `{form.field.hover.border.color}` | Hover border color of root |
 | `oxqueryinput.focus.border.color` | `--p-oxqueryinput-focus-border-color` | `{form.field.focus.border.color}` | Focus border color of root |
-| `oxqueryinput.focus.ring.color` | `--p-oxqueryinput-focus-ring-color` | `{focus.ring.color}` | Focus ring color of root |
+| `oxqueryinput.border.radius` | `--p-oxqueryinput-border-radius` | `{form.field.border.radius}` | Border radius of root |
+| `oxqueryinput.shadow` | `--p-oxqueryinput-shadow` | `{form.field.shadow}` | Shadow of root |
 | `oxqueryinput.color` | `--p-oxqueryinput-color` | `{form.field.color}` | Color of root |
 | `oxqueryinput.placeholder.color` | `--p-oxqueryinput-placeholder-color` | `{form.field.placeholder.color}` | Placeholder color of root |
-| `oxqueryinput.font.size` | `--p-oxqueryinput-font-size` | `0.875rem` | Font size of root |
-| `oxqueryinput.icon.color` | `--p-oxqueryinput-icon-color` | `{text.muted.color}` | Color of icon |
-| `oxqueryinput.icon.font.size` | `--p-oxqueryinput-icon-font-size` | `0.8125rem` | Font size of icon |
-| `oxqueryinput.chip.background` | `--p-oxqueryinput-chip-background` | `{content.hover.background}` | Background of chip |
-| `oxqueryinput.chip.color` | `--p-oxqueryinput-chip-color` | `{text.color}` | Color of chip |
-| `oxqueryinput.chip.border.radius` | `--p-oxqueryinput-chip-border-radius` | `1rem` | Border radius of chip |
-| `oxqueryinput.chip.font.size` | `--p-oxqueryinput-chip-font-size` | `0.75rem` | Font size of chip |
-| `oxqueryinput.chip.font.family` | `--p-oxqueryinput-chip-font-family` | `ui-monospace, SFMono-Regular, Menlo, monospace` | Font family of chip |
-| `oxqueryinput.chip.negated.border.color` | `--p-oxqueryinput-chip-negated-border-color` | `{red.500}` | Negated border color of chip |
-| `oxqueryinput.chip.negated.background` | `--p-oxqueryinput-chip-negated-background` | `{content.background}` | Negated background of chip |
-| `oxqueryinput.chip.group.border.color` | `--p-oxqueryinput-chip-group-border-color` | `{content.border.color}` | Group border color of chip |
-| `oxqueryinput.chip.unknown.border.color` | `--p-oxqueryinput-chip-unknown-border-color` | `{orange.500}` | Unknown border color of chip |
-| `oxqueryinput.chip.unknown.color` | `--p-oxqueryinput-chip-unknown-color` | `{orange.600}` | Unknown color of chip |
+| `oxqueryinput.transition.duration` | `--p-oxqueryinput-transition-duration` | `{form.field.transition.duration}` | Transition duration of root |
+| `oxqueryinput.focus.ring.width` | `--p-oxqueryinput-focus-ring-width` | `{form.field.focus.ring.width}` | Width of focus ring |
+| `oxqueryinput.focus.ring.style` | `--p-oxqueryinput-focus-ring-style` | `{form.field.focus.ring.style}` | Style of focus ring |
+| `oxqueryinput.focus.ring.color` | `--p-oxqueryinput-focus-ring-color` | `{form.field.focus.ring.color}` | Color of focus ring |
+| `oxqueryinput.focus.ring.offset` | `--p-oxqueryinput-focus-ring-offset` | `{form.field.focus.ring.offset}` | Offset of focus ring |
+| `oxqueryinput.focus.ring.shadow` | `--p-oxqueryinput-focus-ring-shadow` | `{form.field.focus.ring.shadow}` | Shadow of focus ring |
+| `oxqueryinput.icon.color` | `--p-oxqueryinput-icon-color` | `{form.field.icon.color}` | Color of icon |
+| `oxqueryinput.icon.size` | `--p-oxqueryinput-icon-size` | `1rem` | Size of icon |
+| `oxqueryinput.clear.width` | `--p-oxqueryinput-clear-width` | `2.5rem` | Width of clear |
+| `oxqueryinput.button.focus.ring.width` | `--p-oxqueryinput-button-focus-ring-width` | `{focus.ring.width}` | Width of button focus ring |
+| `oxqueryinput.button.focus.ring.style` | `--p-oxqueryinput-button-focus-ring-style` | `{focus.ring.style}` | Style of button focus ring |
+| `oxqueryinput.button.focus.ring.color` | `--p-oxqueryinput-button-focus-ring-color` | `{focus.ring.color}` | Color of button focus ring |
+| `oxqueryinput.button.focus.ring.shadow` | `--p-oxqueryinput-button-focus-ring-shadow` | `{focus.ring.shadow}` | Shadow of button focus ring |
+| `oxqueryinput.chip.border.radius` | `--p-oxqueryinput-chip-border-radius` | `{border.radius.sm}` | Border radius of chip |
+| `oxqueryinput.chip.padding.x` | `--p-oxqueryinput-chip-padding-x` | `0.625rem` | Padding x of chip |
+| `oxqueryinput.chip.field.opacity` | `--p-oxqueryinput-chip-field-opacity` | `0.7` | Field opacity of chip |
+| `oxqueryinput.chip.remove.size` | `--p-oxqueryinput-chip-remove-size` | `0.75rem` | Remove size of chip |
 | `oxqueryinput.list.max.height` | `--p-oxqueryinput-list-max-height` | `20rem` | Max height of list |
-| `oxqueryinput.list.min.width` | `--p-oxqueryinput-list-min-width` | `16rem` | Min width of list |
-| `oxqueryinput.list.padding` | `--p-oxqueryinput-list-padding` | `0.25rem` | Padding of list |
-| `oxqueryinput.list.background` | `--p-oxqueryinput-list-background` | `{overlay.popover.background}` | Background of list |
-| `oxqueryinput.list.border.color` | `--p-oxqueryinput-list-border-color` | `{overlay.popover.border.color}` | Border color of list |
-| `oxqueryinput.list.border.radius` | `--p-oxqueryinput-list-border-radius` | `{overlay.popover.border.radius}` | Border radius of list |
-| `oxqueryinput.list.shadow` | `--p-oxqueryinput-list-shadow` | `{overlay.popover.shadow}` | Shadow of list |
-| `oxqueryinput.option.padding` | `--p-oxqueryinput-option-padding` | `0.375rem 0.5rem` | Padding of option |
+| `oxqueryinput.list.padding` | `--p-oxqueryinput-list-padding` | `{list.padding}` | Padding of list |
+| `oxqueryinput.list.gap` | `--p-oxqueryinput-list-gap` | `{list.gap}` | Gap of list |
+| `oxqueryinput.list.background` | `--p-oxqueryinput-list-background` | `{overlay.select.background}` | Background of list |
+| `oxqueryinput.list.border.color` | `--p-oxqueryinput-list-border-color` | `{overlay.select.border.color}` | Border color of list |
+| `oxqueryinput.list.border.radius` | `--p-oxqueryinput-list-border-radius` | `{overlay.select.border.radius}` | Border radius of list |
+| `oxqueryinput.list.color` | `--p-oxqueryinput-list-color` | `{overlay.select.color}` | Color of list |
+| `oxqueryinput.list.shadow` | `--p-oxqueryinput-list-shadow` | `{overlay.select.shadow}` | Shadow of list |
+| `oxqueryinput.option.padding` | `--p-oxqueryinput-option-padding` | `{list.option.padding}` | Padding of option |
+| `oxqueryinput.option.border.radius` | `--p-oxqueryinput-option-border-radius` | `{list.option.border.radius}` | Border radius of option |
 | `oxqueryinput.option.focus.background` | `--p-oxqueryinput-option-focus-background` | `{list.option.focus.background}` | Focus background of option |
-| `oxqueryinput.option.active.color` | `--p-oxqueryinput-option-active-color` | `{primary.color}` | Active color of option |
-| `oxqueryinput.option.font.size` | `--p-oxqueryinput-option-font-size` | `0.8125rem` | Font size of option |
+| `oxqueryinput.option.focus.color` | `--p-oxqueryinput-option-focus-color` | `{list.option.focus.color}` | Focus color of option |
 | `oxqueryinput.detail.color` | `--p-oxqueryinput-detail-color` | `{text.muted.color}` | Color of detail |
+| `oxqueryinput.detail.font.size` | `--p-oxqueryinput-detail-font-size` | `0.875rem` | Font size of detail |
+| `oxqueryinput.chip.background` | `--p-oxqueryinput-chip-background` | `{surface.100}` | Background of chip |
+| `oxqueryinput.chip.color` | `--p-oxqueryinput-chip-color` | `{surface.800}` | Color of chip |
+| `oxqueryinput.negated.background` | `--p-oxqueryinput-negated-background` | `{red.100}` | Background of negated |
+| `oxqueryinput.negated.color` | `--p-oxqueryinput-negated-color` | `{red.700}` | Color of negated |
+| `oxqueryinput.unknown.background` | `--p-oxqueryinput-unknown-background` | `{orange.100}` | Background of unknown |
+| `oxqueryinput.unknown.color` | `--p-oxqueryinput-unknown-color` | `{orange.700}` | Color of unknown |

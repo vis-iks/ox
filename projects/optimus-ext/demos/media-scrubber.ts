@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { OxMediaScrubber, type ScrubberSpan } from 'optimus-ext/media-scrubber';
+import { type FramePlayerFrame, OxFramePlayer, OxMediaScrubber, type ScrubberSpan } from 'optimus-ext/media-scrubber';
 
 const SPANS: readonly ScrubberSpan[] = [
   { id: 'intro', from: 0, to: 20, color: 'var(--p-sky-500)' },
@@ -51,4 +51,62 @@ export class MediaScrubberSpansDemo {
 export class MediaScrubberLineDemo {
   readonly value = signal(12);
   readonly scrubbing = signal(false);
+}
+
+const NOW = Date.UTC(2026, 9, 23, 12, 0);
+const STEP = 10 * 60_000;
+const FRAMES: readonly FramePlayerFrame[] = Array.from({ length: 9 }, (_, i) => ({
+  id: `f${i}`,
+  time: NOW + (i - 5) * STEP,
+  future: i > 5,
+}));
+
+/**
+ * Frame player
+ * `ox-frame-player` puts previous, play, next, a clock and a loop toggle around the bar, for a series of frames (a radar loop); you draw the frame at `[(index)]`.
+ */
+@Component({
+  selector: 'ox-demo-media-scrubber-frames',
+  imports: [OxFramePlayer],
+  template: `
+    <ox-frame-player [frames]="frames" [(index)]="index" [(playing)]="playing" [now]="now" [utcOffsetSeconds]="0" locale="en" />
+    <p>Frame {{ index() + 1 }} of {{ frames.length }}</p>
+  `,
+})
+export class MediaScrubberFramesDemo {
+  readonly frames = FRAMES;
+  readonly now = NOW;
+  readonly index = signal(5);
+  readonly playing = signal(false);
+}
+
+/**
+ * Frame player, timing and keys
+ * `interval` and `endPause` set the pace, `[(loop)]` false stops at the last frame, and `globalKeys` makes Space and the arrows work anywhere on the page.
+ */
+@Component({
+  selector: 'ox-demo-media-scrubber-timing',
+  imports: [OxFramePlayer],
+  template: `
+    <ox-frame-player
+      [frames]="frames"
+      [(index)]="index"
+      [(playing)]="playing"
+      [(loop)]="loop"
+      [interval]="300"
+      [endPause]="0"
+      [now]="now"
+      [utcOffsetSeconds]="0"
+      locale="en"
+      globalKeys
+      ariaLabel="Rain radar"
+    />
+  `,
+})
+export class MediaScrubberTimingDemo {
+  readonly frames = FRAMES;
+  readonly now = NOW;
+  readonly index = signal(0);
+  readonly playing = signal(false);
+  readonly loop = signal(false);
 }

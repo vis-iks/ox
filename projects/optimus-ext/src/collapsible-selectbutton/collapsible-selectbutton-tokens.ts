@@ -1,12 +1,11 @@
 /**
  * Design tokens of `p-selectbutton[oxCollapsible]` (`components.oxcollapsibleselectbutton` in a
- * preset): the select that stands in for the buttons. They are sizes only, so one set fits every
- * preset; its colours are the select's own.
+ * preset): the select that stands in for the buttons. Its padding, arrow and colours are the
+ * select's own.
  */
 export const collapsibleSelectButtonTokens = {
   select: {
-    extraWidth: '2.25rem',
-    labelPadding: '0 0 0 0.5rem',
-    dropdownWidth: '1.5rem',
+    /** Beside the longest choice: the select's own padding, its arrow and its borders. */
+    extraWidth: 'calc({form.field.padding.x} + 2.5rem + 2px)',
   },
 };

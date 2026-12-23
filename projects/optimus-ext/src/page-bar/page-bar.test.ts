@@ -39,7 +39,7 @@ async function render() {
   return { fixture, host: fixture.componentInstance, find, pane: find('[oxPaneBar]'), toolbar: find('[oxPageToolbar]') };
 }
 
-/** Whether the test window is a phone's width, where the toolbar is one scrolling row. */
+/** Whether the test window is a phone's width, where the search fills the row. */
 const phone = matchMedia('(max-width: 48rem)').matches;
 
 describe('oxPaneBar and oxPageToolbar', () => {
@@ -55,7 +55,7 @@ describe('oxPaneBar and oxPageToolbar', () => {
   it('gives a title one size at any level and cuts a long one', async () => {
     const { host, fixture, find, pane } = await render();
     const title = find('[oxBarTitle]');
-    expect(getComputedStyle(title).fontSize).toBe('15px');
+    expect(getComputedStyle(title).fontSize).toBe('16px');
     expect(getComputedStyle(title).margin).toBe('0px');
     const height = pane.getBoundingClientRect().height;
     host.title.set('A very long name '.repeat(30));
@@ -79,10 +79,10 @@ describe('oxPaneBar and oxPageToolbar', () => {
     expect(getComputedStyle(slot).display).toBe('flex');
   });
 
-  it('is one scrolling row on a phone, or wraps', async () => {
+  it('is one scrolling row, or wraps', async () => {
     const { host, fixture, toolbar } = await render();
     expect(toolbar.classList).toContain('ox-page-toolbar-scroll');
-    expect(getComputedStyle(toolbar).flexWrap).toBe(phone ? 'nowrap' : 'wrap');
+    expect(getComputedStyle(toolbar).flexWrap).toBe('nowrap');
     host.narrow.set('wrap');
     await fixture.whenStable();
     expect(toolbar.classList).not.toContain('ox-page-toolbar-scroll');

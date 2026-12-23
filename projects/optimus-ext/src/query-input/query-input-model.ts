@@ -28,6 +28,25 @@ export interface QueryChip {
   readonly index: number;
 }
 
+/** A piece of a chip's text, so the field, its value and the words between them can look different. */
+export interface QueryChipPart {
+  readonly text: string;
+  /** `field` is a `status:` or `-label:`, `operator` an `OR` or a parenthesis, `value` the rest. */
+  readonly kind: 'field' | 'operator' | 'value';
+}
+
+/** Splits a chip's text into fields, operators and values; joined again they are the same text. */
+export function queryChipParts(text: string): readonly QueryChipPart[] {
+  const parts: QueryChipPart[] = [];
+  for (const [whole, field, operator] of text.matchAll(/(-?[\p{L}_][\p{L}\p{N}_.-]*:)|(\bOR\b|[()])|"[^"]*"|\s+|[^\s()":]+|./gu)) {
+    const kind = field ? 'field' : operator ? 'operator' : 'value';
+    const last = parts.at(-1);
+    if (last?.kind === kind) parts[parts.length - 1] = { kind, text: last.text + whole };
+    else parts.push({ kind, text: whole });
+  }
+  return parts;
+}
+
 /** The most suggestions shown at once. */
 export const QUERY_SUGGESTION_LIMIT = 10;
 

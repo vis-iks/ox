@@ -4,16 +4,12 @@ import {
   HOUR,
   MINUTE,
   SECOND,
-  addDays,
-  calendarTicks,
   clockStep,
   clockTicks,
-  daysBetween,
   extentWindow,
   formatDuration,
   offsetTicks,
   revealTime,
-  startOfUnit,
   timeToX,
   xToTime,
   zoomWindow,
@@ -54,15 +50,5 @@ describe('time scale', () => {
     expect(formatDuration(4200)).toBe('4.2 s');
     expect(formatDuration(3 * MINUTE + 5 * SECOND)).toBe('3m 05s');
     expect(formatDuration(2 * HOUR + 10 * MINUTE)).toBe('2h 10m');
-  });
-
-  it('aligns calendar units and counts days', () => {
-    const wed = new Date(2026, 2, 18, 15).getTime(); // Wednesday 18 March 2026
-    expect(new Date(startOfUnit(wed, 'week')).getDate()).toBe(16);
-    expect(new Date(startOfUnit(wed, 'month')).getDate()).toBe(1);
-    expect(new Date(startOfUnit(wed, 'quarter')).getMonth()).toBe(0);
-    expect(daysBetween(wed, addDays(wed, 10))).toBe(10);
-    const months = calendarTicks(wed, new Date(2026, 5, 2).getTime(), 'month').map((t) => new Date(t).getMonth());
-    expect(months).toEqual([2, 3, 4, 5]);
   });
 });

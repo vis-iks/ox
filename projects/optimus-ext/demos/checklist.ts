@@ -65,7 +65,7 @@ export class ChecklistBasicDemo extends ChecklistDemoBase {}
 
 /**
  * Read only, flat
- * `editable` off hides the add field and the actions; `subtasks` off for a flat list.
+ * `editable` off leaves only the ticking; items without a `parentId` make a flat list.
  */
 @Component({
   selector: 'ox-demo-checklist-read-only',
@@ -78,7 +78,7 @@ export class ChecklistReadOnlyDemo {
 
 /**
  * Template
- * `oxChecklistItem` draws an item's text and `oxChecklistMeta` the line under it, with the due date already in words. The checkbox, the grip and the actions stay the checklist's.
+ * `oxChecklistItem` draws an item's text and `oxChecklistMeta` the end of its line, with the due date already in words. The checkbox, the grip and the actions stay the checklist's.
  */
 @Component({
   selector: 'ox-demo-checklist-template',
@@ -86,7 +86,7 @@ export class ChecklistReadOnlyDemo {
   template: `
     <ox-checklist [items]="items()" today="2026-04-15" (onToggle)="toggle($event)" (onAdd)="add($event)" (onRemove)="remove($event)" (onRename)="rename($event)" (onReorder)="reorder($event)">
       <ng-template oxChecklistItem let-item let-id="inputId" let-rename="rename">
-        <label [for]="id" (dblclick)="rename()"><strong>{{ item.text }}</strong></label>
+        <label [for]="id" (dblclick)="rename()" style="font-weight: 500">{{ item.text }}</label>
       </ng-template>
       <ng-template oxChecklistMeta let-item let-state="dueState" let-text="dueText">
         @if (text) {

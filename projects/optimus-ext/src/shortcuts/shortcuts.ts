@@ -277,7 +277,7 @@ export class OxShortcutsList extends BaseComponent<ShortcutsPassThrough> {
         [rounded]="true"
         size="small"
         [styleClass]="cx('trigger')"
-        [pt]="{ root: ptm('trigger') }"
+        [pt]="{ root: triggerAttributes(view.open) }"
         [ariaLabel]="view.label"
         [pTooltip]="view.hint"
         tooltipPosition="top"
@@ -287,7 +287,7 @@ export class OxShortcutsList extends BaseComponent<ShortcutsPassThrough> {
     </ng-template>
     <ng-container [ngTemplateOutlet]="ownTrigger() ?? triggerDefault" [ngTemplateOutletContext]="{ $implicit: view() }" />
     <p-popover #panel appendTo="body" [ariaLabel]="view().label" (onShow)="shown()" (onHide)="hidden()">
-      <div [class]="cx('panel', { long: long(), help: help() })" [pBind]="ptm('panel')">
+      <div [class]="cx('panel', { long: long(), help: help() })" [pBind]="ptm('panel')" [style.--ox-shortcuts-room]="room()">
         @if (help()) {
           <div [class]="cx('actions')" [pBind]="ptm('actions')">
             @for (action of actions(); track action.id) {
@@ -342,6 +342,8 @@ export class OxShortcuts extends BaseComponent<ShortcutsPassThrough> {
   private readonly translated = toSignal(this.config.translationObserver.pipe(map(() => this.config.translation)), { initialValue: this.config.translation });
   protected readonly query = signal('');
   protected readonly opened = signal(false);
+  /** The height the panel can have beside the button, so it never lies over it. */
+  protected readonly room = signal<string | null>(null);
   protected readonly t = computed(() => readTexts(this.translated(), this.texts()));
   /** The parts of `pt` that belong to the list, which finds its own host and root. */
   protected readonly listPt = computed(() => {
@@ -365,7 +367,9 @@ export class OxShortcuts extends BaseComponent<ShortcutsPassThrough> {
 
   /** Opens the panel (from a Help menu, say), anchored to this component. */
   open(): void {
-    if (!this.opened()) this.popover().show(new MouseEvent('click'), this.host.nativeElement);
+    if (this.opened()) return;
+    this.measureRoom();
+    this.popover().show(new MouseEvent('click'), this.host.nativeElement);
   }
 
   /** Closes the panel. */
@@ -375,7 +379,19 @@ export class OxShortcuts extends BaseComponent<ShortcutsPassThrough> {
 
   /** Opens or closes the panel, anchored to this component. */
   toggle(event: Event = new MouseEvent('click')): void {
+    if (!this.opened()) this.measureRoom();
     this.popover().toggle(event, this.host.nativeElement);
+  }
+
+  /** What the default button says about the panel, over what `pt` gives it. */
+  protected triggerAttributes(open: boolean): Record<string, unknown> {
+    return { ...(this.ptm('trigger') as Record<string, unknown> | undefined), 'aria-haspopup': 'dialog', 'aria-expanded': open };
+  }
+
+  /** The popover goes below the button, or above it when it does not fit there: the larger side is the most it can use. */
+  private measureRoom(): void {
+    const { top, bottom } = this.host.nativeElement.getBoundingClientRect();
+    this.room.set(`${Math.round(Math.max(top, window.innerHeight - bottom))}px`);
   }
 
   protected icon(action: ShortcutsAction): string | undefined {

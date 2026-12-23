@@ -39,7 +39,8 @@ List only: `showTitle`, `query` (two-way, the search field's text).
 ## Accessibility
 
 - The button's name is its tooltip's short form, so the tooltip is never the only name; it is a real
-  `<button>` and focusable. The panel is a `p-popover` dialog with the same name.
+  `<button>` with `aria-haspopup="dialog"` and `aria-expanded`. The panel is a `p-popover` dialog with the same
+  name; it is no higher than the room beside the button, so it never covers it, and scrolls inside.
 - `?` is ignored while typing in a field, a select or editable text, under a modifier, and while a dialog
   is open, so it never steals a character.
 - The keys are `<kbd>` caps in a description list (`dl`: keys are the term, what they do the description);

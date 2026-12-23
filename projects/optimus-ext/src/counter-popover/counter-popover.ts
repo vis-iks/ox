@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, InjectionToken, ViewEncapsulation, inject, input, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, InjectionToken, ViewEncapsulation, inject, input, output, viewChild, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
@@ -65,10 +65,10 @@ function fill(text: string, params: Readonly<Record<string, string>>): string {
       [label]="summary()"
       [ariaLabel]="label() ? label() + ': ' + summary() : summary()"
       [styleClass]="cx('trigger')"
-      [pt]="{ root: ptm('trigger') }"
+      [pt]="{ root: triggerAttributes() }"
       (onClick)="pop.toggle($event)"
     />
-    <p-popover #pop appendTo="body" [ariaLabel]="label()">
+    <p-popover #pop appendTo="body" [ariaLabel]="label()" (onShow)="opened.set(true)" (onHide)="opened.set(false)">
       <div [class]="cx('panel')" [pBind]="ptm('panel')">
         @for (item of counters(); track item.key) {
           <div [class]="cx('row')" [pBind]="ptm('row')">
@@ -143,6 +143,13 @@ export class OxCounterPopover extends BaseComponent<CounterPopoverPassThrough> {
   private readonly popover = viewChild.required(Popover);
   protected readonly uid = `ox-counter-popover-${++nextId}`;
   protected readonly texts = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
+
+  protected readonly opened = signal(false);
+
+  /** What the button says about the panel, over what `pt` gives it. */
+  protected triggerAttributes(): Record<string, unknown> {
+    return { ...(this.ptm('trigger') as Record<string, unknown> | undefined), 'aria-haspopup': 'dialog', 'aria-expanded': this.opened() };
+  }
 
   override onAfterViewChecked(): void {
     this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));

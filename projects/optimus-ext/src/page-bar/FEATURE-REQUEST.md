@@ -30,7 +30,7 @@ Attributes on elements of your own, from `optimus-ext/page-bar` (`OX_PAGE_BAR_IM
 
 | Input | Type | Default | What |
 |---|---|---|---|
-| `narrow` of `oxPageToolbar` | `'scroll' \| 'wrap'` | `'scroll'` | At 48rem and less: one row that scrolls sideways, its edge fading, or as many rows as needed |
+| `narrow` of `oxPageToolbar` | `'scroll' \| 'wrap'` | `'scroll'` | When it does not fit: one row that scrolls sideways, its edge fading, or as many rows as needed |
 
 They are an entry of their own and no part of `ox-page-layout`: most pane bars are in a card or a
 panel, on pages without that layout, and the bars bring their own style for that.

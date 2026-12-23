@@ -26,6 +26,8 @@ const style = `
     background: color-mix(in srgb, currentColor dt('oxemptystate.icon.background.mix'), transparent);
     font-size: dt('oxemptystate.icon.font.size');
   }
+  /* The icon font sets 1rem on the icon itself. */
+  .ox-empty-state-icon > .pi { font-size: inherit; }
   .ox-empty-state-text {
     display: flex;
     flex-direction: column;

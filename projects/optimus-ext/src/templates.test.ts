@@ -1,15 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { provideOptimus } from '@openng/optimus-ui/config';
 import { draftOf, hourLater, spanOf } from '../templates/agenda';
+import { BuildLogPage, durationText } from '../templates/build-log';
 import { lineCents, vatPerRate } from '../templates/ledger';
+import { LogsPage } from '../templates/logs';
+import { OrdersPage, totalOf } from '../templates/orders';
+import { PermissionsPage, keyOf } from '../templates/permissions';
 
 const TEMPLATES = {
   agenda: async () => (await import('../templates/agenda')).AgendaPage,
+  'build-log': async () => (await import('../templates/build-log')).BuildLogPage,
   'code-review': async () => (await import('../templates/code-review')).CodeReviewPage,
   conversation: async () => (await import('../templates/conversation')).ConversationPage,
   ledger: async () => (await import('../templates/ledger')).LedgerPage,
+  logs: async () => (await import('../templates/logs')).LogsPage,
   'media-library': async () => (await import('../templates/media-library')).MediaLibraryPage,
+  orders: async () => (await import('../templates/orders')).OrdersPage,
+  permissions: async () => (await import('../templates/permissions')).PermissionsPage,
   'story-player': async () => (await import('../templates/story-player')).StoryPlayerPage,
+  transit: async () => (await import('../templates/transit')).TransitPage,
 };
 
 /** The example pages (`templates/`) are copied as they are: each renders, without an error. */
@@ -23,6 +32,73 @@ describe('templates', () => {
       fixture.destroy();
     });
   }
+
+  it('opens the failed step of the build log, and the ones a search finds something in', async () => {
+    TestBed.configureTestingModule({ providers: [provideOptimus({})] });
+    const page = TestBed.createComponent(BuildLogPage).componentInstance;
+    expect(page.open()).toEqual(['test']);
+    page.find('budget');
+    expect(page.open()).toEqual(['build']);
+    expect(page.steps().map((step) => step.lines.length)).toEqual([0, 1, 0, 0]);
+    page.find('');
+    expect(page.open()).toEqual(['test']);
+    expect([12_400, 187_000].map(durationText)).toEqual(['12.4 s', '3 m 07 s']);
+  });
+
+  it('leaves the lines of the picked levels and services that contain the search, and counts the rest', () => {
+    TestBed.configureTestingModule({ providers: [provideOptimus({})] });
+    const fixture = TestBed.createComponent(LogsPage);
+    const page = fixture.componentInstance;
+    const all = page.shown().length;
+    page.pick('level', ['warn', 'error']);
+    expect(page.shown().every((line) => line.level === 'warn' || line.level === 'error')).toBe(true);
+    page.pick('service', ['payments']);
+    page.search.set('declined');
+    expect(new Set(page.shown().map((line) => line.message))).toEqual(new Set(['Payment declined: card expired']));
+    expect(page.levels().find((option) => option.value === 'info')?.label).toMatch(/^Info \(0\)$/);
+    page.clear();
+    expect(page.shown()).toHaveLength(all);
+    fixture.destroy();
+  });
+
+  it('shows the picked order, steps to the next one and gives the focus back to its row on Escape', async () => {
+    TestBed.configureTestingModule({ providers: [provideOptimus({})] });
+    const fixture = TestBed.createComponent(OrdersPage);
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    await fixture.whenStable();
+    const title = () => host.querySelector('.ox-side-sheet-title');
+    expect(title()?.textContent).toBe('Order 1046');
+    host.querySelector<HTMLElement>('tr[data-order="1045"]')!.click();
+    await fixture.whenStable();
+    expect(title()?.textContent).toBe('Order 1045');
+    title()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(title()).toBeNull();
+    expect((document.activeElement as HTMLElement).dataset['order']).toBe('1045');
+    expect(totalOf([{ product: 'Mug', quantity: 2, price: 12 }, { product: 'Lamp', quantity: 1, price: 59 }])).toBe(83);
+    fixture.destroy();
+  });
+
+  it('gives and takes a whole area of permissions, except what a role always has', async () => {
+    TestBed.configureTestingModule({ providers: [provideOptimus({})] });
+    const fixture = TestBed.createComponent(PermissionsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    const box = (name: string) => (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(`input[aria-label="${name}"]`)!;
+    expect(['admin', 'editor', 'guest'].map((role) => page.share('Files', role))).toEqual(['all', 'some', 'some']);
+    box('Guest: everything under Files').click();
+    await fixture.whenStable();
+    expect(page.share('Files', 'guest')).toBe('all');
+    expect(page.changed()).toBe(true);
+    expect(box('Admin: Change roles').disabled).toBe(true);
+    page.giveArea('People', 'admin', false);
+    expect(page.granted().has(keyOf('people.invite', 'admin'))).toBe(false);
+    expect(page.granted().has(keyOf('people.roles', 'admin'))).toBe(true);
+    page.save();
+    expect(page.changed()).toBe(false);
+    fixture.destroy();
+  });
 
   it('adds up the ledger in cents, the VAT per rate', () => {
     const line = (quantity: number, price: number, vat: number) => ({ id: 0, text: 'x', account: '1', quantity, price, vat });

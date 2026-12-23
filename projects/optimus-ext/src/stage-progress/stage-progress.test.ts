@@ -59,11 +59,14 @@ describe('OxStageProgress', () => {
     expect(host.getAttribute('data-x')).toBe('y');
     expect(host.querySelector('ol')?.getAttribute('aria-label')).toBe('Stages');
     expect(host.querySelector('[role="tab"], button')).toBeNull();
-    expect([...host.querySelectorAll('.ox-stage-progress-meta')].map((e) => e.textContent)).toEqual(['Succeeded · 1m 24s', 'Running', 'Pending']);
+    expect([...host.querySelectorAll('.ox-stage-progress-meta')].map((e) => e.textContent?.trim())).toEqual(['Succeeded · 1m 24s', 'Running · Attempt 2 of 3', 'Pending']);
     expect(host.querySelector('[aria-current="step"]')?.getAttribute('data-status')).toBe('running');
-    expect(host.querySelector('.ox-stage-progress-summary')?.textContent).toBe('Stage 2 of 3: Rollout — Running');
+    expect(host.querySelector('.ox-stage-progress-summary')?.textContent).toBe('Stage 2 of 3: Rollout, Running');
     expect(host.querySelector('.ox-stage-progress-retry')?.textContent).toContain('Attempt 2 of 3');
+    expect(host.classList).not.toContain('ox-stage-progress-summarized');
     expect(host.querySelector('.ox-stage-progress-detail')).toBeNull();
+    expect(render({ mode: 'expanded' }).querySelector('.ox-stage-progress-summary')).toBeNull();
+    expect(render({ mode: 'expanded', showSummary: true }).querySelector('.ox-stage-progress-summary')).not.toBeNull();
     expect(render({ mode: 'expanded' }).querySelector('.ox-stage-progress-detail')?.textContent).toBe('25 %');
   });
 
@@ -91,6 +94,6 @@ describe('OxStageProgress', () => {
     const host = render();
     TestBed.inject(Optimus).setTranslation({ oxStageProgressPending: 'Wacht' } as never);
     TestBed.tick();
-    expect(host.querySelectorAll('.ox-stage-progress-meta')[2].textContent).toBe('Wacht');
+    expect(host.querySelectorAll('.ox-stage-progress-meta')[2].textContent?.trim()).toBe('Wacht');
   });
 });

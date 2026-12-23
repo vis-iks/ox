@@ -29,6 +29,7 @@ function exported beside it.
 | `rowHeader` | `string` | `''` | Name of the row dimension (top-left corner) |
 | `heat` | `boolean` | `true` | Shade cells by value; the number is always printed |
 | `totals` | `boolean` | `true` | Row, column and grand totals |
+| `showSummary` | `boolean` | `false` | Shows the sentence that names the highest cell; a screen reader always reads it, and "no records" always shows |
 | `drillable` | `boolean` | `true` | Cells are buttons that emit `cellSelected` |
 | `dense` | `boolean` | `false` | Smaller cells |
 | `selected` | `{ row, column } \| null` | `null` | The picked cell |
@@ -41,18 +42,18 @@ function exported beside it.
 **Pass-through sections:** `host`, `root`, `wrap`, `table`, `corner`, `columnHeader`, `row`,
 `rowHeader`, `cell`, `button`, `value`, `summary`.
 
-**Classes:** `ox-pivot` on the root; `-wrap`, `-table` (`-dense`), `-corner`, `-column-header`,
-`-row-header`, `-cell` (`-cell-selected`), `-row-selected`, `-total`, `-grand`, `-button`, `-value`, `-summary`.
+**Classes:** `ox-pivot` on the root; `-wrap`, `-table` (`-dense`, `-shaded`), `-corner`, `-column-header`,
+`-row-header`, `-cell` (`-cell-selected`), `-row-selected`, `-total`, `-grand`, `-button`, `-value`, `-summary` (`-summary-spoken`).
 
 **Tokens:** `oxpivot.*`, in `../theme/pivot-tokens.ts` (with every extension component's, as Optimus keeps component tokens in its themes package).
-- `root.gap`
-- `wrap.borderColor`, `wrap.borderRadius`, `wrap.focusRing.color`
-- `cell.paddingX`, `cell.paddingY`, `cell.fontSize`, `cell.borderColor`, and the same three for `dense`
-- `header.background`, `header.color`, `header.cornerColor`
-- `total.background`, `heat.color`, `selected.color`
-- `summary.color`, `summary.fontSize`
+- `background`, `color`, `borderColor`, `transitionDuration`, `focusRing`
+- `cell.padding`, `header.fontWeight`, `rowHeader.fontWeight`, `total.fontWeight`
+- `tile` (what is in a cell): `gap`, `padding`, `borderRadius`, `hoverBackground`, `selectedBackground`, `selectedColor`, `selectedBorderColor`
+- `dense.padding`, `dense.tilePadding`, `dense.fontSize`
+- `heat.color`
+- `summary.color`, `summary.fontSize`, `summary.padding`
 
-The heat shade is `color-mix` of `heat.color` with transparent, up to 55%. All tokens point at
+The heat shade is `color-mix` of `heat.color` with transparent, up to 40%. All tokens point at
 semantic tokens, so one set fits Aura, Lara, Nora and Material.
 
 ## Accessibility
@@ -60,7 +61,7 @@ semantic tokens, so one set fits Aura, Lara, Nora and Material.
 - A real `<table>` with `scope` on every header, inside a focusable `role="region"` named by `ariaLabel`, so a wide table scrolls by keyboard.
 - The shade is never the only signal: every cell prints its number.
 - A drillable cell is a `<button>` with `aria-pressed` and a spoken label ("North, Q1: 100. Show the records").
-- A sentence under the table names the highest cell, or says there is nothing to summarise.
+- A sentence after the table names the highest cell (on screen too with `showSummary`), or says there is nothing to summarise.
 - Texts: `translation.aria.oxPivotCellLabel` (`{row}`, `{column}`, `{value}`) and the top-level `oxPivotTotal`, `oxPivotSummary` (`{rows}`, `{columns}`, `{row}`, `{column}`, `{value}`) and `oxPivotEmpty`. They update when `setTranslation` is called.
 
 ## Presets

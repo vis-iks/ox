@@ -140,8 +140,11 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxhistogramslider.bars.height` | `--p-oxhistogramslider-bars-height` | `2.5rem` | Height of bars |
+| `oxhistogramslider.transition.duration` | `--p-oxhistogramslider-transition-duration` | `{transition.duration}` | Transition duration of root |
+| `oxhistogramslider.bars.height` | `--p-oxhistogramslider-bars-height` | `3rem` | Height of bars |
+| `oxhistogramslider.bars.gap` | `--p-oxhistogramslider-bars-gap` | `2px` | Gap of bars |
+| `oxhistogramslider.bar.border.radius` | `--p-oxhistogramslider-bar-border-radius` | `{border.radius.xs}` | Border radius of bar |
 | `oxhistogramslider.bar.background` | `--p-oxhistogramslider-bar-background` | `color-mix(in srgb, {text.color} 15%, transparent)` | Background of bar |
 | `oxhistogramslider.bar.inside.background` | `--p-oxhistogramslider-bar-inside-background` | `color-mix(in srgb, {primary.color} 55%, transparent)` | Inside background of bar |
 | `oxhistogramslider.labels.color` | `--p-oxhistogramslider-labels-color` | `{text.muted.color}` | Color of labels |
-| `oxhistogramslider.labels.font.size` | `--p-oxhistogramslider-labels-font-size` | `0.75rem` | Font size of labels |
+| `oxhistogramslider.labels.font.size` | `--p-oxhistogramslider-labels-font-size` | `0.875rem` | Font size of labels |

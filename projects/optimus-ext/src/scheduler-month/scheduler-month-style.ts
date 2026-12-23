@@ -73,6 +73,8 @@ const style = schedulerEventStyle('oxschedulermonth') + `
   .ox-scheduler-month-event:not(.ox-scheduler-event):focus-visible { outline: 2px solid var(--hue); outline-offset: 1px; }
   .ox-scheduler-month-event-open:not(.ox-scheduler-event) { background: color-mix(in srgb, var(--hue) 20%, transparent); }
   .ox-scheduler-month-icon { display: inline-flex; flex: none; color: var(--hue); font-size: 13px; line-height: 1; }
+  /* The icon font sets 1rem on the icon itself. */
+  .ox-scheduler-month-icon > .pi { font-size: inherit; }
   .ox-scheduler-event .ox-scheduler-month-icon { color: inherit; }
   .ox-scheduler-month-time { flex: none; color: dt('oxschedulermonth.time.color'); font-variant-numeric: tabular-nums; }
   .ox-scheduler-month-title { overflow: hidden; text-overflow: ellipsis; }

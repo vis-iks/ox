@@ -137,6 +137,7 @@ describe('OxAnnouncement', () => {
     expect(root.textContent).toContain('Read-only on Sunday.');
     expect(box()?.classList.contains('p-message-warn')).toBe(true);
     expect(box()?.getAttribute('role')).toBe('status');
+    expect(root.querySelector('.ox-announcement-icon')?.classList.contains('pi-exclamation-triangle')).toBe(true);
   });
 
   it('hides outside its period and shows when the clock is inside it', async () => {
@@ -206,7 +207,7 @@ describe('OxAnnouncement', () => {
     const { fixture, host, root } = await setup();
     host.actionLabel.set('What is new');
     await fixture.whenStable();
-    expect(root.querySelector('.ox-announcement-actions button.ox-announcement-action')).not.toBeNull();
+    expect(root.querySelector('button.ox-announcement-action')).not.toBeNull();
     host.href.set('/changelog');
     await fixture.whenStable();
     const link = root.querySelector<HTMLAnchorElement>('a.ox-announcement-action')!;

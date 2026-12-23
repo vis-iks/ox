@@ -31,7 +31,6 @@ export interface SelectGridPassThrough {
   tile?: Record<string, unknown>;
   thumb?: Record<string, unknown>;
   image?: Record<string, unknown>;
-  check?: Record<string, unknown>;
   meta?: Record<string, unknown>;
   title?: Record<string, unknown>;
   caption?: Record<string, unknown>;
@@ -67,7 +66,7 @@ export class OxSelectGridTile {
   }
 }
 
-/** Draws what is in the thumbnail box in place of the picture (artwork, a badge). The selection mark stays above it. */
+/** Draws what is in the thumbnail box in place of the picture (artwork, a badge). It draws in with the box when the tile is selected. */
 @Directive({ selector: 'ng-template[oxSelectGridThumb]' })
 export class OxSelectGridThumb {
   readonly template = inject<TemplateRef<SelectGridTileContext>>(TemplateRef);
@@ -146,7 +145,6 @@ const SELECT_GRID_INSTANCE = new InjectionToken<OxSelectGrid>('SELECT_GRID_INSTA
             } @else if (tile.item.src && tile.visible) {
               <img [class]="cx('image')" [pBind]="ptm('image')" [src]="tile.item.src" alt="" loading="lazy" />
             }
-            <span [class]="cx('check')" [pBind]="ptm('check')" aria-hidden="true"><i class="pi" [class.pi-check-circle]="tile.selected" [class.pi-circle]="!tile.selected"></i></span>
           </div>
           <div [class]="cx('meta')" [pBind]="ptm('meta')" aria-hidden="true">
             <span [class]="cx('title')" [pBind]="ptm('title')">{{ tile.item.title ?? tile.item.label }}</span>

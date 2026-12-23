@@ -23,7 +23,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent
 import { Bind } from '@openng/optimus-ui/bind';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { map } from 'rxjs';
-import { type SheetSnap, TAP_PX, dragHeight, nearestSnap, snapHeight, stepSnap } from './side-sheet-model';
+import { type SheetSnap, TAP_PX, closesSheet, dragHeight, nearestSnap, snapHeight, stepSnap } from './side-sheet-model';
 import { SideSheetStyle } from './side-sheet-style';
 
 /** Attributes for each element, through `pt`, as every Optimus component takes them. */
@@ -77,8 +77,8 @@ const SIDE_SHEET_INSTANCE = new InjectionToken<OxSideSheet>('SIDE_SHEET_INSTANCE
  * A panel beside what it belongs to (a map, a list): full height on a desktop, with « to fold it
  * away; on a phone (`phone`) a bottom sheet over the frame that snaps to its title, half or nearly
  * all of the frame, by dragging or tapping its handle or with the arrow keys. `side="end"` is the
- * panel on the right (an inspector). Content is projected; the sheet owns the title, Close
- * (`closable`) and the handle. Its title takes the focus when asked (`focusTitle()`).
+ * panel on the right (the details of what is picked). Content is projected; the sheet owns the title,
+ * Close (`closable`, Escape inside it too) and the handle. Its title takes the focus when asked (`focusTitle()`).
  *
  * ```html
  * <ox-side-sheet title="Places" [phone]="phone()" [(folded)]="folded" closable (onClose)="back()">…</ox-side-sheet>
@@ -106,7 +106,7 @@ const SIDE_SHEET_INSTANCE = new InjectionToken<OxSideSheet>('SIDE_SHEET_INSTANCE
         <span [class]="cx('gripBar')" [pBind]="ptm('gripBar')" aria-hidden="true"></span>
       </button>
     }
-    <header [class]="cx('head')" [pBind]="ptm('head')">
+    <header [class]="cx('head', { own: !!ownHead() })" [pBind]="ptm('head')">
       @if (ownHead(); as own) {
         <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: view() }" />
       } @else {
@@ -116,7 +116,7 @@ const SIDE_SHEET_INSTANCE = new InjectionToken<OxSideSheet>('SIDE_SHEET_INSTANCE
         @if (closable()) {
           <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-times" [styleClass]="cx('button')" [ariaLabel]="t.close" [attr.title]="t.close" (onClick)="onClose.emit()" />
         }
-        @if (!phone() && side() === 'start') {
+        @if (foldable() && !phone() && side() === 'start') {
           <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-angle-double-left" [styleClass]="cx('button')" [ariaLabel]="t.fold" [attr.title]="t.fold" (onClick)="folded.set(true)" />
         }
       </span>
@@ -133,7 +133,9 @@ const SIDE_SHEET_INSTANCE = new InjectionToken<OxSideSheet>('SIDE_SHEET_INSTANCE
     '[attr.data-ox-side-sheet]': 'side()',
     role: 'region',
     '[attr.aria-label]': 'title()',
+    '[attr.tabindex]': 'ownHead() ? -1 : null',
     '[style.height]': "phone() ? height() + 'px' : null",
+    '(keydown)': 'onKey($event)',
   },
   hostDirectives: [Bind],
 })
@@ -153,14 +155,16 @@ export class OxSideSheet extends BaseComponent<SideSheetPassThrough> {
   readonly open = model<Exclude<SheetSnap, 'peek'>>('half');
   /** `start` is a panel on the left; `end` the one on the right (no fold button, a little wider). */
   readonly side = input<'start' | 'end'>('start');
-  /** Offers Close (a detail view that goes back); a panel that only folds leaves it out. */
+  /** Offers Close (a detail view that goes back), which Escape inside the panel does too; a panel that only folds leaves it out. */
   readonly closable = input(false, { transform: booleanAttribute });
+  /** The fold button in the head (`side="start"`, not on a phone); leave it out where something else folds the panel. */
+  readonly foldable = input(true, { transform: booleanAttribute });
   /** The height the phone snaps are shares of, px; by default the height of the element it sits in. */
   readonly frameHeight = input(0);
   /** `oxSideSheetHead` as an input, for a wrapper that passes its own content on. */
   readonly headTemplate = input<TemplateRef<SideSheetHeadContext> | null>(null);
 
-  /** Close was pressed. */
+  /** Close was pressed, or Escape inside a `closable` panel. */
   readonly onClose = output<void>();
   /** The phone sheet's height in px after each change (0 when it is not a sheet), so what floats above it can sit higher. */
   readonly onHeight = output<number>();
@@ -198,9 +202,15 @@ export class OxSideSheet extends BaseComponent<SideSheetPassThrough> {
     this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
   }
 
-  /** Moves the focus to the title (a panel that was just opened). */
+  /** Moves the focus to the title (a panel that was just opened), or to the panel itself under a head of your own. */
   focusTitle(): void {
-    this.host.querySelector<HTMLElement>('.ox-side-sheet-title')?.focus();
+    (this.host.querySelector<HTMLElement>('.ox-side-sheet-title') ?? this.host).focus();
+  }
+
+  protected onKey(event: KeyboardEvent): void {
+    if (!this.closable() || !closesSheet(event)) return;
+    event.preventDefault();
+    this.onClose.emit();
   }
 
   protected dragStart(event: PointerEvent): void {

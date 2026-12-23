@@ -45,7 +45,7 @@ export class StageProgressSelectableDemo {
   template: `
     <ox-stage-progress [stages]="stages">
       <ng-template oxStageMarker let-view>{{ view.index + 1 }}</ng-template>
-      <ng-template oxStageContent let-view><strong>{{ view.stage.label }}</strong> {{ view.status }}</ng-template>
+      <ng-template oxStageContent let-view><span style="font-weight: 500">{{ view.stage.label }}</span><small>{{ view.status }}</small></ng-template>
     </ox-stage-progress>
   `,
 })

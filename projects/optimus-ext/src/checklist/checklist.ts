@@ -61,6 +61,7 @@ export interface ChecklistPassThrough {
   actions?: Record<string, unknown>;
   empty?: Record<string, unknown>;
   add?: Record<string, unknown>;
+  addIcon?: Record<string, unknown>;
   input?: Record<string, unknown>;
   help?: Record<string, unknown>;
 }
@@ -199,7 +200,11 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
   template: `
     <ng-template #row let-view let-sub="sub">
       <div [class]="cx('row', { done: view.item.done })" [pBind]="ptm('row')">
-        <i class="pi pi-bars" [class]="cx('grip')" [pBind]="ptm('grip')" cdkDragHandle aria-hidden="true"></i>
+        @if (editable()) {
+          <svg viewBox="0 0 10 16" fill="currentColor" [class]="cx('grip')" [pBind]="ptm('grip')" cdkDragHandle aria-hidden="true">
+            <circle cx="2.5" cy="3" r="1.25" /><circle cx="7.5" cy="3" r="1.25" /><circle cx="2.5" cy="8" r="1.25" /><circle cx="7.5" cy="8" r="1.25" /><circle cx="2.5" cy="13" r="1.25" /><circle cx="7.5" cy="13" r="1.25" />
+          </svg>
+        }
         <span [class]="cx('checkbox')" [pBind]="ptm('checkbox')">
           <p-checkbox
             [binary]="true"
@@ -230,23 +235,25 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
             <label [class]="cx('text')" [pBind]="ptm('text')" [for]="inputId(view.item.id)" (dblclick)="editable() && startRename(view.item, $event)">{{ view.item.text }}</label>
           }
           @if (ownMeta(); as own) {
-            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="contextOf(view, sub)" />
+            <span [class]="cx('meta')" [pBind]="ptm('meta')"><ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="contextOf(view, sub)" /></span>
           } @else if (view.due) {
             <span [class]="cx('meta')" [pBind]="ptm('meta')">
               <span [class]="cx('due')" [pBind]="ptm('due')" [attr.data-due]="view.dueState">
-                <i class="pi" [class]="view.dueState === 'overdue' ? 'pi-exclamation-circle' : 'pi-calendar'" aria-hidden="true"></i>
+                @if (view.dueState === 'overdue') {
+                  <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                }
                 {{ dueText(view) }}
               </span>
             </span>
           }
         </span>
-        @if (editable()) {
+        @if (editable() && renaming() !== view.item.id) {
           <span [class]="cx('actions')" [pBind]="ptm('actions')">
             <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-pencil" [autofocus]="false" [buttonProps]="noAutofocus" [ariaLabel]="fill(texts().rename, { text: view.item.text })" [pTooltip]="fill(texts().rename, { text: view.item.text })" tooltipPosition="top" [showDelay]="150" (onClick)="startRename(view.item)" />
             @if (!sub && subtasks()) {
-              <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-plus-circle" [autofocus]="false" [buttonProps]="noAutofocus" [ariaLabel]="fill(texts().addSubtask, { text: view.item.text })" [pTooltip]="fill(texts().addSubtask, { text: view.item.text })" tooltipPosition="top" [showDelay]="150" (onClick)="openSubtask(view.item.id)" />
+              <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-plus" [autofocus]="false" [buttonProps]="noAutofocus" [ariaLabel]="fill(texts().addSubtask, { text: view.item.text })" [pTooltip]="fill(texts().addSubtask, { text: view.item.text })" tooltipPosition="top" [showDelay]="150" (onClick)="openSubtask(view.item.id)" />
             }
-            <p-button type="button" size="small" severity="danger" [text]="true" [rounded]="true" icon="pi pi-trash" [autofocus]="false" [buttonProps]="noAutofocus" [ariaLabel]="fill(texts().remove, { text: view.item.text })" [pTooltip]="fill(texts().remove, { text: view.item.text })" tooltipPosition="top" [showDelay]="150" (onClick)="onRemove.emit(view.item.id)" />
+            <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-trash" [autofocus]="false" [buttonProps]="noAutofocus" [ariaLabel]="fill(texts().remove, { text: view.item.text })" [pTooltip]="fill(texts().remove, { text: view.item.text })" tooltipPosition="top" [showDelay]="150" (onClick)="onRemove.emit(view.item.id)" />
           </span>
         }
       </div>
@@ -274,10 +281,11 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
         [pBind]="ptm('list')"
         cdkDropList
         cdkDropListLockAxis="y"
-        [oxReorderList]="topIds()"
+        [cdkDropListDisabled]="!editable()"
+        [oxReorderList]="editable() ? topIds() : []"
         (onReorder)="reorder($event, null)"
         [attr.aria-label]="ariaLabel() ?? texts().label"
-        [attr.aria-describedby]="uid + '-help'"
+        [attr.aria-describedby]="editable() ? uid + '-help' : null"
       >
         @for (view of tree(); track view.item.id) {
           <li [class]="cx('item')" [pBind]="ptm('item')" cdkDrag [attr.data-reorder-label]="view.item.text" tabindex="-1">
@@ -288,7 +296,8 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
                 [pBind]="ptm('list')"
                 cdkDropList
                 cdkDropListLockAxis="y"
-                [oxReorderList]="idsOf(view.children)"
+                [cdkDropListDisabled]="!editable()"
+                [oxReorderList]="editable() ? idsOf(view.children) : []"
                 (onReorder)="reorder($event, view.item.id)"
                 [attr.aria-label]="fill(texts().subtasksOf, { text: view.item.text })"
               >
@@ -300,9 +309,9 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
               </ul>
             }
             @if (addingTo() === view.item.id) {
-              <form [class]="cx('add', { sub: true })" [pBind]="ptm('add')" (ngSubmit)="add(view.item.id)">
+              <form [class]="cx('add', { sub: true })" [pBind]="ptm('add')" (ngSubmit)="add(view.item.id)" (keydown.escape)="closeSubtask($event)">
+                <i class="pi pi-plus" [class]="cx('addIcon')" [pBind]="ptm('addIcon')" aria-hidden="true"></i>
                 <input
-                  pInputText
                   [class]="cx('input')"
                   [pBind]="ptm('input')"
                   [attr.aria-label]="fill(texts().newSubtask, { text: view.item.text })"
@@ -311,7 +320,7 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
                   [ngModelOptions]="{ standalone: true }"
                   (ngModelChange)="subDraft.set($event ?? '')"
                 />
-                <p-button type="submit" size="small" icon="pi pi-plus" [label]="texts().add" [disabled]="!subDraft().trim()" />
+                <p-button type="submit" size="small" [label]="texts().add" [disabled]="!subDraft().trim()" />
               </form>
             }
           </li>
@@ -320,8 +329,8 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
     }
     @if (editable()) {
       <form [class]="cx('add', { sub: false })" [pBind]="ptm('add')" (ngSubmit)="add(null)">
+        <i class="pi pi-plus" [class]="cx('addIcon')" [pBind]="ptm('addIcon')" aria-hidden="true"></i>
         <input
-          pInputText
           [class]="cx('input')"
           [pBind]="ptm('input')"
           [attr.aria-label]="texts().newItem"
@@ -330,10 +339,12 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
           [ngModelOptions]="{ standalone: true }"
           (ngModelChange)="draft.set($event ?? '')"
         />
-        <p-button type="submit" size="small" icon="pi pi-plus" [label]="texts().add" [disabled]="!draft().trim()" />
+        <p-button type="submit" size="small" [label]="texts().add" [disabled]="!draft().trim()" />
       </form>
     }
-    <p [class]="cx('help')" [pBind]="ptm('help')" [id]="uid + '-help'">{{ texts().help }}</p>
+    @if (editable()) {
+      <p [class]="cx('help')" [pBind]="ptm('help')" [id]="uid + '-help'">{{ texts().help }}</p>
+    }
   `,
   providers: [ChecklistStyle, { provide: CHECKLIST_INSTANCE, useExisting: OxChecklist }, { provide: PARENT_INSTANCE, useExisting: OxChecklist }],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -351,7 +362,7 @@ export class OxChecklist<T extends ChecklistItem = ChecklistItem> extends BaseCo
   readonly items = input<readonly T[]>([]);
   /** Today, `YYYY-MM-DD`, for overdue and due-today marks; none are shown when `null`. */
   readonly today = input<string | null>(null);
-  /** Show the add field, the actions and renaming. */
+  /** Show the add field and the actions, and allow renaming and reordering; off, items can only be ticked. */
   readonly editable = input(true, { transform: booleanAttribute });
   /** Items can have subtasks (*Add a subtask*); off for a flat list. */
   readonly subtasks = input(true, { transform: booleanAttribute });
@@ -485,6 +496,12 @@ export class OxChecklist<T extends ChecklistItem = ChecklistItem> extends BaseCo
   protected openSubtask(id: string): void {
     this.subDraft.set('');
     this.addingTo.set(this.addingTo() === id ? null : id);
+    if (this.addingTo()) afterNextRender(() => this.host.nativeElement.querySelector<HTMLInputElement>('.ox-checklist-add-sub input')?.focus(), { injector: this.injector });
+  }
+
+  protected closeSubtask(event: Event): void {
+    event.stopPropagation();
+    this.addingTo.set(null);
   }
 
   /** The texts from Optimus's translation, English where a key is missing. */

@@ -13,8 +13,8 @@ puts them together; each app does, and gets the paste and the focus handling sli
 ## Who needs it
 
 The template's Chat and Support style pages, through `app-message-composer`; any chat or comment form.
-It sits under `ox-message-thread` (the same colours and the same Reply flow: `replyTo` here is what
-the thread's `onReply` selects) and uses `ox-mention` for `@`.
+It sits under `ox-message-thread` (`replyTo` is the message being answered, `templates/conversation.ts`
+shows the two together) and uses `ox-mention` for `@`.
 
 ## API
 

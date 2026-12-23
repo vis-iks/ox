@@ -23,7 +23,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent
 import { Bind } from '@openng/optimus-ui/bind';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import type { MapInset } from 'optimus-ext/geo';
-import { OxSideSheet } from 'optimus-ext/side-sheet';
+import { OxSideSheet, type SideSheetHeadContext } from 'optimus-ext/side-sheet';
 import { map } from 'rxjs';
 import { ShellFocus } from './map-shell-focus';
 import { COVER_MARGIN, SHELL_PHONE_QUERY, type ShellCoverEdge, type ShellRailItem, hasBadge, mapCoverInset, railPress, shellKey } from './map-shell-model';
@@ -80,6 +80,16 @@ export class OxMapCover {
   readonly edge = input.required<ShellCoverEdge>({ alias: 'oxMapCover' });
 }
 
+/** Draws the side panel's head in place of its title: a search box over what it finds, as on Google Maps. The title stays the panel's name. */
+@Directive({ selector: 'ng-template[oxShellSidebarHead]' })
+export class OxShellSidebarHead {
+  readonly template = inject<TemplateRef<SideSheetHeadContext>>(TemplateRef);
+  static ngTemplateContextGuard(_directive: OxShellSidebarHead, context: unknown): context is SideSheetHeadContext {
+    void context;
+    return true;
+  }
+}
+
 const MAP_SHELL_INSTANCE = new InjectionToken<OxMapShell>('MAP_SHELL_INSTANCE');
 
 /**
@@ -116,10 +126,12 @@ const MAP_SHELL_INSTANCE = new InjectionToken<OxMapShell>('MAP_SHELL_INSTANCE');
                     size="small"
                     severity="secondary"
                     [text]="!view.active"
-                    [rounded]="true"
+                    [rounded]="!labelled()"
                     [icon]="ownRailItem() ? '' : view.item.icon"
+                    [iconPos]="labelled() ? 'top' : 'left'"
+                    [label]="labelled() ? view.item.label : undefined"
                     [ariaLabel]="view.item.label"
-                    [attr.title]="view.item.label"
+                    [attr.title]="labelled() ? null : view.item.label"
                     [disabled]="view.item.disabled ?? false"
                     [pt]="{ root: { 'aria-pressed': view.item.panel === false ? null : view.active } }"
                     (onClick)="press(view.item)"
@@ -145,6 +157,8 @@ const MAP_SHELL_INSTANCE = new InjectionToken<OxMapShell>('MAP_SHELL_INSTANCE');
           [(folded)]="folded"
           [(open)]="sheet"
           [closable]="sidebarClosable()"
+          [foldable]="false"
+          [headTemplate]="ownSidebarHead()"
           [attr.data-ox-map-cover]="isPhone() ? 'bottom' : null"
           (onClose)="closeSidebar()"
           (onHeight)="sheetHeight.set($event)"
@@ -166,7 +180,7 @@ const MAP_SHELL_INSTANCE = new InjectionToken<OxMapShell>('MAP_SHELL_INSTANCE');
             [attr.title]="folded() ? t.unfold : t.fold"
             (click)="folded.set(!folded())"
           >
-            <i [class]="folded() ? 'pi pi-chevron-right' : 'pi pi-chevron-left'" aria-hidden="true"></i>
+            <i class="pi pi-chevron-left" aria-hidden="true"></i>
           </button>
         }
       </div>
@@ -225,10 +239,14 @@ export class OxMapShell extends BaseComponent<MapShellPassThrough> {
   readonly phone = input<boolean | null>(null);
   /** The media query that makes it a phone. */
   readonly phoneQuery = input(SHELL_PHONE_QUERY);
+  /** The rail shows each item's label under its icon (never on a phone, which has no room for it). */
+  readonly railLabels = input(false, { transform: booleanAttribute });
   /** The rail's accessible name (already translated). */
   readonly railLabel = input<string | null>(null);
   /** `oxShellRailItem` as an input, for a wrapper that passes its own content on. */
   readonly railItemTemplate = input<TemplateRef<ShellRailItemContext> | null>(null);
+  /** `oxShellSidebarHead` as an input. */
+  readonly sidebarHeadTemplate = input<TemplateRef<SideSheetHeadContext> | null>(null);
 
   /** A rail icon was pressed; a command (`panel: false`) is only this. */
   readonly onItemPress = output<ShellRailItem>();
@@ -242,10 +260,14 @@ export class OxMapShell extends BaseComponent<MapShellPassThrough> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly railItem = contentChild(OxShellRailItem);
   protected readonly ownRailItem = computed(() => this.railItemTemplate() ?? this.railItem()?.template ?? null);
+  private readonly sidebarHead = contentChild(OxShellSidebarHead);
+  protected readonly ownSidebarHead = computed(() => this.sidebarHeadTemplate() ?? this.sidebarHead()?.template ?? null);
   protected readonly texts = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
   private readonly screenPhone = signal(false);
   /** Whether the layout is the phone's. */
   readonly isPhone = computed(() => this.phone() ?? this.screenPhone());
+  /** Whether the rail shows labels now. */
+  readonly labelled = computed(() => this.railLabels() && !this.isPhone() && !this.ownRailItem());
   protected readonly sheetHeight = signal(0);
   protected readonly inspectorFolded = signal(false);
 
@@ -324,17 +346,10 @@ export class OxMapShell extends BaseComponent<MapShellPassThrough> {
       this.folded.set(!this.folded());
       return;
     }
-    const where = this.focus.panelOf(event.target);
-    if (where === 'inspector') {
-      this.closeInspector();
-    } else if (where === 'sidebar') {
-      const rail = this.panel();
-      if (this.sidebarClosable()) this.closeSidebar();
-      else if (rail) this.focus.toRail(rail);
-      else return;
-    } else {
-      return;
-    }
+    // A panel with Close handles Escape itself; a rail panel stays open and gives the focus to its icon.
+    const rail = this.panel();
+    if (this.focus.panelOf(event.target) !== 'sidebar' || !rail) return;
+    this.focus.toRail(rail);
     event.preventDefault();
   }
 

@@ -162,6 +162,7 @@ const ACTION_BAR_INSTANCE = new InjectionToken<OxActionBar>('ACTION_BAR_INSTANCE
           [ariaLabel]="moreText()"
           [tabindex]="stop() === moreId ? 0 : -1"
           [pTooltip]="moreText()"
+          [pt]="opensMenu"
           (onClick)="menu.toggle($event)"
         />
       </span>
@@ -186,6 +187,9 @@ export class OxActionBar extends BaseComponent<ActionBarPassThrough> {
   $pcOxActionBar: OxActionBar | undefined = inject(ACTION_BAR_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
   bindDirectiveInstance = inject(Bind, { self: true });
   _componentStyle = inject(ActionBarStyle);
+
+  /** Says that the button opens a menu; on the `<button>` itself, which `p-button` only reaches through `pt`. */
+  protected readonly opensMenu = { root: { 'aria-haspopup': 'menu' } };
 
   /** The actions, in order; the ones that do not fit go to the *More actions* menu from the end. */
   readonly actions = input<readonly OxAction[]>([]);

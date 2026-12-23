@@ -6,7 +6,7 @@ export const logViewerTokens = {
   fontSize: '0.8125rem',
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   line: { height: '1.25rem', paddingY: '0.25rem', paddingX: '0.625rem', gap: '0.75rem' },
-  head: { background: '{content.background}', color: '{text.color}', fontSize: '0.875rem', fontWeight: '600', paddingY: '0.5rem', iconColor: '{text.muted.color}', activeColor: '{primary.color}' },
+  head: { background: '{content.background}', color: '{text.color}', fontSize: '0.875rem', fontWeight: '600', paddingY: '0.5rem' },
   hoverBackground: '{content.hover.background}',
   selected: { background: '{highlight.background}', color: '{highlight.color}' },
   time: { color: '{text.muted.color}' },
@@ -19,6 +19,13 @@ export const logViewerTokens = {
   error: { color: 'color-mix(in srgb, {red.500} 78%, {text.color})', background: 'color-mix(in srgb, {red.500} 7%, transparent)' },
   fatal: { color: 'color-mix(in srgb, {red.500} 78%, {text.color})', background: 'color-mix(in srgb, {red.500} 7%, transparent)' },
   status: { color: '{text.muted.color}', liveColor: 'color-mix(in srgb, {green.500} 70%, {text.color})' },
+  ansi: {
+    mutedColor: '{text.muted.color}',
+    greenColor: 'color-mix(in srgb, {green.500} 70%, {text.color})',
+    magentaColor: 'color-mix(in srgb, {pink.500} 72%, {text.color})',
+    cyanColor: 'color-mix(in srgb, {cyan.500} 70%, {text.color})',
+  },
+  state: { padding: '0.75rem 1rem' },
   empty: { color: '{text.muted.color}' },
   focusRingColor: '{primary.color}',
 };

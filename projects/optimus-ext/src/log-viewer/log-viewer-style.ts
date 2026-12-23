@@ -6,11 +6,12 @@ import { logViewerTokens } from './log-viewer-tokens';
 const style = `
   .ox-log-viewer { position: relative; display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
   .ox-log-viewer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
-  .ox-log-viewer-search { flex: 1 1 12rem; max-width: 20rem; }
-  .ox-log-viewer-search .p-inputtext { width: 100%; }
   .ox-log-viewer-status { margin-inline-start: auto; color: dt('oxlogviewer.status.color'); font-size: dt('oxlogviewer.fontSize'); font-variant-numeric: tabular-nums; }
   .ox-log-viewer-live { margin-inline-end: 0.25rem; color: dt('oxlogviewer.status.liveColor'); font-size: 0.5rem; vertical-align: middle; }
   .ox-log-viewer-body { position: relative; }
+  /* What stands in place of the lines keeps their box, with the padding of an empty table. */
+  .ox-log-viewer-body-state { box-sizing: border-box; overflow: auto; padding: dt('oxlogviewer.state.padding'); border: 1px solid dt('oxlogviewer.borderColor'); border-radius: dt('oxlogviewer.borderRadius'); background: dt('oxlogviewer.background'); color: dt('oxlogviewer.empty.color'); }
+  .ox-log-viewer-body-state > :is(p, ox-state):only-child { margin: 0; }
   .ox-log-viewer-grid {
     position: relative;
     overflow: hidden;
@@ -46,27 +47,6 @@ const style = `
     font-size: dt('oxlogviewer.head.fontSize');
     font-weight: dt('oxlogviewer.head.fontWeight');
   }
-  .ox-log-viewer-heading { display: flex; align-items: center; gap: 0.5rem; }
-  .ox-log-viewer-row > .ox-log-viewer-heading { overflow: visible; }
-  .ox-log-viewer-sort,
-  .ox-log-viewer-filter { display: inline-flex; align-items: center; gap: 0.375rem; min-width: 0; padding: 0.125rem; margin: -0.125rem; border: 0; border-radius: dt('oxlogviewer.borderRadius'); background: none; color: inherit; font: inherit; cursor: pointer; }
-  .ox-log-viewer-sort > span { overflow: hidden; text-overflow: ellipsis; }
-  .ox-log-viewer-sort > svg,
-  .ox-log-viewer-filter { flex: none; color: dt('oxlogviewer.head.iconColor'); }
-  .ox-log-viewer-sort:hover > svg,
-  .ox-log-viewer-filter:hover { color: dt('oxlogviewer.head.color'); }
-  .ox-log-viewer-sort-on > svg,
-  .ox-log-viewer-sort-on:hover > svg,
-  .ox-log-viewer-filter-on,
-  .ox-log-viewer-filter-on:hover { color: dt('oxlogviewer.head.activeColor'); }
-  .ox-log-viewer-sort:focus-visible,
-  .ox-log-viewer-filter:focus-visible { outline: 2px solid dt('oxlogviewer.focusRingColor'); outline-offset: 1px; }
-  /* Room for one of the two: the filter. */
-  .ox-log-viewer-compact .ox-log-viewer-sort-level { display: none; }
-  .ox-log-viewer-panel { width: 14rem; }
-  .ox-log-viewer-panel .p-listbox { border: 0; background: none; box-shadow: none; }
-  .ox-log-viewer-option { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .ox-log-viewer-option-count { margin-inline-start: auto; padding-inline-start: 0.75rem; color: dt('oxlogviewer.status.color'); font-size: dt('oxlogviewer.fontSize'); font-variant-numeric: tabular-nums; }
   .ox-log-viewer-entry { cursor: pointer; }
   .ox-log-viewer-entry:hover { background: dt('oxlogviewer.hoverBackground'); }
   .ox-log-viewer-entry-warn { background: dt('oxlogviewer.warn.background'); }
@@ -88,9 +68,22 @@ const style = `
   .ox-log-viewer-column-accent { color: dt('oxlogviewer.column.accentColor'); }
   .ox-log-viewer-head .ox-log-viewer-column,
   .ox-log-viewer-head .ox-log-viewer-column-accent { color: inherit; }
+  /* Output is indented with spaces. */
+  .ox-log-viewer-message > :is(span, mark) { white-space: pre; }
+  .ox-log-viewer-wrapped .ox-log-viewer-message > :is(span, mark) { white-space: pre-wrap; }
   .ox-log-viewer-wrapped .ox-log-viewer-message { display: -webkit-box; white-space: normal; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .ox-log-viewer-ansi-black, .ox-log-viewer-ansi-dim { color: dt('oxlogviewer.ansi.mutedColor'); }
+  .ox-log-viewer-ansi-red { color: dt('oxlogviewer.error.color'); }
+  .ox-log-viewer-ansi-green { color: dt('oxlogviewer.ansi.greenColor'); }
+  .ox-log-viewer-ansi-yellow { color: dt('oxlogviewer.warn.color'); }
+  .ox-log-viewer-ansi-blue { color: dt('oxlogviewer.info.color'); }
+  .ox-log-viewer-ansi-magenta { color: dt('oxlogviewer.ansi.magentaColor'); }
+  .ox-log-viewer-ansi-cyan { color: dt('oxlogviewer.ansi.cyanColor'); }
+  .ox-log-viewer-ansi-bold { font-weight: 700; }
+  .ox-log-viewer-ansi-italic { font-style: italic; }
+  .ox-log-viewer-ansi-underline { text-decoration: underline; }
   .ox-log-viewer-message mark { border-radius: 2px; background: dt('oxlogviewer.match.background'); color: inherit; }
-  /* Over the empty rows, so the box keeps its height when a filter leaves nothing. */
+  /* Over the empty rows, so the box keeps its height. */
   .ox-log-viewer-empty { position: absolute; inset-inline: 0; z-index: 1; margin: 0; padding: 1rem; color: dt('oxlogviewer.empty.color'); }
   .ox-log-viewer-jump { position: absolute; bottom: 0.75rem; inset-inline-start: 50%; transform: translateX(-50%); border-radius: 999px; box-shadow: var(--p-overlay-popover-shadow, 0 2px 6px rgb(0 0 0 / 0.2)); }
   .ox-log-viewer-probe { position: absolute; visibility: hidden; pointer-events: none; }
@@ -99,23 +92,16 @@ const style = `
 const classes = {
   root: ({ instance }: { instance: { wrap(): boolean; compact(): boolean } }) => ['ox-log-viewer p-component', { 'ox-log-viewer-wrapped': instance.wrap(), 'ox-log-viewer-compact': instance.compact() }],
   bar: 'ox-log-viewer-bar',
-  search: 'ox-log-viewer-search',
   follow: 'ox-log-viewer-follow',
   wrapToggle: 'ox-log-viewer-wrap-toggle',
-  clear: 'ox-log-viewer-clear',
   status: 'ox-log-viewer-status',
   live: 'ox-log-viewer-live',
-  body: 'ox-log-viewer-body',
+  body: ({ state }: { state?: boolean }) => ['ox-log-viewer-body', { 'ox-log-viewer-body-state': state }],
   grid: 'ox-log-viewer-grid',
   head: 'ox-log-viewer-row ox-log-viewer-head',
   heading: 'ox-log-viewer-heading',
-  sort: ({ on, level }: { on?: number; level?: boolean }) => ['ox-log-viewer-sort', { 'ox-log-viewer-sort-on': on, 'ox-log-viewer-sort-level': level }],
-  filter: ({ on }: { on?: number }) => ['ox-log-viewer-filter', { 'ox-log-viewer-filter-on': on }],
-  panel: 'ox-log-viewer-panel',
-  option: 'ox-log-viewer-option',
-  optionCount: 'ox-log-viewer-option-count',
   viewport: 'ox-log-viewer-viewport',
-  entry: ({ level, selected }: { level: string; selected?: boolean }) => ['ox-log-viewer-row ox-log-viewer-entry', `ox-log-viewer-entry-${level}`, { 'ox-log-viewer-entry-selected': selected }],
+  entry: ({ level, selected }: { level?: string; selected?: boolean }) => ['ox-log-viewer-row ox-log-viewer-entry', level ? `ox-log-viewer-entry-${level}` : '', { 'ox-log-viewer-entry-selected': selected }],
   time: 'ox-log-viewer-time',
   level: 'ox-log-viewer-level',
   levelText: 'ox-log-viewer-level-text',
@@ -139,21 +125,14 @@ export class LogViewerStyle extends OxStyle {
 export enum LogViewerClasses {
   root = 'ox-log-viewer',
   bar = 'ox-log-viewer-bar',
-  search = 'ox-log-viewer-search',
   follow = 'ox-log-viewer-follow',
   wrapToggle = 'ox-log-viewer-wrap-toggle',
-  clear = 'ox-log-viewer-clear',
   status = 'ox-log-viewer-status',
   live = 'ox-log-viewer-live',
   body = 'ox-log-viewer-body',
   grid = 'ox-log-viewer-grid',
   head = 'ox-log-viewer-head',
   heading = 'ox-log-viewer-heading',
-  sort = 'ox-log-viewer-sort',
-  filter = 'ox-log-viewer-filter',
-  panel = 'ox-log-viewer-panel',
-  option = 'ox-log-viewer-option',
-  optionCount = 'ox-log-viewer-option-count',
   viewport = 'ox-log-viewer-viewport',
   entry = 'ox-log-viewer-entry',
   time = 'ox-log-viewer-time',

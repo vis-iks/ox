@@ -23,14 +23,14 @@ import { OX_PAGE_BAR_IMPORTS } from 'optimus-ext/page-bar';
   selector: 'ox-demo-page-bar-pane',
   imports: [Button, OX_PAGE_BAR_IMPORTS],
   template: `
-    <section style="border: 1px solid var(--p-content-border-color)">
+    <section style="overflow: hidden; border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius)">
       <header oxPaneBar>
         <i oxBarIcon class="pi pi-truck" aria-hidden="true"></i>
         <h3 oxBarTitle>Suppliers</h3>
         <span oxBarCount>12</span>
         <span oxBarNote>updated today</span>
         <div oxBarActions>
-          <p-button label="Export" size="small" severity="secondary" [outlined]="true" />
+          <p-button label="Export" size="small" severity="secondary" />
           <p-button label="Add" size="small" />
         </div>
       </header>
@@ -43,12 +43,14 @@ export class PageBarPaneDemo {}
 
 ## Over a page
 
-`oxPageToolbar` holds the search and the filters of what is under it. On a phone it stays one row and scrolls sideways; `narrow="wrap"` shows everything at once.
+`oxPageToolbar` holds the search and the filters of what is under it. It stays one row: the search gives way first, then the row scrolls sideways; `narrow="wrap"` shows everything at once.
 
 ```typescript
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from '@openng/optimus-ui/button';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Select } from '@openng/optimus-ui/select';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
@@ -56,16 +58,26 @@ import { OX_PAGE_BAR_IMPORTS } from 'optimus-ext/page-bar';
 
 @Component({
   selector: 'ox-demo-page-bar-toolbar',
-  imports: [Button, FormsModule, InputText, Select, SelectButton, OX_PAGE_BAR_IMPORTS],
+  imports: [Button, FormsModule, InputText, IconField, InputIcon, Select, SelectButton, OX_PAGE_BAR_IMPORTS],
   template: `
-    <div oxPageToolbar>
-      <input oxBarSearch pInputText pSize="small" type="search" placeholder="Search" aria-label="Search" />
-      <p-selectbutton [options]="periods" [(ngModel)]="period" [allowEmpty]="false" size="small" ariaLabelledBy="period" />
-      <span id="period" hidden>Period</span>
-      <span oxBarSpacer></span>
-      <p-select [options]="sorts" [(ngModel)]="sort" size="small" ariaLabel="Sort by" />
-      <p-button icon="pi pi-plus" label="New" size="small" />
-    </div>
+    <section class="page">
+      <div oxPageToolbar>
+        <p-iconfield oxBarSearch>
+          <p-inputicon styleClass="pi pi-search" />
+          <input pInputText fluid type="search" placeholder="Search meetings" aria-label="Search meetings" />
+        </p-iconfield>
+        <p-selectbutton [options]="periods" [(ngModel)]="period" [allowEmpty]="false" ariaLabelledBy="period" />
+        <span id="period" hidden>Period</span>
+        <span oxBarSpacer></span>
+        <p-select [options]="sorts" [(ngModel)]="sort" ariaLabel="Sort by" />
+        <p-button icon="pi pi-plus" label="New" />
+      </div>
+      <p>The page.</p>
+    </section>
+  `,
+  styles: `
+    .page { border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius); overflow: hidden; }
+    .page > p { margin: 0; padding: 1rem; }
   `,
 })
 export class PageBarToolbarDemo {
@@ -106,7 +118,7 @@ controls, on an element of your own. It wraps when it does not fit. Nothing in i
 Selector: `[oxPageToolbar]` · Directive, standalone
 
 The bar over a page's body: the search, filters and view switches of what is under it. One height
-on every page. On a phone (48rem and less) it stays one row and scrolls sideways, the far edge fading while more
+on every page. Where it does not fit it stays one row and scrolls sideways, the far edge fading while more
 is hidden; `narrow="wrap"` shows every control at once instead.
 
 #### Inputs
@@ -114,7 +126,7 @@ is hidden; `narrow="wrap"` shows every control at once instead.
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
-| `narrow` | `"scroll" \| "wrap"` | `'scroll'` | What it does on a phone. |
+| `narrow` | `"scroll" \| "wrap"` | `'scroll'` | What it does when the controls do not fit. |
 | `pt` | `any` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
@@ -169,7 +181,7 @@ A place something else fills (a table that puts its own controls in the page's b
 
 ### PageToolbarNarrow
 
-On a phone: one row that scrolls sideways (`scroll`), or as many rows as the controls need (`wrap`).
+When the controls do not fit: one row that scrolls sideways (`scroll`), or as many rows as the controls need (`wrap`).
 
 ```typescript
 type PageToolbarNarrow = 'scroll' | 'wrap';
@@ -200,10 +212,10 @@ type PageToolbarNarrow = 'scroll' | 'wrap';
 | `oxpagebar.border.color` | `--p-oxpagebar-border-color` | `{content.border.color}` | Border color of root |
 | `oxpagebar.pane.min.height` | `--p-oxpagebar-pane-min-height` | `2.5rem` | Min height of pane |
 | `oxpagebar.pane.padding` | `--p-oxpagebar-pane-padding` | `0.375rem 0.75rem` | Padding of pane |
-| `oxpagebar.toolbar.min.height` | `--p-oxpagebar-toolbar-min-height` | `3.1875rem` | Min height of toolbar |
-| `oxpagebar.toolbar.padding` | `--p-oxpagebar-toolbar-padding` | `0.5rem 1rem` | Padding of toolbar |
+| `oxpagebar.toolbar.min.height` | `--p-oxpagebar-toolbar-min-height` | `3.5rem` | Min height of toolbar |
+| `oxpagebar.toolbar.padding` | `--p-oxpagebar-toolbar-padding` | `0.75rem 1rem` | Padding of toolbar |
 | `oxpagebar.toolbar.fade.size` | `--p-oxpagebar-toolbar-fade-size` | `1.25rem` | Fade size of toolbar |
-| `oxpagebar.title.font.size` | `--p-oxpagebar-title-font-size` | `0.9375rem` | Font size of title |
+| `oxpagebar.title.font.size` | `--p-oxpagebar-title-font-size` | `1rem` | Font size of title |
 | `oxpagebar.title.font.weight` | `--p-oxpagebar-title-font-weight` | `600` | Font weight of title |
 | `oxpagebar.icon.color` | `--p-oxpagebar-icon-color` | `{text.muted.color}` | Color of icon |
 | `oxpagebar.count.padding` | `--p-oxpagebar-count-padding` | `0.125rem 0.4rem` | Padding of count |
@@ -211,7 +223,7 @@ type PageToolbarNarrow = 'scroll' | 'wrap';
 | `oxpagebar.count.background` | `--p-oxpagebar-count-background` | `{content.hover.background}` | Background of count |
 | `oxpagebar.count.color` | `--p-oxpagebar-count-color` | `{text.muted.color}` | Color of count |
 | `oxpagebar.note.color` | `--p-oxpagebar-note-color` | `{text.muted.color}` | Color of note |
-| `oxpagebar.note.font.size` | `--p-oxpagebar-note-font-size` | `0.75rem` | Font size of note |
+| `oxpagebar.note.font.size` | `--p-oxpagebar-note-font-size` | `0.875rem` | Font size of note |
 | `oxpagebar.actions.gap` | `--p-oxpagebar-actions-gap` | `0.5rem` | Gap of actions |
 | `oxpagebar.search.width` | `--p-oxpagebar-search-width` | `20rem` | Width of search |
-| `oxpagebar.search.narrow.width` | `--p-oxpagebar-search-narrow-width` | `min(14rem, 62vw)` | Narrow width of search |
+| `oxpagebar.search.narrow.width` | `--p-oxpagebar-search-narrow-width` | `10rem` | Narrow width of search |

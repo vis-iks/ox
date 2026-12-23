@@ -5,33 +5,37 @@ import { histogramSliderTokens } from './histogram-slider-tokens';
 /** The CSS of `ox-histogram-slider`, in Optimus's form: classes named per element, values as `dt()` tokens. */
 const style = `
   .ox-histogram-slider { display: block; min-width: 0; }
+  /* The track ends half a handle in, so a handle at either end stays inside the control; the bars stand on the track. */
+  .ox-histogram-slider-bars,
+  .ox-histogram-slider .p-slider { margin: 0 calc(dt('slider.handle.width') / 2); }
   .ox-histogram-slider-bars {
     display: flex;
     align-items: flex-end;
-    gap: 2px;
+    gap: dt('oxhistogramslider.bars.gap');
     height: dt('oxhistogramslider.bars.height');
-    /* The slider's track starts half a handle in; the bars stand over the track. */
-    margin: 0.25rem calc(dt('slider.handle.width') / 2 + 2px) 0.5rem;
   }
   .ox-histogram-slider-bar {
     flex: 1;
-    min-height: 4%;
-    border-radius: 2px 2px 0 0;
+    min-height: 2px;
+    border-start-start-radius: dt('oxhistogramslider.bar.borderRadius');
+    border-start-end-radius: dt('oxhistogramslider.bar.borderRadius');
     background: dt('oxhistogramslider.bar.background');
+    transition: background dt('oxhistogramslider.transitionDuration');
   }
   .ox-histogram-slider-bar-inside { background: dt('oxhistogramslider.bar.insideBackground'); }
-  /* Handles straddle each end of the track; keep them and their focus rings inside the control. */
-  .ox-histogram-slider .p-slider {
-    margin: 0.5rem calc(dt('slider.handle.width') / 2 + 2px);
-  }
+  /* Without bars the top half of the handles needs the room. */
+  .ox-histogram-slider > p-slider:first-child .p-slider { margin-top: calc(dt('slider.handle.height') / 2); }
+  .ox-histogram-slider p-slider:last-child .p-slider { margin-bottom: calc(dt('slider.handle.height') / 2); }
+  /* A short number is centred under the handle at its end, a long one starts at the handle's edge. */
   .ox-histogram-slider-labels {
     display: flex;
     justify-content: space-between;
-    margin-top: 1rem;
+    margin-top: calc(dt('slider.handle.height') / 2 + 0.25rem);
     color: dt('oxhistogramslider.labels.color');
     font-size: dt('oxhistogramslider.labels.fontSize');
     font-variant-numeric: tabular-nums;
   }
+  .ox-histogram-slider-labels > * { min-width: dt('slider.handle.width'); text-align: center; }
 `;
 
 const classes = {

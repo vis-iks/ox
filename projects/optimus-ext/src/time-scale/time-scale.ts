@@ -1,8 +1,7 @@
 /**
- * The model of the timelines (`ox-gantt` and others), as pure functions over epoch milliseconds: map a time to an
- * x position and back, zoom and pan a visible window, and pick readable ticks — clock ticks
- * (seconds to days) for the event and trace timelines, calendar ticks (day, week, month, quarter)
- * for the Gantt. Calendar alignment uses the browser's local time, like the demo clock.
+ * The model of the timelines (`ox-event-timeline`, `ox-span-waterfall`), as pure functions over epoch
+ * milliseconds: map a time to an x position and back, zoom and pan a visible window, and pick readable
+ * clock ticks (seconds to days). Days begin at midnight in the browser's local time.
  */
 
 /** Milliseconds in a second. */
@@ -11,7 +10,7 @@ export const SECOND = 1000;
 export const MINUTE = 60 * SECOND;
 /** Milliseconds in an hour. */
 export const HOUR = 60 * MINUTE;
-/** Milliseconds in a day (a calendar day can be 23 or 25 hours across a DST change: use `addDays` and `daysBetween` for dates). */
+/** Milliseconds in a day (a calendar day can be 23 or 25 hours across a DST change). */
 export const DAY = 24 * HOUR;
 /** Milliseconds in seven days. */
 export const WEEK = 7 * DAY;
@@ -140,59 +139,4 @@ export function formatDuration(ms: number): string {
   }
   if (abs < DAY) return `${Math.floor(abs / HOUR)}h ${String(Math.round((abs % HOUR) / MINUTE)).padStart(2, '0')}m`;
   return `${Math.floor(abs / DAY)}d ${Math.round((abs % DAY) / HOUR)}h`;
-}
-
-// --- Calendar scale (Gantt) -------------------------------------------------------------------
-
-export const CALENDAR_ZOOMS = ['day', 'week', 'month', 'quarter'] as const;
-export type CalendarZoom = (typeof CALENDAR_ZOOMS)[number];
-
-/** Pixels per day at each Gantt zoom level. */
-export const PX_PER_DAY: Readonly<Record<CalendarZoom, number>> = { day: 36, week: 14, month: 4.5, quarter: 1.6 };
-
-/** One keyboard step at each zoom level, in days. */
-export const STEP_DAYS: Readonly<Record<CalendarZoom, number>> = { day: 1, week: 1, month: 7, quarter: 7 };
-
-/** Local midnight of the day containing `t`. */
-export function startOfDay(t: number): number {
-  const d = new Date(t);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-}
-
-/** `t` plus `days` calendar days (local), keeping the time of day across DST changes. */
-export function addDays(t: number, days: number): number {
-  const d = new Date(t);
-  d.setDate(d.getDate() + days);
-  return d.getTime();
-}
-
-/** Whole calendar days from `a` to `b` (local), rounded — DST-safe. */
-export function daysBetween(a: number, b: number): number {
-  return Math.round((startOfDay(b) - startOfDay(a)) / DAY);
-}
-
-/** The start of the calendar unit (day, ISO week, month, quarter) containing `t`. */
-export function startOfUnit(t: number, unit: CalendarZoom): number {
-  const d = new Date(startOfDay(t));
-  if (unit === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  if (unit === 'month' || unit === 'quarter') d.setDate(1);
-  if (unit === 'quarter') d.setMonth(d.getMonth() - (d.getMonth() % 3));
-  return d.getTime();
-}
-
-/** The start of the calendar unit after the one `t` starts (days and weeks from `t`, months and quarters by the calendar). */
-export function nextUnit(t: number, unit: CalendarZoom): number {
-  const d = new Date(t);
-  if (unit === 'day') d.setDate(d.getDate() + 1);
-  else if (unit === 'week') d.setDate(d.getDate() + 7);
-  else d.setMonth(d.getMonth() + (unit === 'month' ? 1 : 3));
-  return d.getTime();
-}
-
-/** The unit boundaries from the unit containing `from` up to `to`. */
-export function calendarTicks(from: number, to: number, unit: CalendarZoom): readonly number[] {
-  const ticks: number[] = [];
-  for (let t = startOfUnit(from, unit); t <= to && ticks.length < 2000; t = nextUnit(t, unit)) ticks.push(t);
-  return ticks;
 }

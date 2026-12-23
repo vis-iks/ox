@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, ElementRef, InjectionToken, ViewEncapsulation, afterNextRender, booleanAttribute, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Badge } from '@openng/optimus-ui/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { ChevronDownIcon } from '@openng/optimus-ui/icons/chevrondown';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
 import { map } from 'rxjs';
@@ -27,17 +29,19 @@ export interface SavedViewsPassThrough {
   host?: Record<string, unknown>;
   root?: Record<string, unknown>;
   trigger?: Record<string, unknown>;
+  current?: Record<string, unknown>;
   panel?: Record<string, unknown>;
-  title?: Record<string, unknown>;
   list?: Record<string, unknown>;
   item?: Record<string, unknown>;
   pick?: Record<string, unknown>;
   name?: Record<string, unknown>;
   builtIn?: Record<string, unknown>;
+  actions?: Record<string, unknown>;
   empty?: Record<string, unknown>;
   input?: Record<string, unknown>;
   save?: Record<string, unknown>;
   hint?: Record<string, unknown>;
+  restore?: Record<string, unknown>;
 }
 
 /**
@@ -104,32 +108,25 @@ function fill(text: string, params: Readonly<Record<string, string>>): string {
  */
 @Component({
   selector: 'ox-saved-views',
-  imports: [Bind, ButtonModule, InputText, Popover],
+  imports: [Badge, Bind, ButtonModule, ChevronDownIcon, InputText, Popover],
   template: `
-    <p-button
-      type="button"
-      icon="pi pi-bookmark"
-      size="small"
-      severity="secondary"
-      [outlined]="true"
-      [label]="active()?.name ?? texts().oxSavedViewsNone"
-      [badge]="modified() ? texts().oxSavedViewsModified : undefined"
-      [ariaLabel]="pickerLabel()"
-      [styleClass]="cx('trigger')"
-      [pt]="{ root: ptm('trigger') }"
-      (onClick)="popover.toggle($event)"
-    />
-    <p-popover #popover appendTo="body" [ariaLabel]="texts().oxSavedViewsTitle" (onHide)="renaming.set(null)">
+    <p-button type="button" severity="secondary" [outlined]="true" [ariaLabel]="pickerLabel()" [styleClass]="cx('trigger')" [pt]="triggerPt()" (onClick)="popover.toggle($event)">
+      <i class="pi pi-bookmark" aria-hidden="true"></i>
+      <span [class]="cx('current')" [pBind]="ptm('current')">{{ active()?.name ?? texts().oxSavedViewsNone }}</span>
+      @if (modified()) {
+        <p-badge severity="secondary" size="small" [value]="texts().oxSavedViewsModified" />
+      }
+      <svg data-p-icon="chevron-down" aria-hidden="true"></svg>
+    </p-button>
+    <p-popover #popover appendTo="body" [ariaLabel]="texts().oxSavedViewsTitle" (onShow)="opened.set(true)" (onHide)="closed()">
       <div [class]="cx('panel')" [pBind]="ptm('panel')">
-        <h3 [class]="cx('title')" [pBind]="ptm('title')">{{ texts().oxSavedViewsTitle }}</h3>
-        <ul [class]="cx('list')" [pBind]="ptm('list')">
+        <ul [class]="cx('list')" [pBind]="ptm('list')" [attr.aria-label]="texts().oxSavedViewsTitle">
           @for (view of views(); track view.id) {
-            <li [class]="cx('item', { active: view.id === activeId() })" [pBind]="ptm('item')">
+            <li [class]="cx('item', { active: view.id === activeId(), renaming: renaming() === view.id })" [pBind]="ptm('item')">
               @if (renaming() === view.id) {
                 <input
                   #renameField
                   pInputText
-                  size="small"
                   [class]="cx('input')"
                   [attr.aria-label]="aria().oxSavedViewsNewName"
                   [value]="view.name"
@@ -139,15 +136,16 @@ function fill(text: string, params: Readonly<Record<string, string>>): string {
                 />
               } @else {
                 <button type="button" [class]="cx('pick')" [pBind]="ptm('pick')" [attr.aria-current]="view.id === activeId() ? true : null" (click)="pick(view)">
-                  <i [class]="cx('check') + (view.id === activeId() ? ' pi pi-check' : ' pi')" aria-hidden="true"></i>
                   <span [class]="cx('name')" [pBind]="ptm('name')">{{ view.name }}</span>
                   @if (view.builtIn) {
                     <span [class]="cx('builtIn')" [pBind]="ptm('builtIn')">{{ texts().oxSavedViewsBuiltIn }}</span>
                   }
                 </button>
                 @if (!view.builtIn) {
-                  <p-button type="button" icon="pi pi-pencil" size="small" severity="secondary" [text]="true" [rounded]="true" [ariaLabel]="named('oxSavedViewsRename', view.name)" (onClick)="startRename(view.id)" />
-                  <p-button type="button" icon="pi pi-trash" size="small" severity="danger" [text]="true" [rounded]="true" [ariaLabel]="named('oxSavedViewsDelete', view.name)" (onClick)="onDelete.emit(view.id)" />
+                  <span [class]="cx('actions')" [pBind]="ptm('actions')">
+                    <p-button type="button" icon="pi pi-pencil" size="small" severity="secondary" [text]="true" [rounded]="true" [ariaLabel]="named('oxSavedViewsRename', view.name)" (onClick)="startRename(view.id)" />
+                    <p-button type="button" icon="pi pi-trash" size="small" severity="secondary" [text]="true" [rounded]="true" [ariaLabel]="named('oxSavedViewsDelete', view.name)" (onClick)="onDelete.emit(view.id)" />
+                  </span>
                 }
               }
             </li>
@@ -160,7 +158,6 @@ function fill(text: string, params: Readonly<Record<string, string>>): string {
           <div [class]="cx('saveRow')">
             <input
               pInputText
-              size="small"
               [class]="cx('input')"
               [pBind]="ptm('input')"
               [id]="uid"
@@ -168,13 +165,15 @@ function fill(text: string, params: Readonly<Record<string, string>>): string {
               [attr.placeholder]="texts().oxSavedViewsNamePlaceholder"
               (input)="draftName.set($any($event.target).value)"
             />
-            <p-button type="submit" size="small" [label]="texts().oxSavedViewsSave" [disabled]="!canSave()" />
+            <p-button type="submit" [label]="texts().oxSavedViewsSave" [disabled]="!canSave()" />
           </div>
           @if (duplicate()) {
             <span [class]="cx('hint')" [pBind]="ptm('hint')" role="status">{{ texts().oxSavedViewsDuplicate }}</span>
           }
         </form>
-        <p-button type="button" icon="pi pi-replay" size="small" [text]="true" [label]="texts().oxSavedViewsRestoreDefault" (onClick)="restore()" />
+        @if (canRestore()) {
+          <button type="button" [class]="cx('restore')" [pBind]="ptm('restore')" (click)="restore()"><i class="pi pi-replay" aria-hidden="true"></i>{{ texts().oxSavedViewsRestoreDefault }}</button>
+        }
       </div>
     </p-popover>
   `,
@@ -205,7 +204,7 @@ export class OxSavedViews<S> extends BaseComponent<SavedViewsPassThrough> {
   readonly onRename = output<SavedViewRename>();
   /** The id of the view to delete. */
   readonly onDelete = output<string>();
-  /** *Restore default view*. */
+  /** *Restore default view*; offered while another view is active or the page is `modified`. */
   readonly onRestore = output<void>();
 
   private readonly popover = viewChild.required(Popover);
@@ -213,6 +212,7 @@ export class OxSavedViews<S> extends BaseComponent<SavedViewsPassThrough> {
   private readonly translated = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
 
   protected readonly uid = `ox-saved-views-${nextId++}`;
+  protected readonly opened = signal(false);
   protected readonly renaming = signal<string | null>(null);
   protected readonly draftName = signal('');
   protected readonly texts = computed(() => this.translated().texts);
@@ -224,10 +224,22 @@ export class OxSavedViews<S> extends BaseComponent<SavedViewsPassThrough> {
     const name = this.draftName().trim().toLocaleLowerCase();
     return name !== '' && this.views().some((view) => view.name.toLocaleLowerCase() === name);
   });
+  /** There is something to go back from: another view, or a default view the page has moved away from. */
+  protected readonly canRestore = computed(() => this.modified() || !this.active()?.builtIn);
   protected readonly canSave = computed(() => this.draftName().trim() !== '' && !this.duplicate());
 
   override onAfterViewChecked(): void {
     this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
+  }
+
+  /** The button says that it opens a panel, and whether it is open. */
+  protected triggerPt(): Record<string, unknown> {
+    return { root: { ...(this.ptm('trigger') as Record<string, unknown> | undefined), 'aria-haspopup': 'dialog', 'aria-expanded': this.opened() } };
+  }
+
+  protected closed(): void {
+    this.opened.set(false);
+    this.renaming.set(null);
   }
 
   protected named(key: 'oxSavedViewsRename' | 'oxSavedViewsDelete', name: string): string {

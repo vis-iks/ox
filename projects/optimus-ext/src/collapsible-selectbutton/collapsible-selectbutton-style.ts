@@ -11,18 +11,16 @@ const style = `
   .p-selectbutton.ox-collapsible-selectbutton-collapsed {
     display: none;
   }
-  /* The select that stands in: as wide as the longest choice (no jump between choices), with tight insets. */
+  /* The select that stands in: as wide as the longest choice (no jump between choices). */
   .p-select.ox-collapsible-selectbutton-select {
     flex: none;
     max-width: 100%;
     width: calc(var(--ox-collapsible-chars, 1) * 1ch + dt('oxcollapsibleselectbutton.select.extra.width'));
   }
+  /* The width is an estimate in ch; a letter too many is cut without the dots. */
   .p-select.ox-collapsible-selectbutton-select .p-select-label {
-    padding-inline: dt('oxcollapsibleselectbutton.select.label.padding');
+    padding-inline-end: 0;
     text-overflow: clip;
-  }
-  .p-select.ox-collapsible-selectbutton-select .p-select-dropdown {
-    width: dt('oxcollapsibleselectbutton.select.dropdown.width');
   }
 `;
 

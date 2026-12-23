@@ -50,7 +50,7 @@ describe('OxSignaturePad', () => {
 
   it('is empty at first: a hint and disabled undo and clear', async () => {
     const { host, control } = await setup();
-    expect(host.querySelector('.ox-signature-pad-hint')?.textContent).toContain('Draw here');
+    expect(host.querySelector('.ox-signature-pad-hint')?.textContent).toContain('Sign here');
     expect([...host.querySelectorAll('button')].every((button) => button.disabled)).toBe(true);
     expect(control.value).toBeNull();
   });

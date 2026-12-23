@@ -41,8 +41,8 @@ natural width is measured while they show and kept while they are hidden.
 `ox-collapsible-selectbutton-select` on the select.
 
 **Tokens:** `oxcollapsibleselectbutton.*`, in `../theme/collapsible-selectbutton-tokens.ts`:
-`select.extra.width`, `select.label.padding`, `select.dropdown.width`. The select is as wide as the longest
-label (`ch`) plus `extra.width`, so it does not change width between choices. Colours are the select's own.
+`select.extra.width`. The select is as wide as the longest label (`ch`) plus `extra.width`, so it does
+not change width between choices. Its padding and colours are the select's own.
 
 ## Why this is a directive, and where it is not enough
 
@@ -71,7 +71,7 @@ and the `Select` component. It is still a workaround, and inside `SelectButton` 
 
 ## Presets
 
-Aura, Lara, Nora and Material, light and dark; the tokens are sizes only. In the template it also
+Aura, Lara, Nora and Material, light and dark; the one token is a width. In the template it also
 runs under its own presets, Wes and Compact.
 
 ## Demo

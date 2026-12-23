@@ -5,7 +5,7 @@ Draft for an issue in `openng-org/optimus-ui`. Checked against Optimus UI 2.0.2.
 ## The gap
 
 `p-dialog` plus `p-autocomplete` comes close to a Ctrl+K palette but has no listbox of grouped, keyboard-walked
-results with headings, real links, recent items, batches or a server-backed mode; each app builds it again.
+results with headings, real links, recent items or a server-backed mode; each app builds it again.
 
 ## Who needs it
 
@@ -23,25 +23,23 @@ than a menu has room for.
 | `filter` | `boolean` | `true` | Match and rank here; off when you answer `onSearch` yourself |
 | `query` | `string` (two-way) | `''` | The typed text |
 | `loading` | `boolean` | `false` | A line says it is searching; the list is `aria-busy` |
-| `total` / `showCount` | `number \| null` / `boolean` | `null` / `false` | A server's count, and the line that shows it |
-| `batch` | `number \| null` | `null` | Results per batch, with a *Show more* button |
 | `inline` | `boolean` | `false` | Just the panel, no dialog |
 | `visible` | `boolean` (two-way) | `false` | The dialog is open |
 | `closeOnPick`, `autofocus`, `highlight`, `debounceMs`, `placeholder`, `texts` | | | |
 
-**Outputs:** `onSearch` (the typed text, also once at the start), `onPick` (`{ item, newTab, originalEvent }`), `onClose`, `onMore` (the number now shown).
+**Outputs:** `onSearch` (the typed text, also once at the start), `onPick` (`{ item, newTab, originalEvent }`), `onClose`.
 **Slots:** `oxCommandPaletteItem` (`$implicit`, `active`, `parts`, `query`), `oxCommandPaletteEmpty` (`$implicit` is the text), `oxCommandPaletteFooter`; also inputs (`itemTemplate`, `emptyTemplate`, `footerTemplate`).
-**Pure, exported:** `filterGroups`, `scoreItem`, `paletteSections`, `highlightParts`, `paletteKeyTarget`, `queryWords`, `countItems`.
-**Pass-through sections:** `host`, `root`, `mask`, `panel`, `search`, `searchIcon`, `input`, `esc`, `summary`, `list`, `group`, `heading`, `option`, `icon`, `label`, `match`, `detail`, `tag`, `shortcut`, `empty`, `loading`, `more`, `footer`.
+**Pure, exported:** `filterGroups`, `scoreItem`, `paletteSections`, `highlightParts`, `paletteKeyTarget`, `queryWords`.
+**Pass-through sections:** `host`, `root`, `mask`, `panel`, `search`, `searchIcon`, `input`, `esc`, `list`, `group`, `heading`, `option`, `icon`, `label`, `match`, `detail`, `tag`, `shortcut`, `empty`, `loading`, `footer`.
 **Tokens:** `oxcommandpalette.*`.
-**Translation:** top level `oxCommandPalettePlaceholder`, `Empty` (`{query}`), `Loading`, `Count` (`{count}`), `More`, `Recent`, `Keys`, `Esc`; `aria.oxCommandPaletteLabel`, `aria.oxCommandPaletteList`.
+**Translation:** top level `oxCommandPalettePlaceholder`, `Empty` (`{query}`), `Loading`, `Recent`, `Keys`, `Esc`; `aria.oxCommandPaletteLabel`, `aria.oxCommandPaletteList`.
 
 ## Accessibility
 
 - Combobox pattern: the field is `role="combobox"` with `aria-controls` and `aria-activedescendant`; focus stays in the field while arrows, Home and End walk the options (wrapping), Enter picks.
 - The dialog is `role="dialog"` with `aria-modal`, traps focus, closes on Escape and the backdrop, and returns focus to where it was.
 - Items with an `href` are real `<a>` links, so middle-click and Ctrl/⌘-click work; Ctrl/⌘ Enter opens a new tab and leaves the palette open.
-- Groups are `role="group"` labelled by their heading; the result count and the loading line are `role="status"`.
+- Groups are `role="group"` labelled by their heading; the loading line is `role="status"`.
 - The match highlight is a `<mark>` with a colour and weight, not colour alone.
 
 ## Presets

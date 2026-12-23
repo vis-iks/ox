@@ -1,14 +1,13 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, InjectionToken, TemplateRef, ViewEncapsulation, afterNextRender, booleanAttribute, computed, contentChild, effect, inject, input, linkedSignal, model, numberAttribute, output, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, ElementRef, InjectionToken, TemplateRef, ViewEncapsulation, afterNextRender, booleanAttribute, computed, contentChild, effect, inject, input, model, numberAttribute, output, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
-import { ButtonModule } from '@openng/optimus-ui/button';
 import { SpinnerIcon } from '@openng/optimus-ui/icons/spinner';
 import { OxKbd } from 'optimus-ext/kbd';
 import { map } from 'rxjs';
-import { type HighlightPart, type PaletteGroup, type PaletteItem, type PaletteRow, countItems, filterGroups, highlightParts, paletteKeyTarget, paletteSections } from './command-palette-model';
+import { type HighlightPart, type PaletteGroup, type PaletteItem, type PaletteRow, filterGroups, highlightParts, paletteKeyTarget, paletteSections } from './command-palette-model';
 import { CommandPaletteStyle } from './command-palette-style';
 
 /** Attributes for each element, through `pt`, as every Optimus component takes them. */
@@ -21,7 +20,6 @@ export interface CommandPalettePassThrough {
   searchIcon?: Record<string, unknown>;
   input?: Record<string, unknown>;
   esc?: Record<string, unknown>;
-  summary?: Record<string, unknown>;
   list?: Record<string, unknown>;
   group?: Record<string, unknown>;
   heading?: Record<string, unknown>;
@@ -34,21 +32,18 @@ export interface CommandPalettePassThrough {
   shortcut?: Record<string, unknown>;
   empty?: Record<string, unknown>;
   loading?: Record<string, unknown>;
-  more?: Record<string, unknown>;
   footer?: Record<string, unknown>;
 }
 
 /**
  * The texts it shows, keys of Optimus's `translation`: `placeholder`, `empty` (`{query}`), `loading`,
- * `count` (`{count}`), `more`, `recent`, `keys` and `esc` at the top level; the spoken names of the
+ * `recent`, `keys` and `esc` at the top level; the spoken names of the
  * dialog (`label`) and of the list (`list`) under `translation.aria`.
  */
 export const COMMAND_PALETTE_TRANSLATION_KEYS = {
   placeholder: 'oxCommandPalettePlaceholder',
   empty: 'oxCommandPaletteEmpty',
   loading: 'oxCommandPaletteLoading',
-  count: 'oxCommandPaletteCount',
-  more: 'oxCommandPaletteMore',
   recent: 'oxCommandPaletteRecent',
   keys: 'oxCommandPaletteKeys',
   esc: 'oxCommandPaletteEsc',
@@ -56,7 +51,7 @@ export const COMMAND_PALETTE_TRANSLATION_KEYS = {
   list: 'oxCommandPaletteList',
 } as const;
 
-/** The words of `ox-command-palette`, already translated; `{query}` and `{count}` are filled in. */
+/** The words of `ox-command-palette`, already translated; `{query}` is filled in. */
 export interface CommandPaletteTexts {
   /** The search field's placeholder. */
   readonly placeholder: string;
@@ -64,10 +59,6 @@ export interface CommandPaletteTexts {
   readonly empty: string;
   /** What shows while `loading`. */
   readonly loading: string;
-  /** The line above the results when `showCount` is on; `{count}`. */
-  readonly count: string;
-  /** The button that shows the next batch. */
-  readonly more: string;
   /** The heading over `recent` items. */
   readonly recent: string;
   /** The hint in the footer. */
@@ -84,8 +75,6 @@ const DEFAULT_TEXTS: CommandPaletteTexts = {
   placeholder: 'Search…',
   empty: 'Nothing matches “{query}”.',
   loading: 'Searching…',
-  count: '{count} results',
-  more: 'Show more results',
   recent: 'Recent',
   keys: '↑ ↓ to move · Enter to open · Esc to close',
   esc: 'Esc',
@@ -162,8 +151,7 @@ let nextId = 0;
  * no apps, router or data: it takes `groups` (and `recent` items for when nothing is typed), filters
  * them itself or, with `filter` off, reports the typed text (`onSearch`) for you to answer with new
  * `groups`, from a server say, with `loading` while it waits. Items with an `href` are real links.
- * Long results come in batches (`batch`). It is a dialog of its own (`[(visible)]`: the backdrop, a
- * trapped focus, Escape to close, focus back where it was) or, with `inline`, just the panel.
+ * It is a dialog of its own (`[(visible)]`: the backdrop, a trapped focus, Escape to close, focus back where it was) or, with `inline`, just the panel.
  *
  * ```html
  * <ox-command-palette [(visible)]="open" [groups]="groups" (onPick)="run($event.item)" />
@@ -171,7 +159,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'ox-command-palette',
-  imports: [Bind, NgTemplateOutlet, A11yModule, ButtonModule, OxKbd, SpinnerIcon],
+  imports: [Bind, NgTemplateOutlet, A11yModule, OxKbd, SpinnerIcon],
   template: `
     <!-- The options are clicked with the pointer; the keyboard works from the field (the combobox pattern: arrows and Enter), and the backdrop is only a pointer's way out (Escape closes). -->
     <!-- eslint-disable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
@@ -231,10 +219,6 @@ let nextId = 0;
           }
         </div>
 
-        @if (showCount() && trimmed() && !loading()) {
-          <div [class]="cx('summary')" [pBind]="ptm('summary')" role="status">{{ countText() }}</div>
-        }
-
         <div #list [id]="uid + '-list'" [class]="cx('list')" [pBind]="ptm('list')" role="listbox" [attr.aria-label]="t().list" [attr.aria-busy]="loading()">
           @for (section of sections(); track section.id) {
             <div [class]="cx('group')" [pBind]="ptm('group')" role="group" [attr.aria-labelledby]="uid + '-g-' + section.id">
@@ -284,11 +268,6 @@ let nextId = 0;
           }
         </div>
 
-        @if (hasMore()) {
-          <div [class]="cx('more')" [pBind]="ptm('more')">
-            <p-button type="button" size="small" severity="secondary" [text]="true" [label]="t().more" (onClick)="showMore()" />
-          </div>
-        }
         @if (ownFooter(); as own) {
           <div [class]="cx('footer')" [pBind]="ptm('footer')"><ng-container [ngTemplateOutlet]="own" /></div>
         } @else if (t().keys) {
@@ -323,12 +302,6 @@ export class OxCommandPalette extends BaseComponent<CommandPalettePassThrough> {
   readonly texts = input<Partial<CommandPaletteTexts>>({});
   /** Waiting for results: a line says so, and the list is marked busy. */
   readonly loading = input(false, { transform: booleanAttribute });
-  /** How many results there are in all, when more than `groups` holds (a server's count). */
-  readonly total = input<number | null>(null);
-  /** Shows a line with the number of results above the list once something is typed. */
-  readonly showCount = input(false, { transform: booleanAttribute });
-  /** How many results show at first and with each press of the button; all of them when `null`. */
-  readonly batch = input<number | null, unknown>(null, { transform: (value: unknown) => (value === null || value === undefined || value === '' ? null : numberAttribute(value)) });
   /** The palette is just its panel, in the page, with no backdrop and no trapped focus. */
   readonly inline = input(false, { transform: booleanAttribute });
   /** Whether the dialog is open; two-way. Ignored when `inline`. */
@@ -360,9 +333,6 @@ export class OxCommandPalette extends BaseComponent<CommandPalettePassThrough> {
   readonly onPick = output<PalettePick>();
   /** The palette asks to close: Escape, a click on the backdrop, or a pick when `closeOnPick`. A dialog has set `visible` to `false` already. */
   readonly onClose = output<void>();
-  /** More results were asked for: the number now shown. Load more of them when `groups` holds fewer. */
-  readonly onMore = output<number>();
-
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   protected readonly uid = `ox-command-palette-${++nextId}`;
@@ -384,11 +354,6 @@ export class OxCommandPalette extends BaseComponent<CommandPalettePassThrough> {
   protected readonly ownFooter = computed(() => this.footerTemplate() ?? this.footerSlot()?.template ?? null);
   protected readonly trimmed = computed(() => this.query().trim());
 
-  /** How many results show now: `batch`, grown by each press of the button; a new text starts over. */
-  private readonly limit = linkedSignal<number | null>(() => {
-    this.query();
-    return this.batch();
-  });
   /** The groups to show: recent items while nothing is typed, then the groups, matched when `filter` is on. */
   private readonly shown = computed<readonly PaletteGroup[]>(() => {
     const typed = this.trimmed();
@@ -396,13 +361,9 @@ export class OxCommandPalette extends BaseComponent<CommandPalettePassThrough> {
     const recent = this.recent();
     return !typed && recent.length ? [{ id: 'recent', label: this.t().recent, items: recent }, ...groups] : groups;
   });
-  protected readonly sections = computed(() => paletteSections(this.shown(), this.limit()));
+  protected readonly sections = computed(() => paletteSections(this.shown()));
   protected readonly count = computed(() => this.sections().reduce((sum, section) => sum + section.rows.length, 0));
-  /** Every item the groups hold, or the server's `total`. */
-  private readonly all = computed(() => Math.max(countItems(this.shown()), this.total() ?? 0));
-  protected readonly hasMore = computed(() => this.limit() !== null && this.count() < this.all());
   protected readonly activeIndex = computed(() => Math.min(this.active(), Math.max(0, this.count() - 1)));
-  protected readonly countText = computed(() => fill(this.t().count, { count: this.all() }));
   protected readonly emptyText = computed(() => fill(this.t().empty, { query: this.query() }));
 
   constructor() {
@@ -455,14 +416,6 @@ export class OxCommandPalette extends BaseComponent<CommandPalettePassThrough> {
   protected context(row: PaletteRow): PaletteItemContext {
     const query = this.query();
     return { $implicit: row.item, active: row.index === this.activeIndex(), parts: highlightParts(row.item.label, this.highlight() ? query.trim() : ''), query };
-  }
-
-  protected showMore(): void {
-    const batch = this.batch();
-    if (batch === null) return;
-    const next = (this.limit() ?? this.count()) + batch;
-    this.limit.set(next);
-    this.onMore.emit(next);
   }
 
   /** A plain click on a link: the owner decides how to go (and may stop the page load); a modified one is the browser's and leaves the palette open. */

@@ -26,7 +26,7 @@ Store locators, listings, trip planners, any map where a click shows something.
 | `point` | `boolean` | `false` | A bare point: "Dropped pin", and "What's here?" |
 | `addressNote` | `string \| null` | | Under the address |
 | `facts` | `{ icon, text, href? }[]` | `[]` | |
-| `actions` | `{ id, label, icon?, primary?, disabled?, href? }[]` | `[]` | Primary ones as buttons, the rest in a menu |
+| `actions` | `{ id, label, icon?, primary?, disabled?, href? }[]` | `[]` | Primary ones as buttons, the first the strongest, the rest in a menu. In `full` they are tiles under the name |
 | `maxPrimary` | `number` | `3` | |
 | `photo`, `photoAlt` | `string` | | |
 | `showCoordinates`, `closable`, `showDetails` | `boolean` | `true`, `false`, `true` | |
@@ -38,7 +38,7 @@ Store locators, listings, trip planners, any map where a click shows something.
 **Pass-through sections:** `host`, `root`, `photo`, `head`, `icon`, `heading`, `title`, `subtitle`,
 `tools`, `body`, `fact`, `lines`, `note`, `coordinates`, `skeleton`, `sections`, `actions`, `hidden`.
 **Tokens:** `oxmapplacecard.*`: `root`, `icon`, `title`, `fact`, `meta`, `section`, `actions`.
-**Translation:** `oxMapPlaceCardPoint|WhatsHere|NoAddress|Away`, and
+**Translation:** `oxMapPlaceCardPoint|WhatsHere|NoAddress|Away|MoreLabel`, and
 `aria.oxMapPlaceCardMore|Close|Details|Copy|Copied|Looking|Loading`.
 
 ## Accessibility

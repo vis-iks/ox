@@ -24,7 +24,7 @@ uptime board, test-result grid or feature-by-plan table.
 | Input | Type | Default | What |
 |---|---|---|---|
 | `rows`, `columns` | `{ id, label, hint? }[]` | `[]` | The axes |
-| `cells` | `Map<string, { status, text?, detail?, marked? }>` | empty | By `statusCellKey(row, column)`; a missing key is a dimmed cell |
+| `cells` | `Map<string, { status, text?, detail?, marked? }>` | empty | By `statusCellKey(row, column)`; a missing key is an empty cell |
 | `legend` | `{ id, label, severity }[]` | `[]` | The statuses, with an Optimus severity each; also drawn under the grid |
 | `showLegend` | `boolean` | `true` | |
 | `corner` | `string` | `''` | The heading over the row labels |
@@ -40,19 +40,19 @@ legend); also as the inputs `cellTemplate`, `headerTemplate` and `iconTemplate`,
 **Pure, exported:** `statusCellKey(row, column)`, `moveCell(at, key, rows, columns, ctrl)`, `STATUS_ICONS`.
 **Pass-through sections:** `host`, `root`, `scroll`, `table`, `corner`, `column`, `row`, `label`,
 `hint`, `gridcell`, `cell`, `icon`, `text`, `empty`, `legend`, `legendItem`.
-**Tokens:** `oxstatusmatrix.*`: surface (`background`, `borderColor`, `borderRadius`, `fontSize`),
-`header`, `row`, `column`, `cell` (padding, mix, selected and focus colours), one colour per severity, `legend`.
+**Tokens:** `oxstatusmatrix.*`: surface (`background`, `color`, `borderColor`),
+`header`, `hint`, `row`, `column`, `cell` (padding), `status` (hover, marked, selected, focus ring), an icon colour per severity with a ground for `warn` and `danger`, `legend`.
 **Translation:** `oxStatusMatrixEmpty`, and `aria.oxStatusMatrixLabel|Legend`.
 
 ## Accessibility
 
 - A table with a name; every cell is a `button` named "row, column, status, value, detail" with `aria-pressed` for the selected one.
 - One tab stop for the whole grid (roving `tabindex`); arrows move, Home and End go along the row, Ctrl+Home and Ctrl+End to the corners.
-- The status is a glyph and a word, never colour alone; a marked cell has a dashed outline besides.
+- The status is a glyph and a word, never colour alone; a marked cell has an outline besides.
 
 ## Presets
 
-Aura, Lara, Nora and Material, light and dark, through the token set above (the severity colours mix a palette colour with the text colour so they stay legible in both).
+Aura, Lara, Nora and Material, light and dark, through the token set above (the severity colours are those of `Tag`).
 
 ## Demo
 

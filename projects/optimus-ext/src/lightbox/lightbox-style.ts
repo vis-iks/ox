@@ -42,6 +42,9 @@ const style = `
     color: dt('oxlightbox.button.color');
   }
   .ox-lightbox .ox-lightbox-button.p-button:not(:disabled):hover { background: dt('oxlightbox.button.hoverBackground'); color: dt('oxlightbox.button.color'); }
+  /* The app's own quiet buttons in the bar lie on the same dark ground. */
+  .ox-lightbox .ox-lightbox-actions .p-button-text.p-button-secondary { color: dt('oxlightbox.button.color'); }
+  .ox-lightbox .ox-lightbox-actions .p-button-text.p-button-secondary:not(:disabled):hover { background: dt('oxlightbox.button.hoverBackground'); color: dt('oxlightbox.button.color'); }
   .ox-lightbox .ox-lightbox-button.p-button:focus-visible { outline: 2px solid dt('oxlightbox.button.focusRingColor'); outline-offset: 1px; }
   .ox-lightbox .ox-lightbox-button-active.p-button { background: dt('oxlightbox.button.activeBackground'); color: dt('oxlightbox.button.activeColor'); }
   .ox-lightbox-title { min-width: 0; margin-left: 0.25rem; overflow: hidden; font-weight: dt('oxlightbox.title.fontWeight'); text-overflow: ellipsis; white-space: nowrap; }

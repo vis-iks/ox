@@ -103,9 +103,11 @@ export class SideSheetTemplateDemo {}
 
 ## Accessibility
 
-- A region named by its title; the title takes focus on request (`tabindex="-1"`).
+- A region named by its title; the title takes focus on request (`tabindex="-1"`), or the panel itself
+  under a head of your own.
 - The handle is a button: a tap or the up and down arrows step through the snaps, and a drag
   settles on the nearest one. `aria-expanded` says whether it is folded.
+- Escape inside a `closable` panel asks to close it, except while typing in a field or in an open menu.
 - A folded phone sheet's body is `inert`, so Tab never reaches what is hidden.
 - The sheet's movement stands still with `prefers-reduced-motion`.
 
@@ -118,15 +120,16 @@ Selector: `ox-side-sheet` · Component, standalone
 A panel beside what it belongs to (a map, a list): full height on a desktop, with « to fold it
 away; on a phone (`phone`) a bottom sheet over the frame that snaps to its title, half or nearly
 all of the frame, by dragging or tapping its handle or with the arrow keys. `side="end"` is the
-panel on the right (an inspector). Content is projected; the sheet owns the title, Close
-(`closable`) and the handle. Its title takes the focus when asked (`focusTitle()`).
+panel on the right (the details of what is picked). Content is projected; the sheet owns the title,
+Close (`closable`, Escape inside it too) and the handle. Its title takes the focus when asked (`focusTitle()`).
 
 #### Inputs
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `closable` | `boolean` | `false` | Offers Close (a detail view that goes back); a panel that only folds leaves it out. |
+| `closable` | `boolean` | `false` | Offers Close (a detail view that goes back), which Escape inside the panel does too; a panel that only folds leaves it out. |
 | `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
+| `foldable` | `boolean` | `true` | The fold button in the head (`side="start"`, not on a phone); leave it out where something else folds the panel. |
 | `folded` | `boolean` | `false` | Folded: not drawn on a desktop; on a phone only the handle and head show. Two-way. Two-way: `[(folded)]`. |
 | `frameHeight` | `number` | `0` | The height the phone snaps are shares of, px; by default the height of the element it sits in. |
 | `headTemplate` | `TemplateRef<SideSheetHeadContext> \| null` | - | `oxSideSheetHead` as an input, for a wrapper that passes its own content on. |
@@ -142,7 +145,7 @@ panel on the right (an inspector). Content is projected; the sheet owns the titl
 
 | Name | Payload | Description |
 |---|---|---|
-| `onClose` | `void` | Close was pressed. |
+| `onClose` | `void` | Close was pressed, or Escape inside a `closable` panel. |
 | `onHeight` | `number` | The phone sheet's height in px after each change (0 when it is not a sheet), so what floats above it can sit higher. |
 
 #### Templates
@@ -163,7 +166,10 @@ Draws what is in the head in place of the title (a search box that stays on a fo
 
 | Name | Signature | Description |
 |---|---|---|
+| `closesSheet` | `(event: Pick<KeyboardEvent, "key" \| "defaultPrevented" \| "target">): boolean` | Whether a key press closes a closable sheet: Escape, unless it was handled already, is typed in a field or belongs to an open menu. |
 | `dragHeight` | `(start: number, movedUp: number, frame: number): number` | A drag's height: the height it started at plus how far the pointer moved up, kept between the peek and the full height. |
+| `inMenu` | `(target: EventTarget \| null): boolean` | A key pressed in an open pop-up menu: the menu closes itself on Escape and the page must not also act. |
+| `isTyping` | `(target: EventTarget \| null): boolean` | A key pressed while typing (an input, a text area, an editable element) is not the page's. |
 | `nearestSnap` | `(height: number, frame: number): SheetSnap` | The snap whose height is nearest `height` (px) in a frame `frame` px tall: where a released drag settles. |
 | `snapHeight` | `(snap: SheetSnap, frame: number): number` | The height of `snap`, px, in a frame `frame` px tall. |
 | `stepSnap` | `(from: SheetSnap, by: number): SheetSnap` | `by` snaps up (positive) or down from `from`, kept in range. |
@@ -244,10 +250,11 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxsidesheet.border.color` | `--p-oxsidesheet-border-color` | `{content.border.color}` | Border color of root |
 | `oxsidesheet.focus.ring.color` | `--p-oxsidesheet-focus-ring-color` | `{primary.color}` | Focus ring color of root |
 | `oxsidesheet.focus.ring.radius` | `--p-oxsidesheet-focus-ring-radius` | `{content.border.radius}` | Focus ring radius of root |
-| `oxsidesheet.head.min.height` | `--p-oxsidesheet-head-min-height` | `2.75rem` | Min height of head |
-| `oxsidesheet.head.padding` | `--p-oxsidesheet-head-padding` | `0.25rem 0.5rem 0.25rem 1rem` | Padding of head |
+| `oxsidesheet.head.min.height` | `--p-oxsidesheet-head-min-height` | `3.25rem` | Min height of head |
+| `oxsidesheet.head.padding` | `--p-oxsidesheet-head-padding` | `0.5rem 0.75rem 0.5rem 1rem` | Padding of head |
+| `oxsidesheet.head.own.padding` | `--p-oxsidesheet-head-own-padding` | `0.75rem 1rem 0.25rem` | Own padding of head |
 | `oxsidesheet.head.gap` | `--p-oxsidesheet-head-gap` | `0.5rem` | Gap of head |
-| `oxsidesheet.title.font.size` | `--p-oxsidesheet-title-font-size` | `1rem` | Font size of title |
+| `oxsidesheet.title.font.size` | `--p-oxsidesheet-title-font-size` | `1.125rem` | Font size of title |
 | `oxsidesheet.title.font.weight` | `--p-oxsidesheet-title-font-weight` | `600` | Font weight of title |
 | `oxsidesheet.body.padding` | `--p-oxsidesheet-body-padding` | `0.75rem 1rem 1rem` | Padding of body |
 | `oxsidesheet.body.gap` | `--p-oxsidesheet-body-gap` | `0.75rem` | Gap of body |
@@ -257,3 +264,5 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxsidesheet.sheet.z.index` | `--p-oxsidesheet-sheet-z-index` | `5` | Z index of sheet |
 | `oxsidesheet.sheet.border.radius` | `--p-oxsidesheet-sheet-border-radius` | `{content.border.radius}` | Border radius of sheet |
 | `oxsidesheet.sheet.shadow` | `--p-oxsidesheet-sheet-shadow` | `{overlay.popover.shadow}` | Shadow of sheet |
+| `oxsidesheet.fold.duration` | `--p-oxsidesheet-fold-duration` | `0.25s` | Duration of fold |
+| `oxsidesheet.fold.easing` | `--p-oxsidesheet-fold-easing` | `cubic-bezier(0.4, 0, 0.2, 1)` | Easing of fold |

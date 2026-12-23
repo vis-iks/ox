@@ -72,6 +72,13 @@ const style = `
   }
   .ox-video-player-time span { color: dt('oxvideoplayer.bar.color'); }
   .ox-video-player-spacer { flex: 1; }
+  /* No room for them all in a narrow, portrait video: the bar and the arrow keys still seek. */
+  @container (max-width: 20rem) {
+    .ox-video-player .ox-video-player-button-extra.p-button { display: none; }
+  }
+  @container (max-width: 13rem) {
+    .ox-video-player-time { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ox-video-player-bar { transition: none; }
   }
@@ -87,7 +94,7 @@ const classes = {
   bar: 'ox-video-player-bar',
   scrub: 'ox-video-player-scrub',
   controls: 'ox-video-player-controls',
-  button: 'ox-video-player-button',
+  button: ({ extra }: { extra?: boolean } = {}) => ['ox-video-player-button', { 'ox-video-player-button-extra': !!extra }],
   time: 'ox-video-player-time',
   spacer: 'ox-video-player-spacer',
 };

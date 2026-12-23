@@ -1,6 +1,7 @@
 /** Design tokens of `ox-map-favourites` and `ox-map-favourite-button` (`components.oxmapfavourites` in a preset), from semantic and primitive tokens only. */
 export const mapFavouritesTokens = {
   root: { color: '{text.color}', shadow: '{overlay.select.shadow}' },
+  panel: { width: '20rem', background: '{content.background}', borderColor: '{content.border.color}', borderRadius: '{content.border.radius}' },
   row: {
     padding: '0.5rem 0.75rem',
     borderRadius: '{border.radius.md}',

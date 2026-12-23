@@ -60,6 +60,7 @@ export const MAP_PLACE_CARD_TRANSLATION_KEYS = {
   noAddress: 'oxMapPlaceCardNoAddress',
   away: 'oxMapPlaceCardAway',
   more: 'oxMapPlaceCardMore',
+  moreLabel: 'oxMapPlaceCardMoreLabel',
   close: 'oxMapPlaceCardClose',
   details: 'oxMapPlaceCardDetails',
   copy: 'oxMapPlaceCardCopy',
@@ -76,6 +77,7 @@ const DEFAULT_TEXTS: Readonly<Record<TextKey, string>> = {
   noAddress: 'No address nearby',
   away: '{distance} away',
   more: 'More actions',
+  moreLabel: 'More',
   close: 'Close',
   details: 'Show details',
   copy: 'Copy coordinates',
@@ -104,10 +106,10 @@ const MAP_PLACE_CARD_INSTANCE = new InjectionToken<OxMapPlaceCard>('MAP_PLACE_CA
 
 /**
  * A place as a card: a compact one for a popup on the map, a full one for a side panel. An icon in
- * the place's colour, the title (a link when the place has an `href`), a line under it, the
- * address, the coordinates with a copy button, the distance, further facts, a photo and your own
- * sections. The actions are yours: the primary ones are labelled buttons, the rest wait in a "more"
- * menu. While the place loads there is a skeleton; for a bare `point` it offers "What's here?".
+ * the place's colour, the title (a link when the place has an `href`), a line under it with the
+ * distance, the address, further facts, the coordinates with a copy button, a photo and your own
+ * sections. The actions are yours: the primary ones are buttons, the first the strongest, and the rest
+ * wait in a "more" menu. In a side sheet the full card is the page of the place: no frame, edge to edge. While the place loads there is a skeleton; for a bare `point` it offers "What's here?".
  * It fetches and stores nothing: the copy, the actions and the close are outputs.
  *
  * ```html
@@ -127,13 +129,16 @@ const MAP_PLACE_CARD_INSTANCE = new InjectionToken<OxMapPlaceCard>('MAP_PLACE_CA
       </div>
     } @else {
       @let p = place()!;
-      @if (photo() && mode() === 'full') {
+      @let full = mode() === 'full';
+      @if (photo() && full) {
         <img [class]="cx('photo')" [pBind]="ptm('photo')" [src]="photo()" [alt]="photoAlt()" loading="lazy" />
       }
       <div [class]="cx('head')" [pBind]="ptm('head')">
-        <span [class]="cx('icon')" [pBind]="ptm('icon')" [style.--ox-place-color]="p.color ?? null" aria-hidden="true">
-          <i [class]="p.icon ?? 'pi pi-map-marker'"></i>
-        </span>
+        @if (!photo() || !full) {
+          <span [class]="cx('icon')" [pBind]="ptm('icon')" [style.--ox-place-color]="p.color ?? null" aria-hidden="true">
+            <i [class]="p.icon ?? 'pi pi-map-marker'"></i>
+          </span>
+        }
         <div [class]="cx('heading')" [pBind]="ptm('heading')">
           <h3 [class]="cx('title')" [pBind]="ptm('title')">
             @if (p.href) {
@@ -142,12 +147,12 @@ const MAP_PLACE_CARD_INSTANCE = new InjectionToken<OxMapPlaceCard>('MAP_PLACE_CA
               {{ title() }}
             }
           </h3>
-          @if (p.subtitle ?? p.category; as line) {
+          @if (line(); as line) {
             <span [class]="cx('subtitle')" [pBind]="ptm('subtitle')">{{ line }}</span>
           }
         </div>
         <div [class]="cx('tools')" [pBind]="ptm('tools')">
-          @if (mode() === 'compact' && showDetails()) {
+          @if (!full && showDetails()) {
             <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-window-maximize" [ariaLabel]="texts.details" (onClick)="onDetails.emit(p)" />
           }
           @if (closable()) {
@@ -155,10 +160,13 @@ const MAP_PLACE_CARD_INSTANCE = new InjectionToken<OxMapPlaceCard>('MAP_PLACE_CA
           }
         </div>
       </div>
+      @if (full) {
+        <ng-container [ngTemplateOutlet]="actionRow" />
+      }
       <div [class]="cx('body')" [pBind]="ptm('body')">
         @if (p.address) {
           <div [class]="cx('fact')" [pBind]="ptm('fact')" data-fact="address">
-            <i class="pi pi-home" aria-hidden="true"></i>
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
             <span [class]="cx('lines')" [pBind]="ptm('lines')">
               <span>{{ p.address }}</span>
               @if (addressNote()) {
@@ -168,18 +176,28 @@ const MAP_PLACE_CARD_INSTANCE = new InjectionToken<OxMapPlaceCard>('MAP_PLACE_CA
           </div>
         } @else if (lookingUp()) {
           <div [class]="cx('fact')" [pBind]="ptm('fact')" data-fact="address" role="status" [attr.aria-label]="texts.looking">
-            <i class="pi pi-home" aria-hidden="true"></i>
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
             <p-skeleton height="0.875rem" width="70%" />
           </div>
         } @else if (point()) {
           <div [class]="cx('fact')" [pBind]="ptm('fact')" data-fact="address">
-            <i class="pi pi-home" aria-hidden="true"></i>
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
             <span>{{ texts.noAddress }}</span>
+          </div>
+        }
+        @for (fact of facts(); track $index) {
+          <div [class]="cx('fact')" [pBind]="ptm('fact')">
+            <i [class]="fact.icon" aria-hidden="true"></i>
+            @if (fact.href) {
+              <a [href]="fact.href">{{ fact.text }}</a>
+            } @else {
+              <span [class]="cx('lines')" [pBind]="ptm('lines')">{{ fact.text }}</span>
+            }
           </div>
         }
         @if (showCoordinates()) {
           <div [class]="cx('fact')" [pBind]="ptm('fact')" data-fact="coordinates">
-            <i class="pi pi-map-marker" aria-hidden="true"></i>
+            <i class="pi pi-compass" aria-hidden="true"></i>
             <span [class]="cx('coordinates')" [pBind]="ptm('coordinates')">{{ coordinates() }}</span>
             <p-button
               type="button"
@@ -193,66 +211,71 @@ const MAP_PLACE_CARD_INSTANCE = new InjectionToken<OxMapPlaceCard>('MAP_PLACE_CA
             />
           </div>
         }
-        @if (distanceText(); as far) {
-          <div [class]="cx('fact')" [pBind]="ptm('fact')" data-fact="distance">
-            <i class="pi pi-compass" aria-hidden="true"></i>
-            <span>{{ far }}</span>
-          </div>
-        }
-        @for (fact of facts(); track $index) {
-          <div [class]="cx('fact')" [pBind]="ptm('fact')">
-            <i [class]="fact.icon" aria-hidden="true"></i>
-            @if (fact.href) {
-              <a [href]="fact.href">{{ fact.text }}</a>
-            } @else {
-              <span [class]="cx('lines')" [pBind]="ptm('lines')">{{ fact.text }}</span>
-            }
-          </div>
-        }
       </div>
       @if (ownSections(); as sections) {
         <div [class]="cx('sections')" [pBind]="ptm('sections')">
           <ng-container [ngTemplateOutlet]="sections" [ngTemplateOutletContext]="{ $implicit: p, mode: mode() }" />
         </div>
       }
-      @if (point() || split().primary.length || split().more.length) {
-        <div [class]="cx('actions')" [pBind]="ptm('actions')">
-          @if (point()) {
-            <p-button type="button" size="small" severity="secondary" [text]="true" icon="pi pi-search" [label]="texts.whatsHere" (onClick)="onWhatsHere.emit(p)" />
-          }
-          @for (action of split().primary; track action.id) {
-            @if (action.href) {
-              <a
-                class="p-button p-component p-button-text p-button-secondary p-button-sm"
-                [href]="action.href"
-                [attr.data-action]="action.id"
-                (click)="onLink($event, action)"
-              >
-                @if (action.icon) {
-                  <i [class]="action.icon" aria-hidden="true"></i>
-                }
-                <span class="p-button-label">{{ action.label }}</span>
-              </a>
-            } @else {
+      @if (!full) {
+        <ng-container [ngTemplateOutlet]="actionRow" />
+      }
+
+      <!-- Full: tiles, the icon over the word, right under the name. Compact: small buttons at the bottom. -->
+      <ng-template #actionRow>
+        @if (point() || split().primary.length || split().more.length) {
+          <div [class]="cx('actions')" [pBind]="ptm('actions')">
+            @if (point()) {
+              <p-button type="button" size="small" severity="secondary" icon="pi pi-search" [iconPos]="iconPos()" [label]="texts.whatsHere" (onClick)="onWhatsHere.emit(p)" />
+            }
+            @for (action of split().primary; track action.id) {
+              @if (action.href) {
+                <a
+                  class="p-button p-component p-button-sm"
+                  [class.p-button-secondary]="$index > 0"
+                  [class.p-button-vertical]="full"
+                  [href]="action.href"
+                  [attr.data-action]="action.id"
+                  (click)="onLink($event, action)"
+                >
+                  @if (action.icon) {
+                    <i [class]="'p-button-icon p-button-icon-' + iconPos() + ' ' + action.icon" aria-hidden="true"></i>
+                  }
+                  <span class="p-button-label">{{ action.label }}</span>
+                </a>
+              } @else {
+                <p-button
+                  type="button"
+                  size="small"
+                  [severity]="$index > 0 ? 'secondary' : null"
+                  [icon]="action.icon"
+                  [iconPos]="iconPos()"
+                  [label]="action.label"
+                  [disabled]="action.disabled ?? false"
+                  [attr.data-action]="action.id"
+                  (onClick)="run(action)"
+                />
+              }
+            }
+            @if (split().more.length) {
               <p-button
                 type="button"
                 size="small"
                 severity="secondary"
-                [text]="true"
-                [icon]="action.icon"
-                [label]="action.label"
-                [disabled]="action.disabled ?? false"
-                [attr.data-action]="action.id"
-                (onClick)="run(action)"
+                [text]="!full"
+                [rounded]="!full"
+                icon="pi pi-ellipsis-h"
+                [iconPos]="iconPos()"
+                [label]="full ? texts.moreLabel : undefined"
+                [ariaLabel]="texts.more"
+                [pt]="opensMenu"
+                (onClick)="menu.toggle($event)"
               />
+              <p-menu #menu [model]="moreItems()" [popup]="true" appendTo="body" [ariaLabel]="texts.more" />
             }
-          }
-          @if (split().more.length) {
-            <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-ellipsis-h" [ariaLabel]="texts.more" (onClick)="menu.toggle($event)" />
-            <p-menu #menu [model]="moreItems()" [popup]="true" appendTo="body" [ariaLabel]="texts.more" />
-          }
-        </div>
-      }
+          </div>
+        }
+      </ng-template>
     }
   `,
   providers: [MapPlaceCardStyle, { provide: MAP_PLACE_CARD_INSTANCE, useExisting: OxMapPlaceCard }, { provide: PARENT_INSTANCE, useExisting: OxMapPlaceCard }],
@@ -266,6 +289,9 @@ export class OxMapPlaceCard<T = unknown> extends BaseComponent<MapPlaceCardPassT
   $pcOxMapPlaceCard: OxMapPlaceCard | undefined = inject(MAP_PLACE_CARD_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
   bindDirectiveInstance = inject(Bind, { self: true });
   _componentStyle = inject(MapPlaceCardStyle);
+
+  /** Says that the button opens a menu; on the `<button>` itself, which `p-button` only reaches through `pt`. */
+  protected readonly opensMenu = { root: { 'aria-haspopup': 'menu' } };
 
   /** The place to describe; `null` shows the skeleton. */
   readonly place = input<MapPlace<T> | null>(null);
@@ -322,6 +348,9 @@ export class OxMapPlaceCard<T = unknown> extends BaseComponent<MapPlaceCardPassT
     const place = this.place();
     return place ? coordinateText(place.position) : '';
   });
+  protected readonly iconPos = computed<'top' | 'left'>(() => (this.mode() === 'full' ? 'top' : 'left'));
+  /** The line under the title: what it is and how far. */
+  protected readonly line = computed(() => [this.place()?.subtitle ?? this.place()?.category, this.distanceText()].filter(Boolean).join(' · '));
   protected readonly distanceText = computed(() => {
     const metres = this.place()?.distance;
     return metres === undefined ? null : fillText(this.texts$().away, { distance: formatDistance(metres) });

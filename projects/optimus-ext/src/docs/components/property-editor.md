@@ -255,7 +255,7 @@ What is wrong with a field, as a code the component translates; `custom` carries
 |---|---|---|
 | `key` | `string` | - |
 | `label` | `string` | - |
-| `type` | `(string & {}) \| PropertyType` | A built-in type, or a kind of your own that an `oxPropertyField="kind"` template draws. |
+| `type` | `PropertyType \| (string & {})` | A built-in type, or a kind of your own that an `oxPropertyField="kind"` template draws. |
 | `required?` | `boolean \| undefined` | - |
 | `readonly?` | `boolean \| undefined` | Shown as text, never edited. |
 | `default?` | `PropertyValue \| undefined` | The value a reset goes back to; shown next to the help. |

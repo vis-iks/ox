@@ -131,7 +131,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|
 | `oxSignaturePadClear` | Clear |
 | `oxSignaturePadEmpty` | Empty |
-| `oxSignaturePadHint` | Draw here |
+| `oxSignaturePadHint` | Sign here |
 | `oxSignaturePadPenDown` | Pen down |
 | `oxSignaturePadPenUp` | Pen up |
 | `oxSignaturePadStrokes` | {count} strokes |
@@ -147,7 +147,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `surface` | `Record<string, unknown>` | Used to pass attributes to the surface's DOM element. |
 | `canvas` | `Record<string, unknown>` | Used to pass attributes to the canvas's DOM element. |
 | `line` | `Record<string, unknown>` | Used to pass attributes to the line's DOM element. |
-| `x` | `Record<string, unknown>` | Used to pass attributes to the x's DOM element. |
 | `hint` | `Record<string, unknown>` | Used to pass attributes to the hint's DOM element. |
 | `actions` | `Record<string, unknown>` | Used to pass attributes to the actions's DOM element. |
 | `undo` | `Record<string, unknown>` | Used to pass attributes to the undo's DOM element. |
@@ -164,7 +163,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-signature-pad-surface` | Class name of the surface element |
 | `ox-signature-pad-canvas` | Class name of the canvas element |
 | `ox-signature-pad-line` | Class name of the line element |
-| `ox-signature-pad-x` | Class name of the x element |
 | `ox-signature-pad-hint` | Class name of the hint element |
 | `ox-signature-pad-actions` | Class name of the actions element |
 
@@ -174,17 +172,18 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|---|---|
 | `oxsignaturepad.gap` | `--p-oxsignaturepad-gap` | `0.5rem` | Gap of root |
 | `oxsignaturepad.surface.height` | `--p-oxsignaturepad-surface-height` | `10rem` | Height of surface |
-| `oxsignaturepad.surface.background` | `--p-oxsignaturepad-surface-background` | `{content.background}` | Background of surface |
-| `oxsignaturepad.surface.border.color` | `--p-oxsignaturepad-surface-border-color` | `{content.border.color}` | Border color of surface |
-| `oxsignaturepad.surface.border.radius` | `--p-oxsignaturepad-surface-border-radius` | `{content.border.radius}` | Border radius of surface |
+| `oxsignaturepad.surface.background` | `--p-oxsignaturepad-surface-background` | `{form.field.background}` | Background of surface |
+| `oxsignaturepad.surface.border.color` | `--p-oxsignaturepad-surface-border-color` | `{form.field.border.color}` | Border color of surface |
+| `oxsignaturepad.surface.hover.border.color` | `--p-oxsignaturepad-surface-hover-border-color` | `{form.field.hover.border.color}` | Hover border color of surface |
+| `oxsignaturepad.surface.border.radius` | `--p-oxsignaturepad-surface-border-radius` | `{form.field.border.radius}` | Border radius of surface |
+| `oxsignaturepad.surface.transition.duration` | `--p-oxsignaturepad-surface-transition-duration` | `{form.field.transition.duration}` | Transition duration of surface |
 | `oxsignaturepad.surface.focus.ring.width` | `--p-oxsignaturepad-surface-focus-ring-width` | `{focus.ring.width}` | Width of surface focus ring |
 | `oxsignaturepad.surface.focus.ring.style` | `--p-oxsignaturepad-surface-focus-ring-style` | `{focus.ring.style}` | Style of surface focus ring |
 | `oxsignaturepad.surface.focus.ring.color` | `--p-oxsignaturepad-surface-focus-ring-color` | `{focus.ring.color}` | Color of surface focus ring |
 | `oxsignaturepad.surface.focus.ring.offset` | `--p-oxsignaturepad-surface-focus-ring-offset` | `2px` | Offset of surface focus ring |
 | `oxsignaturepad.compact.height` | `--p-oxsignaturepad-compact-height` | `7rem` | Height of compact |
 | `oxsignaturepad.compact.max.width` | `--p-oxsignaturepad-compact-max-width` | `16rem` | Max width of compact |
-| `oxsignaturepad.ink.color` | `--p-oxsignaturepad-ink-color` | `{text.color}` | Color of ink |
-| `oxsignaturepad.line.color` | `--p-oxsignaturepad-line-color` | `{text.muted.color}` | Color of line |
-| `oxsignaturepad.hint.color` | `--p-oxsignaturepad-hint-color` | `{text.muted.color}` | Color of hint |
-| `oxsignaturepad.hint.font.size` | `--p-oxsignaturepad-hint-font-size` | `0.8125rem` | Font size of hint |
+| `oxsignaturepad.ink.color` | `--p-oxsignaturepad-ink-color` | `{form.field.color}` | Color of ink |
+| `oxsignaturepad.line.color` | `--p-oxsignaturepad-line-color` | `{form.field.border.color}` | Color of line |
+| `oxsignaturepad.hint.color` | `--p-oxsignaturepad-hint-color` | `{form.field.placeholder.color}` | Color of hint |
 | `oxsignaturepad.actions.gap` | `--p-oxsignaturepad-actions-gap` | `0.5rem` | Gap of actions |

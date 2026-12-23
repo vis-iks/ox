@@ -18,8 +18,9 @@ const style = `
     align-items: center;
     border-radius: dt('oxmapplacelist.row.borderRadius');
   }
-  /* A line of its own, not a border: that would curl up with the row's round corners. */
-  .ox-map-place-list-item + .ox-map-place-list-item::before { content: ''; position: absolute; top: 0; inset-inline: 0.75rem; height: 1px; background: dt('oxmapplacelist.row.borderColor'); }
+  /* A line of its own, not a border: that would curl up with the row's round corners. It starts where the words do. */
+  .ox-map-place-list-item + .ox-map-place-list-item::before { content: ''; position: absolute; top: 0; inset-inline: calc(0.75rem + dt('oxmapplacelist.icon.size') + dt('oxmapplacelist.row.gap')) 0.75rem; height: 1px; background: dt('oxmapplacelist.row.borderColor'); }
+  .ox-map-place-list-item-hovered::before, .ox-map-place-list-item-hovered + .ox-map-place-list-item::before, .ox-map-place-list-item-selected::before, .ox-map-place-list-item-selected + .ox-map-place-list-item::before { opacity: 0; }
   .ox-map-place-list-item-hovered { background: dt('oxmapplacelist.row.hoverBackground'); }
   .ox-map-place-list-item-selected { background: dt('oxmapplacelist.row.selectedBackground'); color: dt('oxmapplacelist.row.selectedColor'); }
   .ox-map-place-list-row {
@@ -47,8 +48,8 @@ const style = `
     width: dt('oxmapplacelist.icon.size');
     height: dt('oxmapplacelist.icon.size');
     border-radius: 50%;
-    background: color-mix(in srgb, var(--ox-place-color, dt('oxmapplacelist.icon.color')) 14%, transparent);
-    color: var(--ox-place-color, dt('oxmapplacelist.icon.color'));
+    background: var(--ox-place-color, dt('oxmapplacelist.icon.background'));
+    color: dt('oxmapplacelist.icon.color');
   }
   .ox-map-place-list-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; line-height: 1.3; }
   .ox-map-place-list-title,

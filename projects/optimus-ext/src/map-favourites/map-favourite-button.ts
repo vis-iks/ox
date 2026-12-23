@@ -111,7 +111,7 @@ export class OxMapFavouriteButton<T = unknown> extends BaseComponent<MapFavourit
   protected readonly chooseLabel = computed(() => fillText(this.texts$().chooseLists, { name: this.name() }));
   /** Optimus writes `autofocus` on every button unless told not to: the first star of a list took the focus of the page. */
   protected readonly noAutofocus = { autofocus: false };
-  protected readonly pressedPt = computed(() => ({ root: { 'aria-pressed': this.saved(), disabled: this.disabled() || !this.place() } }));
+  protected readonly pressedPt = computed(() => ({ root: { 'aria-pressed': this.saved(), disabled: this.disabled() || !this.place(), ...(this.lists().length > 1 ? { 'aria-haspopup': 'dialog' } : {}) } }));
 
   protected press(event: Event): void {
     if (this.lists().length > 1) {

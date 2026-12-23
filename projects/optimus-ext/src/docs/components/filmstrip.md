@@ -15,7 +15,7 @@ import { OxFilmstrip, OxFilmstripNear, OxFilmstripThumb } from 'optimus-ext/film
 Thumbnails from each item's `src`, drawn as they scroll near. Click, Left and Right, Home and End pick one; `[(currentId)]` is the current item and the strip scrolls it into view.
 
 ```typescript
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { type FilmstripItem, OxFilmstrip } from 'optimus-ext/filmstrip';
 
 const PICTURE = (hue: number): string =>
@@ -28,12 +28,13 @@ const PHOTOS: readonly FilmstripItem[] = Array.from({ length: 14 }, (_, i) => ({
   imports: [OxFilmstrip],
   template: `
     <ox-filmstrip [items]="photos" [(currentId)]="current" ariaLabel="Photos" />
-    <p>{{ current() }}</p>
+    <p>{{ name() }}</p>
   `,
 })
 export class FilmstripBasicDemo {
   readonly photos = PHOTOS;
   readonly current = signal<string | null>('p4');
+  readonly name = computed(() => PHOTOS.find((photo) => photo.id === this.current())?.label);
 }
 ```
 

@@ -67,11 +67,11 @@ const PLACES: GotoPlace[] = [
     <ox-map [basemap]="basemap" [camera]="camera">
       <ox-map-goto oxCorner="top-left" [places]="places" [target]="target()" [inset]="inset" (onGo)="last.set($event)" />
     </ox-map>
-    <p>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem">
       <p-button size="small" severity="secondary" label="Rotterdam" (onClick)="target.set({ position: [4.48, 51.92], zoom: 11 })" />
       <p-button size="small" severity="secondary" label="Whole country" (onClick)="target.set({ box: [[3.3, 50.7], [7.2, 53.6]] })" />
-      Last go: {{ last()?.kind ?? 'none' }} {{ last()?.text }}
-    </p>
+      <span>Last go: {{ last()?.kind ?? 'none' }} {{ last()?.text }}</span>
+    </div>
   `,
 })
 export class MapGotoPlacesDemo {

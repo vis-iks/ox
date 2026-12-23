@@ -53,15 +53,13 @@ finds it by these too), `href` (the row is a link), `data`.
 | `selected` | `string[]`, two-way | `[]` | The selected ids |
 | `maxSelection` | `number \| null` | `null` | With `multi` or `extended`: at most this many |
 | `expanded` | `string[]`, two-way | `[]` | The open ids |
-| `filterable`, `filterPlaceholder` | `boolean`, `string \| null` | `false`, `null` | A filter box, and its text |
-| `filter` | `string`, two-way | `''` | The filter's text, also from a field of your own |
+| `filter` | `string` | `''` | The filter's text, from a field of your own |
 | `loadingIds` | `string[]` | `[]` | Nodes whose children are on their way: a spinner |
 | `nodeHref` | `(node) => string \| null` | `null` | Gives a node its address in place of `href` |
 | `reorderable` | `boolean` | `false` | Dragging and Alt+arrows |
 | `canDrag`, `canDrop` | `(node) => boolean`, `({ node, parent, index }) => boolean` | `null` | What may move, and where to |
 | `contextMenu` | a `p-contextmenu`, or `(node) =>` one or `null` | `null` | The rows' menu |
 | `dropTypes`, `canDropData` | `string[]`, `(node) => boolean` | `[]`, `null` | What the rows take from outside |
-| `loading`, `error` | `boolean`, `string \| null` | `false`, `null` | In place of the nodes |
 | `emptyText`, `noMatchText` | `string \| null` | `null` | In place of the translation's |
 | `nodeTemplate`, `actionsTemplate`, `iconTemplate`, `toggleTemplate` | `TemplateRef` | `null` | The slots as inputs |
 
@@ -81,7 +79,7 @@ finds it by these too), `href` (the row is a link), `data`.
 `typeAheadIndex`, `findNode`, `locate`, `isDescendant`, `isExpandable`, `validMove`, `planDrop`,
 `planKeyMove`, `applyMove`, `toggleTreeSelection`, `treeRangeSelection`.
 
-**Pass-through sections:** `host`, `root`, `filterClear`, `note`, `list`, `row`, `handle`, `toggle`,
+**Pass-through sections:** `host`, `root`, `note`, `list`, `row`, `handle`, `toggle`,
 `icon`, `image`, `label`, `badge`, `count`, `actions`, `preview`, `live`.
 
 **Classes:** `ox-tree` and `ox-tree-` + each section; a row's state is `ox-tree-row-selected`,
@@ -90,8 +88,8 @@ finds it by these too), `href` (the row is a link), `data`.
 **Tokens:** `oxtree.*`: `root.gap`, `row.*` (indent, gap, sizes, colours per state),
 `toggle.*`, `icon.*`, `image.*`, `badge.*`, `count.*`, `note.*`, `drop.*`, `preview.*`.
 
-**Texts**, keys of Optimus's `translation`: `oxTreeFilter`, `oxTreeEmpty`, `oxTreeNoMatch`; under
-`aria`: `oxTreeClearFilter`, `oxTreeMovedTop`, `oxTreeMovedUnder`, `oxTreeCannotMove`,
+**Texts**, keys of Optimus's `translation`: `oxTreeEmpty`, `oxTreeNoMatch`; under
+`aria`: `oxTreeMovedTop`, `oxTreeMovedUnder`, `oxTreeCannotMove`,
 `oxTreeMoveCancelled`, `oxTreeSelectionLimit` (`TREE_TRANSLATION_KEYS`).
 
 ## Accessibility

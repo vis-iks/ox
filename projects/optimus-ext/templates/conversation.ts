@@ -1,20 +1,46 @@
+import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Avatar } from '@openng/optimus-ui/avatar';
 import { Badge } from '@openng/optimus-ui/badge';
+import { Button } from '@openng/optimus-ui/button';
+import { OxMessageBubble } from 'optimus-ext/message-bubble';
 import { type OxComposerReply, type OxComposerSubmit, OxMessageComposer } from 'optimus-ext/message-composer';
-import { OxMessageThread, type ThreadAttachment, type ThreadMessage, type ThreadPerson } from 'optimus-ext/message-thread';
+import { OxMessage, OxMessageThread, type ThreadMessage } from 'optimus-ext/message-thread';
 import { OX_PAGE_LAYOUT_IMPORTS } from 'optimus-ext/page-layout';
+import { OxReactionPicker, OxReactions, type Reaction, type ReactionEvent, withReaction } from 'optimus-ext/reactions';
 import { OX_ROW_LIST_IMPORTS } from 'optimus-ext/row-list';
+
+interface Person {
+  readonly id: string;
+  readonly name: string;
+}
+
+interface Attachment {
+  readonly id: string;
+  readonly name: string;
+  readonly image: boolean;
+  readonly url: string;
+  /** Bytes. */
+  readonly size: number;
+}
+
+interface ChatMessage extends ThreadMessage {
+  readonly text: string;
+  readonly reactions?: readonly Reaction[];
+  /** The message this one answers. */
+  readonly quote?: { readonly id: string; readonly author: string; readonly text: string } | null;
+  readonly files?: readonly Attachment[];
+}
 
 interface Conversation {
   readonly id: string;
   readonly name: string;
   readonly unread: number;
-  readonly messages: readonly ThreadMessage[];
+  readonly messages: readonly ChatMessage[];
 }
 
 const ME = 'me';
-const PEOPLE: readonly ThreadPerson[] = [
+const PEOPLE: readonly Person[] = [
   { id: ME, name: 'You' },
   { id: 'ada', name: 'Ada Vermeer' },
   { id: 'bo', name: 'Bo Janssen' },
@@ -29,21 +55,26 @@ const CONVERSATIONS: readonly Conversation[] = [
       { id: 'm1', authorId: 'ada', text: 'The movers come on Thursday at eight.', sentAt: ago(27) },
       { id: 'm2', authorId: ME, text: 'I will open the doors.', sentAt: ago(26), reactions: [{ emoji: '👍', count: 2, mine: false, people: ['Ada Vermeer', 'Bo Janssen'] }] },
       { id: 'm3', authorId: 'bo', text: 'Who has the key of the server room?', sentAt: ago(2) },
-      { id: 'm4', authorId: 'ada', text: 'It is in the drawer at the front desk.', sentAt: ago(1), replyTo: { id: 'm3', author: 'Bo Janssen', text: 'Who has the key of the server room?' } },
+      { id: 'm4', authorId: 'ada', text: 'It is in the drawer at the front desk.', sentAt: ago(1), quote: { id: 'm3', author: 'Bo Janssen', text: 'Who has the key of the server room?' } },
     ],
   },
   { id: 'ada', name: 'Ada Vermeer', unread: 0, messages: [{ id: 'a1', authorId: 'ada', text: 'Lunch at half past twelve?', sentAt: ago(5) }, { id: 'a2', authorId: ME, text: 'Yes, see you there.', sentAt: ago(4) }] },
   { id: 'bo', name: 'Bo Janssen', unread: 0, messages: [] },
 ];
 
+/** `850 kB`, `1.2 MB`. */
+export function sizeText(bytes: number): string {
+  return bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} kB`;
+}
+
 /**
  * Conversations: the list at the side with what is unread, the open one with its messages and a field
- * to answer. What was typed stays with its conversation. Replace `CONVERSATIONS` and `PEOPLE` with your
+ * to answer. A message can quote another, carry files and get reactions. What was typed stays with its conversation. Replace `CONVERSATIONS` and `PEOPLE` with your
  * own data, and save in `send()` and `react()`.
  */
 @Component({
   selector: 'ox-conversation-page',
-  imports: [Avatar, Badge, OX_PAGE_LAYOUT_IMPORTS, OX_ROW_LIST_IMPORTS, OxMessageComposer, OxMessageThread],
+  imports: [Avatar, Badge, Button, DatePipe, OX_PAGE_LAYOUT_IMPORTS, OX_ROW_LIST_IMPORTS, OxMessage, OxMessageBubble, OxMessageComposer, OxMessageThread, OxReactionPicker, OxReactions],
   styles: `
     :host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
     .head { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--p-content-border-color); }
@@ -51,6 +82,13 @@ const CONVERSATIONS: readonly Conversation[] = [
     .talk { display: flex; flex-direction: column; height: 100%; min-height: 0; }
     ox-message-thread { flex: 1; min-height: 0; }
     ox-message-composer { padding: 0.75rem 1rem; border-top: 1px solid var(--p-content-border-color); }
+    .quote { display: grid; padding: 0; padding-inline-start: 0.5rem; border: 0; border-inline-start: 2px solid var(--p-primary-color); background: none; color: var(--p-text-muted-color); font: inherit; text-align: start; cursor: pointer; }
+    .quote:hover { color: var(--p-text-color); }
+    .quote strong { font-weight: 500; }
+    .quote span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .picture { padding: 0; border: 0; border-radius: var(--p-content-border-radius); background: none; overflow: hidden; cursor: zoom-in; }
+    .picture img { display: block; width: 100%; max-width: 18rem; max-height: 14rem; object-fit: cover; }
+    .quote:focus-visible, .picture:focus-visible { outline: var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color); outline-offset: var(--p-focus-ring-offset); box-shadow: var(--p-focus-ring-shadow); }
     .refused { margin: 0; padding: 0.5rem 1rem 0; color: var(--p-red-500); font-size: 0.8125rem; }
   `,
   template: `
@@ -76,7 +114,33 @@ const CONVERSATIONS: readonly Conversation[] = [
             <h2>{{ open().name }}</h2>
           </header>
           @for (item of [open()]; track item.id) {
-            <ox-message-thread [messages]="item.messages" [people]="people" [me]="me" [unread]="unreadAtOpen()" [highlight]="highlight()" [ariaLabel]="'Messages in ' + item.name" (onReply)="replyTo($event)" (onReact)="react($event)" (onQuoteOpen)="find($event)" (onAttachmentOpen)="openFile($event)" />
+            <ox-message-thread [messages]="item.messages" [me]="me" [unread]="unreadAtOpen()" [highlight]="highlight()" [ariaLabel]="'Messages in ' + item.name">
+              <ng-template [oxMessage]="item.messages" let-message let-mine="mine" let-first="first" let-last="last">
+                <ox-message-bubble [text]="message.text" [mine]="mine" [first]="first" [last]="last" [author]="nameOf(message)" [meta]="(message.sentAt | date: 'HH:mm') ?? ''">
+                  @if (!mine) {
+                    <p-avatar oxBubbleAvatar shape="circle" [label]="nameOf(message).charAt(0)" aria-hidden="true" />
+                  }
+                  @if (message.quote; as quote) {
+                    <button type="button" class="quote" [attr.aria-label]="'Go to the message by ' + quote.author" (click)="find(quote.id)">
+                      <strong>{{ quote.author }}</strong>
+                      <span>{{ quote.text }}</span>
+                    </button>
+                  }
+                  @for (file of message.files; track file.id) {
+                    @if (file.image) {
+                      <button type="button" class="picture" (click)="openFile(file)"><img [src]="file.url" [alt]="file.name" /></button>
+                    } @else {
+                      <p-button icon="pi pi-file" severity="secondary" size="small" [outlined]="true" [label]="file.name + ', ' + size(file.size)" (onClick)="openFile(file)" />
+                    }
+                  }
+                  <ox-reaction-picker oxBubbleActions [reactions]="message.reactions ?? []" (onReact)="react(message, $event)" />
+                  <p-button oxBubbleActions icon="pi pi-reply" severity="secondary" size="small" [text]="true" [rounded]="true" ariaLabel="Reply" (onClick)="replyTo(message)" />
+                  @if (message.reactions?.length) {
+                    <ox-reactions oxBubbleFooter [reactions]="message.reactions" (onReact)="react(message, $event)" />
+                  }
+                </ox-message-bubble>
+              </ng-template>
+            </ox-message-thread>
             @if (refused(); as name) {
               <p class="refused" role="alert">{{ name }} is too large to send.</p>
             }
@@ -89,7 +153,7 @@ const CONVERSATIONS: readonly Conversation[] = [
 })
 export class ConversationPage {
   readonly me = ME;
-  readonly people = PEOPLE;
+  readonly size = sizeText;
   readonly mentions = PEOPLE.filter((person) => person.id !== ME).map((person) => ({ value: person.id, label: person.name }));
   readonly conversations = signal(CONVERSATIONS.map((item, index) => (index === 0 ? { ...item, unread: 0 } : item)));
   readonly openId = signal(CONVERSATIONS[0].id);
@@ -113,7 +177,7 @@ export class ConversationPage {
   lastLine(item: Conversation): string {
     const last = item.messages.at(-1);
     if (!last) return 'No messages yet';
-    return last.text || (last.attachments ?? []).map((file) => file.name).join(', ');
+    return last.text || (last.files ?? []).map((file) => file.name).join(', ');
   }
 
   show(id: string): void {
@@ -133,13 +197,13 @@ export class ConversationPage {
 
   send(message: OxComposerSubmit): void {
     const quoted = this.open().messages.find((own) => own.id === message.replyTo);
-    const sent: ThreadMessage = {
+    const sent: ChatMessage = {
       id: `new-${this.nextId++}`,
       authorId: ME,
       text: message.text,
       sentAt: new Date().toISOString(),
-      replyTo: quoted ? { id: quoted.id, author: this.nameOf(quoted), text: quoted.text } : null,
-      attachments: message.files.map((file, index) => this.attach(file, index)),
+      quote: quoted ? { id: quoted.id, author: this.nameOf(quoted), text: quoted.text } : null,
+      files: message.files.map((file, index) => this.attach(file, index)),
     };
     this.change((item) => ({ ...item, messages: [...item.messages, sent] }));
     this.unreadAtOpen.set(0);
@@ -148,35 +212,31 @@ export class ConversationPage {
     this.type('');
   }
 
-  replyTo(message: ThreadMessage): void {
+  replyTo(message: ChatMessage): void {
     this.reply.set({ id: message.id, author: this.nameOf(message), text: message.text });
   }
 
-  react({ message, emoji, on }: { readonly message: ThreadMessage; readonly emoji: string; readonly on: boolean }): void {
-    const reactions = message.reactions ?? [];
-    const current = reactions.find((reaction) => reaction.emoji === emoji);
-    const count = (current?.count ?? 0) + (on ? 1 : -1);
-    const changed = { ...current, emoji, count, mine: on };
-    const next = current ? reactions.map((reaction) => (reaction === current ? changed : reaction)) : [...reactions, changed];
-    this.change((item) => ({ ...item, messages: item.messages.map((own) => (own.id === message.id ? { ...own, reactions: next.filter((reaction) => reaction.count > 0) } : own)) }));
+  react(message: ChatMessage, event: ReactionEvent): void {
+    const reactions = withReaction(message.reactions ?? [], event);
+    this.change((item) => ({ ...item, messages: item.messages.map((own) => (own.id === message.id ? { ...own, reactions } : own)) }));
   }
 
   find(id: string): void {
     this.highlight.set({ id, at: Date.now() });
   }
 
-  openFile(file: ThreadAttachment): void {
-    if (file.url) window.open(file.url, '_blank', 'noopener');
+  openFile(file: Attachment): void {
+    window.open(file.url, '_blank', 'noopener');
   }
 
-  private nameOf(message: ThreadMessage): string {
+  nameOf(message: ChatMessage): string {
     return PEOPLE.find((person) => person.id === message.authorId)?.name ?? '';
   }
 
-  private attach(file: File, index: number): ThreadAttachment {
+  private attach(file: File, index: number): Attachment {
     const url = URL.createObjectURL(file);
     this.addresses.push(url);
-    return { id: `file-${this.nextId}-${index}`, name: file.name, kind: file.type.startsWith('image/') ? 'image' : 'file', url, size: file.size };
+    return { id: `file-${this.nextId}-${index}`, name: file.name, image: file.type.startsWith('image/'), url, size: file.size };
   }
 
   private change(edit: (item: Conversation) => Conversation): void {

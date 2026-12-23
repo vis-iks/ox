@@ -17,7 +17,7 @@ const style = `
     color: dt('oxmapshell.root.color');
     isolation: isolate;
   }
-  .ox-map-shell-body { position: relative; display: flex; flex: 1 1 auto; min-height: 0; }
+  .ox-map-shell-body { --ox-side-sheet-width: dt('oxmapshell.sidebar.width'); position: relative; display: flex; flex: 1 1 auto; min-height: 0; }
   .ox-map-shell-rail {
     display: flex;
     flex: none;
@@ -34,6 +34,17 @@ const style = `
   }
   .ox-map-shell-rail-group { display: flex; flex-direction: column; gap: 0.25rem; }
   .ox-map-shell-rail-item { position: relative; display: block; }
+  /* With labels every item is a tile: icon over name. */
+  .ox-map-shell-rail-labels .ox-map-shell-rail { width: dt('oxmapshell.rail.labelWidth'); }
+  .ox-map-shell-rail-labels .ox-map-shell-rail-item .p-button {
+    gap: 0.25rem;
+    width: calc(dt('oxmapshell.rail.labelWidth') - 0.75rem);
+    padding: 0.5rem 0.125rem;
+    font-size: dt('oxmapshell.rail.labelFontSize');
+  }
+  .ox-map-shell-rail-labels .ox-map-shell-rail-item .p-button-icon { font-size: 1.25rem; }
+  .ox-map-shell-rail-labels .ox-map-shell-rail-item .p-button[aria-pressed='true'],
+  .ox-map-shell-rail-labels .ox-map-shell-rail-item .p-button[aria-pressed='true']:hover { border-color: transparent; background: dt('oxmapshell.rail.activeBackground'); color: dt('oxmapshell.rail.activeColor'); }
   .ox-map-shell-badge {
     position: absolute;
     top: -0.125rem;
@@ -88,7 +99,9 @@ const style = `
   }
   .ox-map-shell-edge:hover { color: dt('oxmapshell.edge.hoverColor'); }
   .ox-map-shell-edge:focus-visible { outline: 2px solid dt('oxmapshell.root.focusRingColor'); outline-offset: 1px; }
-  .ox-map-shell-edge .pi { font-size: 0.75rem; }
+  .ox-map-shell-edge .pi { font-size: 0.75rem; transition: rotate dt('oxmapshell.edge.duration'); }
+  .ox-map-shell-edge[aria-expanded='false'] .pi { rotate: 180deg; }
+  @media (prefers-reduced-motion: reduce) { .ox-map-shell-edge .pi { transition: none; } }
   .ox-map-shell-status {
     display: flex;
     flex: none;
@@ -106,7 +119,7 @@ const style = `
 `;
 
 const classes = {
-  root: ({ instance }: { instance: { isPhone(): boolean } }) => ['ox-map-shell p-component', { 'ox-map-shell-phone': instance.isPhone() }],
+  root: ({ instance }: { instance: { isPhone(): boolean; labelled(): boolean } }) => ['ox-map-shell p-component', { 'ox-map-shell-phone': instance.isPhone(), 'ox-map-shell-rail-labels': instance.labelled() }],
   body: 'ox-map-shell-body',
   rail: 'ox-map-shell-rail',
   railGroup: 'ox-map-shell-rail-group',

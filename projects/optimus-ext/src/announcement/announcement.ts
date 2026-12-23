@@ -23,10 +23,10 @@ export interface AnnouncementPassThrough {
   root?: Record<string, unknown>;
   message?: Record<string, unknown>;
   content?: Record<string, unknown>;
+  icon?: Record<string, unknown>;
   copy?: Record<string, unknown>;
   title?: Record<string, unknown>;
   text?: Record<string, unknown>;
-  actions?: Record<string, unknown>;
   action?: Record<string, unknown>;
   close?: Record<string, unknown>;
 }
@@ -38,6 +38,8 @@ const DEFAULT_TEXTS = { close: 'Dismiss' };
 
 /** How serious it is; the colours and the icon follow. */
 export type AnnouncementSeverity = 'info' | 'success' | 'warn' | 'error';
+
+const ICONS: Readonly<Record<AnnouncementSeverity, string>> = { info: 'pi pi-info-circle', success: 'pi pi-check-circle', warn: 'pi pi-exclamation-triangle', error: 'pi pi-times-circle' };
 
 /**
  * Where "closed" is remembered. `browser`: in this browser, for this `id` (the notice stays closed
@@ -98,8 +100,9 @@ const ANNOUNCEMENT_INSTANCE = new InjectionToken<OxAnnouncement>('ANNOUNCEMENT_I
   imports: [Bind, ButtonModule, ButtonDirective, Message, NgTemplateOutlet],
   template: `
     @if (visible()) {
-      <p-message [styleClass]="cx('message')" [severity]="severity()" variant="outlined" size="small" [attr.role]="severity() === 'error' ? 'alert' : 'status'">
+      <p-message [styleClass]="cx('message')" [severity]="severity()" size="small" [attr.role]="severity() === 'error' ? 'alert' : 'status'">
         <div [class]="cx('content')" [pBind]="ptm('content')">
+          <i [class]="cx('icon') + ' ' + icon()" [pBind]="ptm('icon')" aria-hidden="true"></i>
           <div [class]="cx('copy')" [pBind]="ptm('copy')">
             @if (ownContent(); as own) {
               <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: { title: title(), message: message(), severity: severity() } }" />
@@ -112,18 +115,16 @@ const ANNOUNCEMENT_INSTANCE = new InjectionToken<OxAnnouncement>('ANNOUNCEMENT_I
               }
             }
           </div>
-          <div [class]="cx('actions')" [pBind]="ptm('actions')">
-            @if (actionLabel()) {
-              @if (href(); as address) {
-                <a pButton severity="secondary" size="small" [class]="cx('action')" [attr.href]="address" [attr.target]="target()" [attr.rel]="target() === '_blank' ? 'noopener noreferrer' : null" (click)="act($event, address)">{{ actionLabel() }}</a>
-              } @else {
-                <button pButton type="button" severity="secondary" size="small" [class]="cx('action')" (click)="act($event, null)">{{ actionLabel() }}</button>
-              }
+          @if (actionLabel()) {
+            @if (href(); as address) {
+              <a pButton [text]="true" severity="secondary" size="small" [class]="cx('action')" [attr.href]="address" [attr.target]="target()" [attr.rel]="target() === '_blank' ? 'noopener noreferrer' : null" (click)="act($event, address)">{{ actionLabel() }}</a>
+            } @else {
+              <button pButton type="button" [text]="true" severity="secondary" size="small" [class]="cx('action')" (click)="act($event, null)">{{ actionLabel() }}</button>
             }
-            @if (dismissible()) {
-              <p-button [autofocus]="false" [buttonProps]="noAutofocus" type="button" icon="pi pi-times" severity="secondary" [text]="true" [rounded]="true" size="small" [styleClass]="cx('close')" [pt]="{ root: ptm('close') }" [ariaLabel]="texts().close" (onClick)="dismiss($event)" />
-            }
-          </div>
+          }
+          @if (dismissible()) {
+            <p-button [autofocus]="false" [buttonProps]="noAutofocus" type="button" icon="pi pi-times" severity="secondary" [text]="true" [rounded]="true" size="small" [styleClass]="cx('close')" [pt]="{ root: ptm('close') }" [ariaLabel]="texts().close" (onClick)="dismiss($event)" />
+          }
         </div>
       </p-message>
     }
@@ -182,6 +183,7 @@ export class OxAnnouncement extends BaseComponent<AnnouncementPassThrough> {
   private readonly contentSlot = contentChild(OxAnnouncementContent);
   /** Optimus writes `autofocus` on every button unless told not to, and a notice on top of a page would then take the focus. */
   protected readonly noAutofocus = { autofocus: false };
+  protected readonly icon = computed(() => ICONS[this.severity()]);
   protected readonly ownContent = computed(() => this.contentTemplate() ?? this.contentSlot()?.template ?? null);
   protected readonly texts = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
 

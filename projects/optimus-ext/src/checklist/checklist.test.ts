@@ -169,6 +169,9 @@ describe('OxChecklist', () => {
     fixture.detectChanges();
     expect(host.querySelector('form')).toBeNull();
     expect(host.querySelector('.ox-checklist-actions')).toBeNull();
+    expect(host.querySelector('.ox-checklist-grip')).toBeNull();
+    key(host.querySelectorAll('li')[0], { key: 'ArrowDown', altKey: true });
+    expect(fixture.componentInstance.reorders).toEqual([]);
     host.querySelector('.ox-checklist-text')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     fixture.detectChanges();
     expect(host.querySelector('input.ox-checklist-rename')).toBeNull();
@@ -183,7 +186,7 @@ describe('OxChecklist', () => {
     // The line under the text: the slot draws it, so the default due mark is gone and the line takes no room elsewhere.
     expect([...host.querySelectorAll('.meta')].map((e) => e.textContent)).toEqual(['Due today!']);
     expect(host.querySelector('.ox-checklist-due')).toBeNull();
-    expect(host.querySelectorAll('.pi-bars')).toHaveLength(5);
+    expect(host.querySelectorAll('.ox-checklist-grip')).toHaveLength(5);
     expect(host.querySelectorAll('.ox-checklist-actions')).toHaveLength(5);
     // A label in the slot ticks the item's checkbox.
     host.querySelectorAll<HTMLElement>('.lab')[3].click();

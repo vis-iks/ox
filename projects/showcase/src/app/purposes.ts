@@ -18,55 +18,61 @@ export const PURPOSES: readonly Purpose[] = [
     name: 'Show data',
     icon: 'pi pi-chart-line',
     components:
-      'sparkline progress-ring level-meter bullet-meter name-color qr-code kpi threshold-bars score-breakdown stop-list stage-progress status-matrix activity-calendar property-list json-tree pivot depth-ladder milestone-rail tree hex-view diff force-graph',
+      'sparkline progress-ring level-meter bullet-meter name-color qr-code kpi threshold-bars stop-list stage-progress status-matrix activity-calendar property-list json-tree pivot tree diff',
   },
   {
     id: 'pick-and-enter',
     name: 'Pick and enter',
     icon: 'pi pi-pencil',
     components:
-      'inline-edit copy-field duration-input swatches vote facets-switch collapsible-selectbutton dense-togglebutton textarea-max-rows counter-popover icon-picker histogram-slider query-input saved-views facets filter-builder column-manager select-grid checkbox-matrix key-value-editor property-editor checklist reorder-list card-stack signature-pad match-pairs word-bank node-editor',
+      'inline-edit copy-field duration-input swatches vote facets-switch collapsible-selectbutton dense-togglebutton textarea-max-rows counter-popover icon-picker histogram-slider query-input saved-views facets filter-builder column-manager select-grid key-value-editor property-editor checklist reorder-list signature-pad match-pairs',
   },
   {
     id: 'plan-time',
     name: 'Plan time',
     icon: 'pi pi-calendar',
     components:
-      'calendar scheduler scheduler-time-grid scheduler-month scheduler-agenda scheduler-timeline scheduler-year gantt event-timeline kanban mini-month datetime-picker time-range period-brush recurrence-editor date-scrubber countdown frame-player',
+      'calendar scheduler scheduler-time-grid scheduler-month scheduler-agenda scheduler-timeline scheduler-year event-timeline kanban mini-month datetime-picker time-range period-brush recurrence-editor date-scrubber countdown',
   },
   {
     id: 'maps',
     name: 'Maps',
     icon: 'pi pi-map',
     components:
-      'map map-shell map-markers map-layers map-route map-directions map-draw map-measure map-reach map-search map-goto map-place-card map-place-list map-favourites map-filter map-layer-list map-legend map-controls map-tool-bar map-basemap-switch map-callout map-hints map-measure-panel map-follow map-frames map-swipe',
+      'map map-shell map-markers map-layers map-route map-directions map-draw map-measure map-search map-goto map-place-card map-place-list map-favourites map-filter map-layer-list map-legend map-controls map-tool-bar map-basemap-switch map-callout map-hints map-follow map-swipe map-vehicles',
+  },
+  {
+    id: 'travel',
+    name: 'Travel',
+    icon: 'pi pi-ticket',
+    components: 'journey-card journey-timeline departures-board disruption-banner transit-line crowding',
   },
   {
     id: 'media',
     name: 'Media',
     icon: 'pi pi-image',
     components:
-      'video-player audio-clip waveform media-scrubber filmstrip lightbox justified-grid image-cropper panorama-viewer story-paging pan-zoom pan-zoom-minimap',
+      'video-player audio-clip waveform media-scrubber filmstrip lightbox justified-grid image-cropper story-paging pan-zoom pan-zoom-minimap',
   },
   {
     id: 'conversation',
     name: 'Conversation',
     icon: 'pi pi-comments',
     components:
-      'message-thread message-composer mention comment-tree transcript activity-feed notification-list announcement new-items-pill presence',
+      'message-thread message-bubble reactions message-composer mention comment-tree transcript activity-feed notification-list announcement new-items-pill presence',
   },
   {
     id: 'navigate',
     name: 'Navigate',
     icon: 'pi pi-compass',
     components:
-      'app-shell app-bar nav-rail account-menu page-layout page-bar settings-layout dock-layout dock-splitter splitter side-sheet inspector inspector-section command-palette shortcuts kbd tour doc-tabs tool-rail action-bar selection-bar floating-toolbar context-menu breadcrumb-overflow pager-stepper row-list empty-state',
+      'app-shell app-bar nav-rail account-menu page-layout page-bar settings-layout dock-layout dock-splitter splitter side-sheet inspector-section command-palette shortcuts kbd tour doc-tabs tool-rail action-bar selection-bar floating-toolbar context-menu breadcrumb-overflow pager-stepper row-list empty-state',
   },
   {
     id: 'monitor',
     name: 'Monitor',
     icon: 'pi pi-server',
-    components: 'log-viewer log-console span-waterfall stack-trace',
+    components: 'log-viewer span-waterfall stack-trace',
   },
 ];
 

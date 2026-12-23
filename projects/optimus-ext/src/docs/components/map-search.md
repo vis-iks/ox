@@ -324,14 +324,15 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxmapsearch.panel.padding` | `--p-oxmapsearch-panel-padding` | `0.25rem` | Padding of panel |
 | `oxmapsearch.option.color` | `--p-oxmapsearch-option-color` | `{text.color}` | Color of option |
 | `oxmapsearch.option.padding` | `--p-oxmapsearch-option-padding` | `0.375rem 0.5rem` | Padding of option |
-| `oxmapsearch.option.gap` | `--p-oxmapsearch-option-gap` | `0.625rem` | Gap of option |
+| `oxmapsearch.option.gap` | `--p-oxmapsearch-option-gap` | `0.75rem` | Gap of option |
 | `oxmapsearch.option.border.radius` | `--p-oxmapsearch-option-border-radius` | `{border.radius.md}` | Border radius of option |
 | `oxmapsearch.option.active.background` | `--p-oxmapsearch-option-active-background` | `{highlight.background}` | Active background of option |
 | `oxmapsearch.option.active.color` | `--p-oxmapsearch-option-active-color` | `{highlight.color}` | Active color of option |
-| `oxmapsearch.icon.size` | `--p-oxmapsearch-icon-size` | `2rem` | Size of icon |
-| `oxmapsearch.icon.color` | `--p-oxmapsearch-icon-color` | `{primary.color}` | Color of icon |
-| `oxmapsearch.title.font.size` | `--p-oxmapsearch-title-font-size` | `0.8125rem` | Font size of title |
+| `oxmapsearch.icon.size` | `--p-oxmapsearch-icon-size` | `2.25rem` | Size of icon |
+| `oxmapsearch.icon.background` | `--p-oxmapsearch-icon-background` | `{primary.color}` | Background of icon |
+| `oxmapsearch.icon.color` | `--p-oxmapsearch-icon-color` | `{surface.0}` | Color of icon |
+| `oxmapsearch.title.font.size` | `--p-oxmapsearch-title-font-size` | `1rem` | Font size of title |
 | `oxmapsearch.meta.color` | `--p-oxmapsearch-meta-color` | `{text.muted.color}` | Color of meta |
-| `oxmapsearch.meta.font.size` | `--p-oxmapsearch-meta-font-size` | `0.75rem` | Font size of meta |
+| `oxmapsearch.meta.font.size` | `--p-oxmapsearch-meta-font-size` | `0.875rem` | Font size of meta |
 | `oxmapsearch.group.color` | `--p-oxmapsearch-group-color` | `{text.muted.color}` | Color of group |
-| `oxmapsearch.group.font.size` | `--p-oxmapsearch-group-font-size` | `0.6875rem` | Font size of group |
+| `oxmapsearch.group.font.size` | `--p-oxmapsearch-group-font-size` | `0.875rem` | Font size of group |

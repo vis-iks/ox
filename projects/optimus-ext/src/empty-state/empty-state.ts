@@ -105,6 +105,14 @@ const ICONS: Readonly<Record<EmptyStateKind, string>> = {
 /** The kinds that offer an action by default. */
 const HAS_ACTION: ReadonlySet<EmptyStateKind> = new Set(['no-results', 'error', 'offline', 'stale']);
 
+/** What the default actions do, as an icon. An action of your own has none unless you give one. */
+const ACTION_ICONS: Readonly<Partial<Record<EmptyStateKind, string>>> = {
+  'no-results': 'pi pi-filter-slash',
+  error: 'pi pi-replay',
+  offline: 'pi pi-replay',
+  stale: 'pi pi-refresh',
+};
+
 /** What there is to say, resolved (your texts over the translation's), for a template or component that draws it. */
 export interface EmptyStateInfo {
   readonly kind: EmptyStateKind;
@@ -115,6 +123,8 @@ export interface EmptyStateInfo {
   readonly icon: string;
   /** `null`: no action here. */
   readonly actionLabel: string | null;
+  /** The icon class of the action, `null` without one. */
+  readonly actionIcon: string | null;
   /** Does what the built-in button does: emits `onAction`. */
   readonly act: () => void;
 }
@@ -230,7 +240,7 @@ const EMPTY_STATE_INSTANCE = new InjectionToken<OxEmptyState>('EMPTY_STATE_INSTA
           [outlined]="true"
           [styleClass]="cx('action')"
           [pt]="actionPt()"
-          [icon]="actionIcon()"
+          [icon]="actionIconClass() ?? undefined"
           [label]="actionText()"
           (onClick)="onAction.emit()"
         />
@@ -267,6 +277,8 @@ export class OxEmptyState extends BaseComponent<EmptyStatePassThrough> {
   readonly icon = input<string | null>(null);
   /** Replaces the default action label; setting it also adds an action to kinds without one. */
   readonly actionLabel = input<string | null>(null);
+  /** The action's icon (`pi pi-plus`), `''` for none. Retrying, refreshing and clearing the filters have their own; `empty` and `permission` have none. */
+  readonly actionIcon = input<string | null>(null);
   /** `false` hides the action (a page with nothing to retry). */
   readonly showActionButton = input(true, { transform: booleanAttribute });
   /** One row instead of a centred block: inside a narrow panel or a toolbar. */
@@ -311,22 +323,14 @@ export class OxEmptyState extends BaseComponent<EmptyStatePassThrough> {
   protected readonly iconClass = computed(() => this.icon() ?? ICONS[this.kind()]);
   protected readonly showAction = computed(() => this.showActionButton() && (HAS_ACTION.has(this.kind()) || this.actionLabel() !== null));
   protected readonly actionText = computed(() => this.actionLabel() ?? this.texts()[emptyStateTranslationKey(this.kind(), 'Action')] ?? '');
-  protected readonly actionIcon = computed(() => {
-    switch (this.kind()) {
-      case 'no-results':
-        return 'pi pi-filter-slash';
-      case 'stale':
-        return 'pi pi-refresh';
-      default:
-        return 'pi pi-replay';
-    }
-  });
+  protected readonly actionIconClass = computed(() => (this.actionIcon() ?? ACTION_ICONS[this.kind()]) || null);
   protected readonly info = computed<EmptyStateInfo>(() => ({
     kind: this.kind(),
     title: this.titleText(),
     text: this.bodyText(),
     icon: this.iconClass(),
     actionLabel: this.showAction() ? this.actionText() : null,
+    actionIcon: this.showAction() ? this.actionIconClass() : null,
     act: () => this.onAction.emit(),
   }));
   protected readonly actionPt = computed(() => ({ root: this.ptm('action') }));

@@ -84,7 +84,7 @@ export class MapFavouritesBasicDemo {
   imports: [OxMap, OxMapFavourites, OxMapFavouriteButton],
   template: `
     <ox-map [basemap]="basemap" [camera]="{ center: [4.8952, 52.3702], zoom: 13 }">
-      <ox-map-favourites oxCorner="top-left" style="width: 20rem; background: var(--p-content-background)" [items]="items()" [lists]="lists" [views]="views()" (onViewSave)="views.set([...views(), { id: 'v' + views().length, name: $event.name, camera: $event.camera }])" />
+      <ox-map-favourites oxCorner="top-left" [items]="items()" [lists]="lists" [views]="views()" (onViewSave)="views.set([...views(), { id: 'v' + views().length, name: $event.name, camera: $event.camera }])" />
       <ox-map-favourite-button oxCorner="top-right" [place]="place" [lists]="lists" [savedIn]="savedIn()" (onToggle)="toggle($event)" />
     </ox-map>
   `,

@@ -15,7 +15,6 @@ import {
   contentChild,
   inject,
   input,
-  linkedSignal,
   model,
   output,
   signal,
@@ -24,13 +23,8 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
-import { IconField } from '@openng/optimus-ui/iconfield';
 import { SpinnerIcon } from '@openng/optimus-ui/icons/spinner';
-import { InputIcon } from '@openng/optimus-ui/inputicon';
-import { InputText } from '@openng/optimus-ui/inputtext';
-import { Message } from '@openng/optimus-ui/message';
 import { OxContextMenuTrigger, type OxContextMenuTarget } from 'optimus-ext/context-menu';
-import { OxEmptyState } from 'optimus-ext/empty-state';
 import { map } from 'rxjs';
 import {
   type OxTreeNode,
@@ -55,7 +49,6 @@ import { TreeStyle } from './tree-style';
 export interface TreePassThrough {
   host?: Record<string, unknown>;
   root?: Record<string, unknown>;
-  filterClear?: Record<string, unknown>;
   note?: Record<string, unknown>;
   list?: Record<string, unknown>;
   row?: Record<string, unknown>;
@@ -78,15 +71,13 @@ export interface TreePassThrough {
 export type TreeSelectionMode = 'none' | 'single' | 'multi' | 'extended';
 
 /**
- * The texts it shows or speaks. `filter`, `empty` and `noMatch` (takes `{query}`) are top-level keys
+ * The texts it shows or speaks. `empty` and `noMatch` (takes `{query}`) are top-level keys
  * of Optimus's `translation`; the others are under `translation.aria`: `movedTop` takes `{name}`,
  * `{position}` and `{count}`, `movedUnder` also `{parent}`, `cannotMove` `{name}`, `limit` `{max}`.
  */
 export const TREE_TRANSLATION_KEYS = {
-  filter: 'oxTreeFilter',
   empty: 'oxTreeEmpty',
   noMatch: 'oxTreeNoMatch',
-  clearFilter: 'oxTreeClearFilter',
   movedTop: 'oxTreeMovedTop',
   movedUnder: 'oxTreeMovedUnder',
   cannotMove: 'oxTreeCannotMove',
@@ -96,17 +87,15 @@ export const TREE_TRANSLATION_KEYS = {
 type TextKey = keyof typeof TREE_TRANSLATION_KEYS;
 
 const DEFAULT_TEXTS: Readonly<Record<TextKey, string>> = {
-  filter: 'Filter',
   empty: 'Nothing here yet.',
   noMatch: 'Nothing matches “{query}”.',
-  clearFilter: 'Clear filter',
   movedTop: 'Moved “{name}”: {position} of {count} at the top level.',
   movedUnder: 'Moved “{name}”: {position} of {count} in “{parent}”.',
   cannotMove: '“{name}” cannot move there.',
   cancelled: 'Move cancelled.',
   limit: 'At most {max} can be selected.',
 };
-const SHOWN: readonly TextKey[] = ['filter', 'empty', 'noMatch'];
+const SHOWN: readonly TextKey[] = ['empty', 'noMatch'];
 
 /** What the node and actions slots get for a row. */
 export interface TreeNodeContext<T = unknown> {
@@ -208,7 +197,6 @@ interface DropTarget {
   readonly move: TreeMove;
 }
 
-const FILTER_DEBOUNCE_MS = 120;
 const TYPE_AHEAD_RESET_MS = 600;
 /** Hovering the middle of a closed node this long opens it during a drag. */
 const AUTO_EXPAND_MS = 600;
@@ -238,7 +226,7 @@ function scrollParent(element: HTMLElement | null): HTMLElement | null {
  * A tree after the WAI-ARIA tree pattern: folders, a database schema, nested navigation. Arrow keys
  * move and open or close, Home and End jump, `*` opens all the siblings, typing goes to a label;
  * Enter or a click activates, Space selects. A node with an `href` is a real link. Optional: a
- * filter that keeps the ancestors of every match, children loaded when a node first opens, four ways
+ * `filter` text that keeps the parents of every match, children loaded when a node first opens, four ways
  * to select with a limit, a context menu per row, counts and badges, and slots for the parts.
  *
  * `reorderable` turns on arranging: drag a row (by its handle on a touch screen) before, into or
@@ -254,35 +242,9 @@ function scrollParent(element: HTMLElement | null): HTMLElement | null {
  */
 @Component({
   selector: 'ox-tree',
-  imports: [Bind, CdkDrag, CdkDragHandle, CdkDragPreview, CdkDropList, IconField, InputIcon, InputText, Message, NgTemplateOutlet, OxContextMenuTrigger, OxEmptyState, SpinnerIcon],
+  imports: [Bind, CdkDrag, CdkDragHandle, CdkDragPreview, CdkDropList, NgTemplateOutlet, OxContextMenuTrigger, SpinnerIcon],
   template: `
-    @if (filterable()) {
-      @let label = filterPlaceholder() ?? texts().filter;
-      <p-iconfield [class]="cx('filter')" iconPosition="left">
-        <p-inputicon styleClass="pi pi-search" />
-        <input
-          pInputText
-          type="search"
-          [attr.placeholder]="label"
-          [attr.aria-label]="label"
-          [value]="filterText()"
-          (input)="onFilterInput($event)"
-          (keydown.enter)="$event.preventDefault(); applyFilter()"
-          (keydown.escape)="clearFilter()"
-        />
-        @if (filterText()) {
-          <button type="button" [class]="cx('filterClear')" [pBind]="ptm('filterClear')" [attr.aria-label]="texts().clearFilter" (click)="clearFilter()">
-            <i class="pi pi-times" aria-hidden="true"></i>
-          </button>
-        }
-      </p-iconfield>
-    }
-
-    @if (loading()) {
-      <ox-empty-state kind="loading" [lines]="6" />
-    } @else if (error()) {
-      <p-message severity="error" size="small" role="alert">{{ error() }}</p-message>
-    } @else if (nodes().length === 0) {
+    @if (nodes().length === 0) {
       <p [class]="cx('note')" [pBind]="ptm('note')">{{ emptyText() ?? texts().empty }}</p>
     } @else if (rows().length === 0) {
       <p [class]="cx('note')" [pBind]="ptm('note')" role="status">{{ noMatchText() ?? noMatch() }}</p>
@@ -428,12 +390,8 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
   readonly maxSelection = input<number | null>(null);
   /** The ids of the open nodes, two-way. */
   readonly expanded = model<readonly string[]>([]);
-  /** Shows a filter box over the tree. */
-  readonly filterable = input(false, { transform: booleanAttribute });
-  /** The filter box's placeholder and name (already translated); the translation's when `null`. */
-  readonly filterPlaceholder = input<string | null>(null);
-  /** The text the nodes are filtered by, two-way. Set it to filter from a search field of your own. */
-  readonly filter = model('');
+  /** The text the nodes are filtered by, from a search field of your own; the parents of a match stay. */
+  readonly filter = input('');
   /** The ids of nodes whose children are being loaded: a spinner takes the chevron's place. */
   readonly loadingIds = input<readonly string[]>([]);
   /** Gives a node its address, in place of its `href` (a router's, made from the node's data). */
@@ -456,10 +414,6 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
   readonly dropTypes = input<readonly string[]>([]);
   /** Which nodes take such a drop; every enabled one by default. */
   readonly canDropData = input<((node: OxTreeNode<T>) => boolean) | null>(null);
-  /** Shows a skeleton in place of the nodes. */
-  readonly loading = input(false, { transform: booleanAttribute });
-  /** What went wrong (already translated), shown in place of the nodes. */
-  readonly error = input<string | null>(null);
   /** Shown when there are no nodes (already translated); the translation's when `null`. */
   readonly emptyText = input<string | null>(null);
   /** Shown when no node matches the filter (already translated); the translation's when `null`. */
@@ -502,9 +456,6 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
   private readonly uid = `ox-tree-${++instances}-`;
   protected readonly texts = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
 
-  /** What is in the filter box; it reaches `filter` after a short pause. */
-  protected readonly filterText = linkedSignal(() => this.filter());
-  private filterTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly noMatch = computed(() => fill(this.texts().noMatch, { query: this.filter().trim() }));
 
   protected readonly focusId = signal<string | null>(null);
@@ -574,7 +525,6 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
   constructor() {
     super();
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.filterTimer);
       this.stopDragEffects();
     });
   }
@@ -599,23 +549,6 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
   protected canDragRow(row: TreeRow<T>): boolean {
     if (!this.reorderable() || row.node.disabled) return false;
     return this.canDrag()?.(row.node) ?? true;
-  }
-
-  // ── The filter box ──────────────────────────────────────────────────────────────────────────
-  protected onFilterInput(event: Event): void {
-    this.filterText.set((event.target as HTMLInputElement).value);
-    clearTimeout(this.filterTimer);
-    this.filterTimer = setTimeout(() => this.applyFilter(), FILTER_DEBOUNCE_MS);
-  }
-
-  protected applyFilter(): void {
-    clearTimeout(this.filterTimer);
-    this.filter.set(this.filterText());
-  }
-
-  protected clearFilter(): void {
-    this.filterText.set('');
-    this.applyFilter();
   }
 
   // ── Dropping something from outside ─────────────────────────────────────────────────────────

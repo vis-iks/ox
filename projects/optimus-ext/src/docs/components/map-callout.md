@@ -29,7 +29,7 @@ const CAMERA = { center: [4.9, 52.37], zoom: 12 } as const;
   imports: [OxMap, OxMapCallout],
   template: `
     <ox-map [basemap]="basemap" [camera]="camera">
-      <ox-map-callout [position]="position"><strong>Dam Square</strong><br />The heart of the city.</ox-map-callout>
+      <ox-map-callout [position]="position"><strong>Dam Square</strong><div style="font-size: 0.875rem; color: var(--p-text-muted-color)">The heart of the city</div></ox-map-callout>
     </ox-map>
   `,
 })
@@ -60,11 +60,12 @@ const CAMERA = { center: [4.9, 52.37], zoom: 12 } as const;
   imports: [Button, OxMap, OxMapCallout],
   template: `
     <ox-map [basemap]="basemap" [camera]="camera">
-      <ox-map-callout [position]="a" accent="var(--p-orange-500)" closable [(open)]="open">Orange card, closable.</ox-map-callout>
-      <ox-map-callout [position]="b" accent="var(--p-teal-500)" variant="bubble" side="below" width="12rem">Teal speech bubble, below its point.</ox-map-callout>
+      <ox-map-callout [position]="a" accent="var(--p-orange-500)" closable [(open)]="open">Museum quarter</ox-map-callout>
+      <ox-map-callout [position]="b" accent="var(--p-teal-500)" variant="bubble" side="below">Meet at the station?</ox-map-callout>
     </ox-map>
-    <p-button size="small" severity="secondary" label="Show the card again" (onClick)="open.set(true)" />
+    <p-button size="small" severity="secondary" label="Show the card again" [disabled]="open()" (onClick)="open.set(true)" />
   `,
+  styles: `p-button { display: block; margin-top: 0.75rem; }`,
 })
 export class MapCalloutClosableDemo {
   readonly basemap = STREETS;
@@ -97,7 +98,7 @@ const CAMERA = { center: [4.9, 52.37], zoom: 12 } as const;
     <ox-map [basemap]="basemap" [camera]="camera">
       <ox-map-markers [items]="places" [cluster]="false" [(selectedId)]="selected" />
       @if (current(); as place) {
-        <ox-map-callout [position]="place.position" closable accent="var(--p-primary-color)" (onClose)="selected.set(null)">
+        <ox-map-callout [position]="place.position" [gap]="30" closable (onClose)="selected.set(null)">
           <strong>{{ place.label }}</strong>
         </ox-map-callout>
       }
@@ -137,7 +138,7 @@ const CAMERA = { center: [4.9, 52.37], zoom: 12 } as const;
   template: `
     <ox-map [camera]="camera">
       <ox-map-callout [position]="position" closable>
-        <ng-template oxMapCalloutClose let-label let-close="close"><p-button size="small" severity="secondary" [label]="label + ' ✕'" (onClick)="close()" /></ng-template>
+        <ng-template oxMapCalloutClose let-label let-close="close"><p-button size="small" severity="secondary" [label]="label" (onClick)="close()" /></ng-template>
         Your own close button.
       </ox-map-callout>
     </ox-map>
@@ -168,8 +169,8 @@ Selector: `ox-map-callout` · Component, standalone
 A card pinned to a point on a map with a tail that points at it: a speech bubble, a photo card, a
 stop's title and text, whatever is projected into it. It is placed again whenever the camera moves
 (and when its point moves, frame by frame), opens towards the middle, flips to the other side
-when there is no room and is held inside the map (`placeCallout`). `accent` colours the frame
-(`card`: a bar on top, `bubble`: all round). With `closable` it has a close button and Esc closes
+when there is no room and is held inside the map (`placeCallout`). It looks like Optimus's popover;
+`accent` colours its frame. With `closable` it has a close button and Esc closes
 it; the page decides what closing does (`onClose`), `open` is two-way for the simple case.
 
 Put it inside `ox-map` (it finds the map) or in any positioned element that covers a map and give
@@ -180,7 +181,7 @@ map under it keeps working, unless `interactive`.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `accent` | `string \| null` | - | A CSS colour (the subject's own) for the frame; the theme's border without. |
+| `accent` | `string \| null` | - | A CSS colour (the subject's own) for the frame and its tail; the theme's border without. |
 | `align` | `"auto" \| "start" \| "end" \| "center"` | `'auto'` | Above/below: which way it opens from its point; `auto` towards the map's middle (people side by side: give one `start`, the other `end`). |
 | `closable` | `boolean` | `false` | Adds a close button, and Esc closes it. |
 | `closeTemplate` | `TemplateRef<MapCalloutCloseContext> \| null` | - | `oxMapCalloutClose` as an input, for a wrapper that passes its own content on. |
@@ -194,8 +195,8 @@ map under it keeps working, unless `interactive`.
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
 | `side` | `"auto" \| "left" \| "right" \| "above" \| "below"` | `'auto'` | Where the card goes; `auto` is above, below when that runs off the top. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
-| `variant` | `"card" \| "bubble"` | `'card'` | `card`: a neutral frame (with an accent bar on top); `bubble`: rounder, the accent all round, a speech bubble. |
-| `width` | `string` | `'15rem'` | The card's width (any CSS length); never wider than the map less 16 px. |
+| `variant` | `"card" \| "bubble"` | `'card'` | `card`: a popover's shape; `bubble`: a speech bubble, rounder, framed in `accent` or the primary colour. |
+| `width` | `string \| null` | - | The card's width (any CSS length), never wider than the map less 16 px; as wide as its content without, up to 18rem. |
 
 #### Outputs
 
@@ -305,12 +306,13 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxmapcallout.background` | `--p-oxmapcallout-background` | `{content.background}` | Background of root |
-| `oxmapcallout.color` | `--p-oxmapcallout-color` | `{text.color}` | Color of root |
-| `oxmapcallout.border.color` | `--p-oxmapcallout-border-color` | `{content.border.color}` | Border color of root |
-| `oxmapcallout.border.radius` | `--p-oxmapcallout-border-radius` | `{content.border.radius}` | Border radius of root |
+| `oxmapcallout.background` | `--p-oxmapcallout-background` | `{overlay.popover.background}` | Background of root |
+| `oxmapcallout.color` | `--p-oxmapcallout-color` | `{overlay.popover.color}` | Color of root |
+| `oxmapcallout.border.color` | `--p-oxmapcallout-border-color` | `{overlay.popover.border.color}` | Border color of root |
+| `oxmapcallout.border.radius` | `--p-oxmapcallout-border-radius` | `{overlay.popover.border.radius}` | Border radius of root |
 | `oxmapcallout.shadow` | `--p-oxmapcallout-shadow` | `{overlay.popover.shadow}` | Shadow of root |
-| `oxmapcallout.font.size` | `--p-oxmapcallout-font-size` | `0.8125rem` | Font size of root |
-| `oxmapcallout.accent.color` | `--p-oxmapcallout-accent-color` | `{primary.color}` | Accent color of root |
-| `oxmapcallout.accent.width` | `--p-oxmapcallout-accent-width` | `3px` | Accent width of root |
-| `oxmapcallout.body.padding` | `--p-oxmapcallout-body-padding` | `0.5rem 0.75rem` | Padding of body |
+| `oxmapcallout.max.width` | `--p-oxmapcallout-max-width` | `18rem` | Max width of root |
+| `oxmapcallout.body.padding` | `--p-oxmapcallout-body-padding` | `{overlay.popover.padding}` | Padding of body |
+| `oxmapcallout.accent.color` | `--p-oxmapcallout-accent-color` | `{primary.color}` | Color of accent |
+| `oxmapcallout.accent.width` | `--p-oxmapcallout-accent-width` | `2px` | Width of accent |
+| `oxmapcallout.bubble.border.radius` | `--p-oxmapcallout-bubble-border-radius` | `1rem` | Border radius of bubble |

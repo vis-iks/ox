@@ -62,7 +62,7 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
  * in each cell with row, column and grand totals. `heat` shades cells by value with the primary
  * colour; the number is always printed, so the shade is never the only signal. A cell is a button
  * when `drillable`: it emits `cellSelected` for the page to show the records behind it. A sentence
- * under the table names the highest cell. Numbers read with `Intl` in `locale`, or `formatter`.
+ * for screen readers names the highest cell; `showSummary` shows it under the table. Numbers read with `Intl` in `locale`, or `formatter`.
  *
  * ```html
  * <ox-pivot [result]="result" rowHeader="Region" ariaLabel="Sales by region and quarter" (cellSelected)="open($event)" />
@@ -130,7 +130,7 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
         }
       </table>
     </div>
-    <p [class]="cx('summary')" [pBind]="ptm('summary')">{{ summary() }}</p>
+    <p [class]="cx('summary', { spoken: !showSummary() && data.rowKeys.length > 0 })" [pBind]="ptm('summary')">{{ summary() }}</p>
   `,
   providers: [PivotStyle, { provide: PIVOT_INSTANCE, useExisting: OxPivot }, { provide: PARENT_INSTANCE, useExisting: OxPivot }],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -156,6 +156,8 @@ export class OxPivot extends BaseComponent<PivotPassThrough> {
   readonly totals = input(true, { transform: booleanAttribute });
   /** Cells are buttons that emit `cellSelected`. */
   readonly drillable = input(true, { transform: booleanAttribute });
+  /** Shows the sentence that names the highest cell under the table; without it only a screen reader reads it. No records is always said. */
+  readonly showSummary = input(false, { transform: booleanAttribute });
   /** Smaller cells for a wide matrix. */
   readonly dense = input(false, { transform: booleanAttribute });
   /** The cell shown as selected (the one whose records are open); the table does not set it, so keep it from `cellSelected`. */
@@ -208,7 +210,7 @@ export class OxPivot extends BaseComponent<PivotPassThrough> {
 
   protected shade(value: number | null): string {
     const { min, max } = this.result();
-    return `${Math.round(heatRatio(value, min, max) * 55)}%`;
+    return `${Math.round(heatRatio(value, min, max) * 40)}%`;
   }
 
   protected show(value: number | null): string {

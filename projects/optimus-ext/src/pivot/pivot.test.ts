@@ -46,7 +46,7 @@ describe('OxPivot', () => {
   it('shades cells by value only when heat is on', () => {
     const cells = (host: HTMLElement) =>
       [...host.querySelectorAll<HTMLElement>('tbody td.ox-pivot-cell:not(.ox-pivot-total)')].map((td) => td.style.getPropertyValue('--ox-pivot-heat'));
-    expect(cells(render().host)).toEqual(['0%', '8%', '4%', '55%']);
+    expect(cells(render().host)).toEqual(['0%', '6%', '3%', '40%']);
     expect(cells(render({ heat: false }).host).every((value) => value === '')).toBe(true);
   });
 
@@ -70,10 +70,14 @@ describe('OxPivot', () => {
     expect(host.querySelectorAll('.ox-pivot-value')[1].textContent).toBe('·');
   });
 
-  it('names the highest cell under the table, or says there is nothing', () => {
+  it('names the highest cell to a screen reader, under the table when asked, and always says there is nothing', () => {
     expect(render().host.querySelector('.ox-pivot-summary')?.textContent).toBe('2 × 2 table; highest: South / Q2 at 1,500.');
+    const spoken = (inputs: Record<string, unknown>) => render(inputs).host.querySelector('.ox-pivot-summary')?.classList.contains('ox-pivot-summary-spoken');
+    expect(spoken({})).toBe(true);
+    expect(spoken({ showSummary: true })).toBe(false);
     const empty = pivot([], { row: () => '', column: () => '', aggregate: 'count' });
     expect(render({ result: empty }).host.querySelector('.ox-pivot-summary')?.textContent).toBe('No records to summarise.');
+    expect(spoken({ result: empty })).toBe(false);
   });
 
   it('carries its classes, and dense on the table', () => {

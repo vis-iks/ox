@@ -112,8 +112,9 @@ export class OxStatusIcon {
 const STATUS_MATRIX_INSTANCE = new InjectionToken<OxStatusMatrix>('STATUS_MATRIX_INSTANCE');
 
 /**
- * Rows x columns of coloured status cells: a header row and a first column that stay put while the
- * grid scrolls, a glyph and an optional value in every cell, a legend, and one selected cell. Each
+ * Rows x columns of statuses in a table: a header row and a first column that stay put while the
+ * grid scrolls, a coloured glyph and an optional value in every cell, a legend, and one selected cell.
+ * Only a warning or a failure has a ground, so it stands out. Each
  * cell is a button whose name says row, column, status, value and detail. Keyboard: arrows move
  * between cells (one tab stop for the whole grid), Home and End jump along the row, Ctrl+Home and
  * Ctrl+End to the corners, Enter or Space selects.
@@ -167,7 +168,7 @@ const STATUS_MATRIX_INSTANCE = new InjectionToken<OxStatusMatrix>('STATUS_MATRIX
                 <td [class]="cx('gridcell')" [pBind]="ptm('gridcell')">
                   <button
                     type="button"
-                    [class]="cx('cell', { severity: view.severity, marked: view.marked, empty: !view.cell, selected: view.selected })"
+                    [class]="cx('cell', { severity: view.severity, marked: view.marked, empty: !view.cell, selected: view.selected, own: !!ownCell() })"
                     [pBind]="ptm('cell')"
                     [attr.data-r]="r"
                     [attr.data-c]="c"

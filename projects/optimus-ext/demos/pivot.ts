@@ -34,7 +34,7 @@ export class PivotBasicDemo {
   template: `
     <ox-pivot [result]="result" rowHeader="Region" ariaLabel="Sales by region and quarter" locale="en" [selected]="cell()" (cellSelected)="cell.set($event)" />
     @if (cell(); as c) {
-      <p>{{ c.count }} records in {{ c.row }}, {{ c.column }}</p>
+      <p>{{ c.count }} {{ c.count === 1 ? 'record' : 'records' }} in {{ c.row }}, {{ c.column }}</p>
     }
   `,
 })

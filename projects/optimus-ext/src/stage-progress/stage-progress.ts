@@ -47,17 +47,17 @@ const DEFAULT_TEXTS: Readonly<Record<TextKey, string>> = {
   succeeded: 'Succeeded',
   failed: 'Failed',
   skipped: 'Skipped',
-  summary: 'Stage {n} of {total}: {label} — {status}',
+  summary: 'Stage {n} of {total}: {label}, {status}',
   attempt: 'Attempt {attempt} of {max}',
   label: 'Stages',
 };
 
 const ICONS: Readonly<Record<StageStatus, string>> = {
-  pending: 'pi pi-circle',
-  running: 'pi pi-sync pi-spin',
-  succeeded: 'pi pi-check-circle',
-  failed: 'pi pi-times-circle',
-  skipped: 'pi pi-minus-circle',
+  pending: '',
+  running: '',
+  succeeded: 'pi pi-check',
+  failed: 'pi pi-times',
+  skipped: 'pi pi-minus',
 };
 
 /** A stage with its words resolved, for a template that draws it. */
@@ -129,7 +129,9 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
         @if (ownMarker(); as own) {
           <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: view }" />
         } @else {
-          <i [class]="view.icon" aria-hidden="true"></i>
+          @if (view.icon) {
+            <i [class]="view.icon" aria-hidden="true"></i>
+          }
         }
       </span>
       <span [class]="cx('content')" [pBind]="ptm('content')">
@@ -137,10 +139,11 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
           <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: view }" />
         } @else {
           <span [class]="cx('label')" [pBind]="ptm('label')">{{ view.stage.label }}</span>
-          <span [class]="cx('meta')" [pBind]="ptm('meta')">{{ view.duration ? view.status + ' · ' + view.duration : view.status }}</span>
-          @if (view.attempt) {
-            <span [class]="cx('retry')" [pBind]="ptm('retry')"><i class="pi pi-replay" aria-hidden="true"></i> {{ view.attempt }}</span>
-          }
+          <span [class]="cx('meta')" [pBind]="ptm('meta')">
+            <!-- A done stage says it with its check; the word is there for who cannot see that, and when there is no time to show instead. -->
+            @if (view.duration) {<span [class]="view.stage.status === 'succeeded' ? 'p-hidden-accessible' : ''">{{ view.status }} · </span>{{ view.duration }}} @else {{{ view.status }}}
+            @if (view.attempt) {<span [class]="cx('retry')" [pBind]="ptm('retry')"> · {{ view.attempt }}</span>}
+          </span>
           @if (mode() === 'expanded' && view.stage.detail) {
             <span [class]="cx('detail')" [pBind]="ptm('detail')">{{ view.stage.detail }}</span>
           }
@@ -148,7 +151,7 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
       </span>
     </ng-template>
 
-    @if (showSummary() && summaryText(); as text) {
+    @if ((showSummary() || mode() === 'compact') && summaryText(); as text) {
       <p [class]="cx('summary')" [pBind]="ptm('summary')">{{ text }}</p>
     }
     <ol [class]="cx('list')" [pBind]="ptm('list')" [attr.aria-label]="ariaLabel() ?? texts().label">
@@ -187,8 +190,8 @@ export class OxStageProgress extends BaseComponent<StageProgressPassThrough> {
   readonly selectable = input(false, { transform: booleanAttribute });
   /** The `id` of the selected stage when `selectable`; two-way, `null` for none. */
   readonly selectedId = model<string | null>(null);
-  /** The line above that says where it stands. */
-  readonly showSummary = input(true, { transform: booleanAttribute });
+  /** The line above that says where it stands. A `compact` row too narrow for its labels always shows it, in their place. */
+  readonly showSummary = input(false, { transform: booleanAttribute });
   /** Icon classes per status, over the default ones. */
   readonly icons = input<Readonly<Partial<Record<StageStatus, string>>>>({});
   /** How a stage's `durationMs` reads; by default a short form such as `1m 24s`. */

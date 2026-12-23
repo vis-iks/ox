@@ -221,10 +221,10 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `root` | `Record<string, unknown>` | Used to pass attributes to the root's DOM element. |
 | `message` | `Record<string, unknown>` | Used to pass attributes to the message's DOM element. |
 | `content` | `Record<string, unknown>` | Used to pass attributes to the content's DOM element. |
+| `icon` | `Record<string, unknown>` | Used to pass attributes to the icon's DOM element. |
 | `copy` | `Record<string, unknown>` | Used to pass attributes to the copy's DOM element. |
 | `title` | `Record<string, unknown>` | Used to pass attributes to the title's DOM element. |
 | `text` | `Record<string, unknown>` | Used to pass attributes to the text's DOM element. |
-| `actions` | `Record<string, unknown>` | Used to pass attributes to the actions's DOM element. |
 | `action` | `Record<string, unknown>` | Used to pass attributes to the action's DOM element. |
 | `close` | `Record<string, unknown>` | Used to pass attributes to the close's DOM element. |
 
@@ -237,10 +237,10 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-announcement` | Class name of the root element |
 | `ox-announcement-box` | Class name of the message element |
 | `ox-announcement-content` | Class name of the content element |
+| `ox-announcement-icon` | Class name of the icon element |
 | `ox-announcement-copy` | Class name of the copy element |
 | `ox-announcement-title` | Class name of the title element |
 | `ox-announcement-message` | Class name of the text element |
-| `ox-announcement-actions` | Class name of the actions element |
 | `ox-announcement-action` | Class name of the action element |
 | `ox-announcement-close` | Class name of the close element |
 
@@ -248,11 +248,10 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxannouncement.content.gap` | `--p-oxannouncement-content-gap` | `0.75rem` | Gap of content |
-| `oxannouncement.content.wrap.width` | `--p-oxannouncement-content-wrap-width` | `36rem` | Wrap width of content |
-| `oxannouncement.copy.gap` | `--p-oxannouncement-copy-gap` | `0.25rem 0.6rem` | Gap of copy |
+| `oxannouncement.content.gap` | `--p-oxannouncement-content-gap` | `0.5rem` | Gap of content |
+| `oxannouncement.content.min.height` | `--p-oxannouncement-content-min-height` | `2rem` | Min height of content |
+| `oxannouncement.icon.size` | `--p-oxannouncement-icon-size` | `1rem` | Size of icon |
+| `oxannouncement.copy.gap` | `--p-oxannouncement-copy-gap` | `0.125rem 0.5rem` | Gap of copy |
+| `oxannouncement.copy.color` | `--p-oxannouncement-copy-color` | `{text.color}` | Color of copy |
 | `oxannouncement.copy.line.height` | `--p-oxannouncement-copy-line-height` | `1.45` | Line height of copy |
-| `oxannouncement.title.color` | `--p-oxannouncement-title-color` | `{text.color}` | Color of title |
 | `oxannouncement.title.font.weight` | `--p-oxannouncement-title-font-weight` | `600` | Font weight of title |
-| `oxannouncement.message.color` | `--p-oxannouncement-message-color` | `{text.muted.color}` | Color of message |
-| `oxannouncement.actions.gap` | `--p-oxannouncement-actions-gap` | `0.35rem` | Gap of actions |

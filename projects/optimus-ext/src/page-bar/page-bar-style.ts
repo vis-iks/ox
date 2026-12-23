@@ -47,24 +47,25 @@ const style = `
   .ox-page-bar-note { color: dt('oxpagebar.note.color'); font-size: dt('oxpagebar.note.fontSize'); }
   .ox-page-bar-spacer { flex: 1 1 0; }
   .ox-page-bar-actions { display: flex; flex: none; align-items: center; gap: dt('oxpagebar.actions.gap'); min-width: 0; margin-inline-start: auto; }
-  .ox-page-bar-search { display: block; width: dt('oxpagebar.search.width'); min-width: 0; }
+  .ox-page-bar-search { display: block; flex: 0 1 dt('oxpagebar.search.width'); width: dt('oxpagebar.search.width'); min-width: 0; }
   .ox-page-bar-slot { display: flex; align-items: center; gap: dt('oxpagebar.root.gap'); min-width: 0; }
   .ox-page-bar-slot:empty { display: none; }
 
-  /* A phone keeps the toolbar one row: it scrolls sideways, its edge fading while more is hidden. */
-  @media (max-width: 48rem) {
-    .ox-page-bar-search { flex: 1 1 100%; width: auto; }
-    .ox-page-toolbar-scroll { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-    .ox-page-toolbar-scroll > * { flex: 0 0 auto; }
-    .ox-page-toolbar-scroll > .ox-page-bar-search { flex: 1 0 dt('oxpagebar.search.narrowWidth'); }
-    .ox-page-toolbar-scroll > .ox-page-bar-spacer { flex: 1 0 0; }
-    @supports (animation-timeline: scroll()) {
-      .ox-page-toolbar-scroll {
-        mask-image: linear-gradient(to right, transparent, #000 var(--ox-page-bar-fade-start), #000 calc(100% - var(--ox-page-bar-fade-end)), transparent);
-        animation: ox-page-bar-fade linear both;
-        animation-timeline: scroll(self inline);
-      }
+  /* One row at any width: the search gives way first, then the row scrolls sideways, its edge fading while more is hidden. */
+  .ox-page-toolbar-scroll { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .ox-page-toolbar-scroll > * { flex: 0 0 auto; }
+  .ox-page-toolbar-scroll > .ox-page-bar-search { flex: 0 1 dt('oxpagebar.search.width'); min-width: dt('oxpagebar.search.narrowWidth'); }
+  .ox-page-toolbar-scroll > .ox-page-bar-spacer { flex: 1 0 0; }
+  @supports (animation-timeline: scroll()) {
+    .ox-page-toolbar-scroll {
+      mask-image: linear-gradient(to right, transparent, #000 var(--ox-page-bar-fade-start), #000 calc(100% - var(--ox-page-bar-fade-end)), transparent);
+      animation: ox-page-bar-fade linear both;
+      animation-timeline: scroll(self inline);
     }
+  }
+  @media (max-width: 48rem) {
+    .ox-page-bar-search, .ox-page-toolbar-scroll > .ox-page-bar-search { flex-grow: 1; }
+    :not(.ox-page-toolbar-scroll) > .ox-page-bar-search { flex-basis: 100%; width: auto; }
   }
 `;
 

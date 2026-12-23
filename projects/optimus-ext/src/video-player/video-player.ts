@@ -213,11 +213,11 @@ function frameLoop(running: () => boolean, tick: (seconds: number) => void): voi
         </div>
         <div [class]="cx('controls')" [pBind]="ptm('controls')">
           <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" [icon]="playing() ? 'pi pi-pause' : 'pi pi-play'" [styleClass]="cx('button')" [ariaLabel]="playing() ? t.pause : t.play" [attr.title]="playing() ? t.pause : t.play" (onClick)="toggle()" />
-          <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-replay" [styleClass]="cx('button')" [ariaLabel]="t.back" [attr.title]="t.back" (onClick)="seekBy(-10)" />
-          <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-forward" [styleClass]="cx('button')" [ariaLabel]="t.forward" [attr.title]="t.forward" (onClick)="seekBy(10)" />
+          <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-replay" [styleClass]="cx('button', { extra: true })" [ariaLabel]="t.back" [attr.title]="t.back" (onClick)="seekBy(-10)" />
+          <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-forward" [styleClass]="cx('button', { extra: true })" [ariaLabel]="t.forward" [attr.title]="t.forward" (onClick)="seekBy(10)" />
           <span [class]="cx('time')" [pBind]="ptm('time')"><span>{{ timeText() }}</span> / {{ lengthText() }}</span>
           <span [class]="cx('spacer')" [pBind]="ptm('spacer')"></span>
-          <p-button type="button" size="small" severity="secondary" [text]="true" [styleClass]="cx('button')" [label]="speed() + '×'" [ariaLabel]="speedLabel()" (onClick)="cycleSpeed()" />
+          <p-button type="button" size="small" severity="secondary" [text]="true" [styleClass]="cx('button', { extra: true })" [label]="speed() + '×'" [ariaLabel]="speedLabel()" (onClick)="cycleSpeed()" />
           @if (tracks().length) {
             <p-button type="button" size="small" severity="secondary" [text]="!captionsOn()" [label]="captionsMark" [styleClass]="cx('button')" [ariaLabel]="t.captions" [attr.title]="t.captions" [pt]="{ root: { 'aria-pressed': captionsOn() } }" (onClick)="toggleCaptions()" />
           }

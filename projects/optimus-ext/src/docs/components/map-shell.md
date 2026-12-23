@@ -7,7 +7,7 @@ The layout of a map page: an icon rail, a side panel (a draggable bottom sheet o
 ## Import
 
 ```typescript
-import { OxMapShell, OxMapCover, OxShellRailItem } from 'optimus-ext/map-shell';
+import { OxMapShell, OxMapCover, OxShellRailItem, OxShellSidebarHead } from 'optimus-ext/map-shell';
 ```
 
 ## Basic
@@ -113,11 +113,11 @@ export class MapShellTemplateDemo {
 
 ## A map app
 
-A whole map page from the parts, and the place to start one of your own: search, filter chips and a list with favourites, a card for the place picked, directions drawn on the map, layers, measuring, the controls and a choice of basemaps. Nothing here fetches: `results`, `routes` and `places` are where your own data goes in.
+A whole map page from the parts, and the place to start one of your own. The search box stays at the top of the panel; under it are the places, or the page of the one you picked. Directions, layers and measuring are in the rail. Nothing here fetches: `results`, `routes` and `places` are where your own data goes in.
 
 ```typescript
-import { Component, computed, signal } from '@angular/core';
-import { type MapPlace, pathLength } from 'optimus-ext/geo';
+import { Component, computed, linkedSignal, signal } from '@angular/core';
+import { type LngLat, type MapPlace, pathLength } from 'optimus-ext/geo';
 import { OxMap } from 'optimus-ext/map';
 import { basemapOf, type MapBasemapOption, OxMapBasemapSwitch } from 'optimus-ext/map-basemap-switch';
 import { OxMapControls, OxMapScale } from 'optimus-ext/map-controls';
@@ -126,41 +126,65 @@ import { OxMapFavouriteButton } from 'optimus-ext/map-favourites';
 import { OxMapFilter } from 'optimus-ext/map-filter';
 import { type MapLayerEntry, OxMapLayerList } from 'optimus-ext/map-layer-list';
 import { OxMapMarkers } from 'optimus-ext/map-markers';
-import { type MeasureValue, OxMapMeasure } from 'optimus-ext/map-measure';
-import { OxMapMeasurePanel } from 'optimus-ext/map-measure-panel';
-import { type MapPlaceAction, OxMapPlaceCard } from 'optimus-ext/map-place-card';
+import { type MeasureValue, OxMapMeasure, OxMapMeasurePanel } from 'optimus-ext/map-measure';
+import { type MapPlaceAction, type MapPlaceFact, OxMapPlaceCard } from 'optimus-ext/map-place-card';
 import { OxMapPlaceList, OxMapPlaceListActions } from 'optimus-ext/map-place-list';
 import { type MapRouteItem, OxMapRoute } from 'optimus-ext/map-route';
 import { OxMapSearch } from 'optimus-ext/map-search';
-import { OxMapShell, type ShellRailItem } from 'optimus-ext/map-shell';
+import { OxMapShell, OxShellSidebarHead, type ShellRailItem } from 'optimus-ext/map-shell';
 
-const PLACES: readonly MapPlace[] = [
-  { id: 'dam', title: 'Dam Square', subtitle: 'Square · Centrum', category: 'Sights', icon: 'pi pi-star', position: [4.8932, 52.3731] },
-  { id: 'rijks', title: 'Rijksmuseum', subtitle: 'Museum · Oud-Zuid', category: 'Museums', icon: 'pi pi-building', position: [4.8852, 52.36], address: 'Museumstraat 1, Amsterdam' },
-  { id: 'gogh', title: 'Van Gogh Museum', subtitle: 'Museum · Oud-Zuid', category: 'Museums', icon: 'pi pi-building', position: [4.8811, 52.3584] },
-  { id: 'vondel', title: 'Vondelpark', subtitle: 'Park · Oud-West', category: 'Parks', icon: 'pi pi-sun', color: 'var(--p-green-500)', position: [4.8685, 52.3579] },
-  { id: 'wester', title: 'Westerpark', subtitle: 'Park · West', category: 'Parks', icon: 'pi pi-sun', color: 'var(--p-green-500)', position: [4.8746, 52.3868] },
-  { id: 'artis', title: 'Artis', subtitle: 'Zoo · Centrum', category: 'Sights', icon: 'pi pi-star', position: [4.9155, 52.366] },
+const THUMBNAIL = 'https://a.tile.openstreetmap.org/13/4207/2692.png';
+
+interface PlacePage {
+  readonly photo?: string;
+  readonly facts: readonly MapPlaceFact[];
+}
+
+const KINDS = {
+  Museums: { icon: 'pi pi-building', color: 'var(--p-violet-500)' },
+  Parks: { icon: 'pi pi-sun', color: 'var(--p-green-600)' },
+  Sights: { icon: 'pi pi-camera', color: 'var(--p-orange-500)' },
+} as const;
+
+const site = (host: string): MapPlaceFact => ({ icon: 'pi pi-globe', text: host, href: `https://${host}` });
+
+const COMMONS = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/';
+
+const place = (id: string, title: string, category: keyof typeof KINDS, subtitle: string, position: LngLat, address: string, facts: readonly MapPlaceFact[], photo?: string): MapPlace<PlacePage> => ({
+  id, title, category, subtitle, position, address, ...KINDS[category], data: { facts, photo: photo && COMMONS + photo },
+});
+
+const PLACES: readonly MapPlace<PlacePage>[] = [
+  place('dam', 'Dam Square', 'Sights', 'Square · Centrum', [4.8932, 52.3731], 'Dam, Amsterdam', [{ icon: 'pi pi-clock', text: 'Always open' }]),
+  place('rijks', 'Rijksmuseum', 'Museums', 'Museum · Oud-Zuid', [4.8852, 52.36], 'Museumstraat 1, Amsterdam', [{ icon: 'pi pi-clock', text: 'Every day 09:00 to 17:00' }, site('rijksmuseum.nl')]),
+  place('gogh', 'Van Gogh Museum', 'Museums', 'Museum · Oud-Zuid', [4.8811, 52.3584], 'Museumplein 6, Amsterdam', [site('vangoghmuseum.nl')], 'c/c6/Musee_van_gogh_amsterdam.JPG/960px-Musee_van_gogh_amsterdam.JPG'),
+  place('vondel', 'Vondelpark', 'Parks', 'Park · Oud-West', [4.8685, 52.3579], 'Vondelpark, Amsterdam', [{ icon: 'pi pi-clock', text: 'Always open' }]),
+  place('wester', 'Westerpark', 'Parks', 'Park · West', [4.8746, 52.3868], 'Westerpark, Amsterdam', [{ icon: 'pi pi-clock', text: 'Always open' }], 'd/d2/2024_I_am_at_home%2C_Westerpark%2C_Asd_%28A%29.jpg/960px-2024_I_am_at_home%2C_Westerpark%2C_Asd_%28A%29.jpg'),
+  place('artis', 'Artis', 'Sights', 'Zoo · Centrum', [4.9155, 52.366], 'Plantage Kerklaan 38-40, Amsterdam', [site('artis.nl')]),
 ];
 
 @Component({
   selector: 'ox-demo-map-shell-app',
   imports: [
-    OxMapShell, OxMap, OxMapMarkers, OxMapRoute, OxMapMeasure, OxMapMeasurePanel, OxMapControls, OxMapScale, OxMapBasemapSwitch,
+    OxMapShell, OxShellSidebarHead, OxMap, OxMapMarkers, OxMapRoute, OxMapMeasure, OxMapMeasurePanel, OxMapControls, OxMapScale, OxMapBasemapSwitch,
     OxMapSearch, OxMapFilter, OxMapPlaceList, OxMapPlaceListActions, OxMapFavouriteButton, OxMapPlaceCard, OxMapDirections, OxMapLayerList,
   ],
   template: `
-    <div style="height: 40rem; border: 1px solid var(--p-content-border-color)">
-      <ox-map-shell [items]="items" [(panel)]="panel" [sidebarTitle]="title()">
-        <div oxShellSidebar>
+    <div style="height: 42rem; overflow: hidden; border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius)">
+      <ox-map-shell [items]="items" [(panel)]="panel" [sidebarTitle]="title()" [sidebarView]="selected()" railLabels>
+        @if (panel() === 'explore') {
+          <ng-template oxShellSidebarHead>
+            <ox-map-search placeholder="Search places" [(value)]="query" [map]="view.controller" [results]="results()" (onSearch)="search($event)" (onSelect)="selected.set($event.id)" (onClear)="selected.set(null)" />
+          </ng-template>
+        }
+        <div oxShellSidebar class="panel">
           @switch (panel()) {
             @case ('explore') {
               @if (place(); as place) {
-                <ox-map-place-card style="display: block" [place]="place" [actions]="actions" [closable]="true" (onAction)="act($event.id)" (onClose)="selected.set(null)" />
+                <ox-map-place-card [place]="place" [photo]="place.data?.photo ?? null" [facts]="place.data?.facts ?? []" [actions]="actions()" (onAction)="act($event.id)" />
               } @else {
-                <ox-map-search placeholder="Search places" [map]="view.controller" [results]="results()" (onSearch)="search($event)" (onSelect)="selected.set($event.id)" />
-                <ox-map-filter style="margin-block: 0.75rem 0.25rem" [map]="view.controller" [places]="places" [(selected)]="kinds" [showSummary]="false" />
-                <ox-map-place-list [map]="view.controller" [places]="shown()" [(selectedId)]="selected">
+                <ox-map-filter [map]="view.controller" [places]="places" [(selected)]="kinds" [showSummary]="false" />
+                <ox-map-place-list [map]="view.controller" [places]="shown()" [(selectedId)]="selected" [showControls]="false">
                   <ng-template oxMapPlaceListActions let-item>
                     <ox-map-favourite-button [place]="item" [savedIn]="saved().includes(item.id) ? ['saved'] : []" (onToggle)="toggle(item.id)" />
                   </ng-template>
@@ -191,10 +215,10 @@ const PLACES: readonly MapPlace[] = [
           <ox-map-scale oxCorner="bottom-left" />
           <ox-map-basemap-switch oxCorner="bottom-right" [options]="basemaps" [(value)]="base" />
         </ox-map>
-        <span oxShellStatus>{{ shown().length }} places · {{ saved().length }} saved</span>
       </ox-map-shell>
     </div>
   `,
+  styles: `.panel { display: flex; flex-direction: column; gap: 0.75rem; }`,
 })
 export class MapShellAppDemo {
   readonly items: readonly ShellRailItem[] = [
@@ -211,14 +235,20 @@ export class MapShellAppDemo {
   readonly selected = signal<string | null>(null);
   readonly kinds = signal<readonly string[]>([]);
   readonly saved = signal<readonly string[]>(['rijks']);
-  readonly results = signal<readonly MapPlace[]>([]);
+  readonly results = signal<readonly MapPlace<PlacePage>[]>([]);
   readonly place = computed(() => PLACES.find((place) => place.id === this.selected()) ?? null);
   readonly shown = computed(() => PLACES.filter((place) => !this.kinds().length || this.kinds().includes(place.category ?? '')));
-  readonly markers = computed(() => this.shown().map(({ id, position, title, color }) => ({ id, position, label: title, color, icon: 'pi-map-marker' })));
-  readonly actions: readonly MapPlaceAction[] = [
-    { id: 'directions', label: 'Directions', icon: 'pi pi-directions', primary: true },
-    { id: 'save', label: 'Save', icon: 'pi pi-heart', primary: true },
-  ];
+  readonly markers = computed(() => this.shown().map(({ id, position, title, color, icon }) => ({ id, position, label: title, color, icon: icon?.replace('pi ', '') })));
+  readonly actions = computed<readonly MapPlaceAction[]>(() => {
+    const saved = this.saved().includes(this.selected() ?? '');
+    return [
+      { id: 'directions', label: 'Directions', icon: 'pi pi-directions', primary: true },
+      { id: 'save', label: saved ? 'Saved' : 'Save', icon: saved ? 'pi pi-star-fill' : 'pi pi-star', primary: true },
+      { id: 'share', label: 'Share', icon: 'pi pi-share-alt', primary: true },
+    ];
+  });
+  /** The box says the name of the open place, and clearing it goes back to the list. */
+  readonly query = linkedSignal(() => this.place()?.title ?? '');
 
   // Directions: your router answers `onRequest`; here a straight line between the stops.
   readonly stops = signal<readonly DirectionsStop[]>([
@@ -240,8 +270,8 @@ export class MapShellAppDemo {
 
   /** A style, or raster tiles as one URL or an array of servers. */
   readonly basemaps: MapBasemapOption[] = [
-    { value: 'streets', label: 'Streets', basemap: 'https://tiles.openfreemap.org/styles/liberty' },
-    { value: 'light', label: 'Light', basemap: 'https://tiles.openfreemap.org/styles/positron' },
+    { value: 'streets', label: 'Streets', basemap: 'https://tiles.openfreemap.org/styles/liberty', thumbnail: THUMBNAIL },
+    { value: 'light', label: 'Light', basemap: 'https://tiles.openfreemap.org/styles/positron', thumbnail: THUMBNAIL, toned: true },
   ];
   readonly base = signal<string | null>('streets');
   readonly basemap = computed(() => basemapOf(this.basemaps, this.base()));
@@ -259,6 +289,7 @@ export class MapShellAppDemo {
     const place = this.place();
     if (!place) return;
     if (action === 'save') return this.toggle(place.id);
+    if (action === 'share') return void navigator.clipboard?.writeText(`${place.title}, ${place.address}`);
     this.stops.update(([from]) => [from, { id: place.id, name: place.title, position: place.position }]);
     this.panel.set('directions');
   }
@@ -288,7 +319,8 @@ export class MapShellAppDemo {
 - `[` folds the side panel, Escape leaves the panel focus is in (typing, modifiers, open menus and
   dialogs are left alone). A panel opened later takes focus on its title; closing it returns focus
   to what opened it.
-- The fold handle on the map's edge is a button with `aria-expanded`.
+- The fold handle on the map's edge is a button with `aria-expanded`; the panel slides, and does not with
+  `prefers-reduced-motion`.
 - The side panel and the inspector are named regions.
 
 ## API
@@ -322,9 +354,11 @@ panel opened gets the focus and closing it gives the focus back to what opened i
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
 | `railItemTemplate` | `TemplateRef<ShellRailItemContext> \| null` | - | `oxShellRailItem` as an input, for a wrapper that passes its own content on. |
 | `railLabel` | `string \| null` | - | The rail's accessible name (already translated). |
+| `railLabels` | `boolean` | `false` | The rail shows each item's label under its icon (never on a phone, which has no room for it). |
 | `sheet` | `"full" \| "half"` | `'half'` | How far up a phone's unfolded sheet reaches, `half` or `full`; two-way. Two-way: `[(sheet)]`. |
 | `sidebar` | `boolean` | `true` | Whether there is a side panel at all. |
 | `sidebarClosable` | `boolean` | `false` | The side panel shows a detail that has Close and that Escape closes (a place, a result), not a rail panel. |
+| `sidebarHeadTemplate` | `TemplateRef<SideSheetHeadContext> \| null` | - | `oxShellSidebarHead` as an input. |
 | `sidebarTitle` | `string \| null` | - | The side panel's title, already translated; by default the label of the open rail item. |
 | `sidebarView` | `string \| null` | - | What the side panel shows now when it is not the open rail panel (a detail's id); focus returns to what opened it when it changes back. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
@@ -345,6 +379,7 @@ Inside the element: `<ng-template oxShellRailItem let-context>`.
 | Name | Context | Description |
 |---|---|---|
 | `oxShellRailItem` | `ShellRailItemContext` | Draws what is in a rail button (an icon with your own look, an avatar) in place of the item's icon. The button, its name and keys stay the shell's. |
+| `oxShellSidebarHead` | `SideSheetHeadContext` | Draws the side panel's head in place of its title: a search box over what it finds, as on Google Maps. The title stays the panel's name. |
 
 ### OxMapCover
 
@@ -366,13 +401,17 @@ Selector: `ng-template[oxShellRailItem]` · Directive, standalone
 
 Draws what is in a rail button (an icon with your own look, an avatar) in place of the item's icon. The button, its name and keys stay the shell's.
 
+### OxShellSidebarHead
+
+Selector: `ng-template[oxShellSidebarHead]` · Directive, standalone
+
+Draws the side panel's head in place of its title: a search box over what it finds, as on Google Maps. The title stays the panel's name.
+
 ### Functions
 
 | Name | Signature | Description |
 |---|---|---|
 | `hasBadge` | `(badge: string \| number \| null \| undefined): boolean` | Whether a badge is worth drawing. |
-| `inMenu` | `(target: EventTarget \| null): boolean` | A key pressed in an open pop-up menu: the menu closes itself on Escape and the page must not also act. |
-| `isTyping` | `(target: EventTarget \| null): boolean` | A key pressed while typing (an input, a text area, an editable element) is not the page's. |
 | `mapCoverInset` | `(map: Element, scope?: ParentNode, margin?: number): MapInset` | What covers the map, as an inset to frame a camera clear of it: every element in `scope` marked `oxMapCover` counts on the edge it names, as deep as it reaches into `map`, plus `margin`. One that does not overlap the map (the desktop side panel, beside it) or is not drawn counts for nothing. |
 | `railPress` | `(panel: string \| null, folded: boolean, id: string): { readonly panel: string; readonly folded: boolean; }` | What pressing a rail icon does to the sheet: the open panel again folds or unfolds it, another opens it unfolded. |
 | `shellKey` | `(event: Pick<KeyboardEvent, "key" \| "defaultPrevented" \| "target" \| "ctrlKey" \| "metaKey" \| "altKey">): "fold" \| "escape" \| null` | What a key press means to the shell: `[` folds the side panel, Escape leaves a panel. Typing, modifiers and open menus mean nothing. |
@@ -475,8 +514,13 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxmapshell.border.color` | `--p-oxmapshell-border-color` | `{content.border.color}` | Border color of root |
 | `oxmapshell.focus.ring.color` | `--p-oxmapshell-focus-ring-color` | `{primary.color}` | Focus ring color of root |
 | `oxmapshell.rail.width` | `--p-oxmapshell-rail-width` | `2.75rem` | Width of rail |
+| `oxmapshell.rail.label.width` | `--p-oxmapshell-rail-label-width` | `5.25rem` | Label width of rail |
+| `oxmapshell.rail.label.font.size` | `--p-oxmapshell-rail-label-font-size` | `0.75rem` | Label font size of rail |
 | `oxmapshell.rail.padding` | `--p-oxmapshell-rail-padding` | `0.5rem 0` | Padding of rail |
 | `oxmapshell.rail.background` | `--p-oxmapshell-rail-background` | `{content.background}` | Background of rail |
+| `oxmapshell.rail.active.background` | `--p-oxmapshell-rail-active-background` | `{highlight.background}` | Active background of rail |
+| `oxmapshell.rail.active.color` | `--p-oxmapshell-rail-active-color` | `{highlight.color}` | Active color of rail |
+| `oxmapshell.sidebar.width` | `--p-oxmapshell-sidebar-width` | `23rem` | Width of sidebar |
 | `oxmapshell.badge.background` | `--p-oxmapshell-badge-background` | `{primary.color}` | Background of badge |
 | `oxmapshell.badge.color` | `--p-oxmapshell-badge-color` | `{primary.contrast.color}` | Color of badge |
 | `oxmapshell.badge.font.size` | `--p-oxmapshell-badge-font-size` | `0.625rem` | Font size of badge |
@@ -488,6 +532,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxmapshell.edge.background` | `--p-oxmapshell-edge-background` | `{content.background}` | Background of edge |
 | `oxmapshell.edge.color` | `--p-oxmapshell-edge-color` | `{text.muted.color}` | Color of edge |
 | `oxmapshell.edge.hover.color` | `--p-oxmapshell-edge-hover-color` | `{primary.color}` | Hover color of edge |
+| `oxmapshell.edge.duration` | `--p-oxmapshell-edge-duration` | `0.25s` | Duration of edge |
 | `oxmapshell.status.padding` | `--p-oxmapshell-status-padding` | `0.25rem 0.75rem` | Padding of status |
 | `oxmapshell.status.gap` | `--p-oxmapshell-status-gap` | `1rem` | Gap of status |
 | `oxmapshell.status.font.size` | `--p-oxmapshell-status-font-size` | `0.8125rem` | Font size of status |

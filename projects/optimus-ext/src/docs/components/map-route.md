@@ -269,7 +269,7 @@ screen readers (the arrow keys move a stop that can be dragged).
 | `legHover` | `boolean` | `true` | The pointer over a leg, the stretch between two stops, highlights it. |
 | `numbered` | `boolean` | `true` | Numbers on the stops' discs (an `icon` of a stop replaces its number). |
 | `progress` | `number \| null` | - | How far along the chosen route it is: the part behind is drawn paler. `null` for none. |
-| `progressUnit` | `"metres" \| "fraction"` | `'fraction'` | Whether `progress` is a share of the route (0 to 1) or metres along it. |
+| `progressUnit` | `"fraction" \| "metres"` | `'fraction'` | Whether `progress` is a share of the route (0 to 1) or metres along it. |
 | `pt` | `MapRoutePassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
 | `rank` | `number \| undefined` | - | Its place in the slot: lower is further down. |

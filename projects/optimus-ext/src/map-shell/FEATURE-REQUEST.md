@@ -26,6 +26,7 @@ It is layout and behaviour only: no map library, no router, no store.
 |---|---|---|---|
 | `items` | `{ id, label, icon, badge?, disabled?, foot?, panel? }[]` | `[]` | The rail's icons; `foot` puts one at the bottom, `panel: false` makes it a command |
 | `panel` | `string \| null` | `null` | Two-way: the open rail panel |
+| `railLabels` | `boolean` | `false` | Each item's label under its icon, not on a phone |
 | `folded` | `boolean` | `false` | Two-way: the side panel is folded (a phone's sheet rests at its title) |
 | `sheet` | `'half' \| 'full'` | `'half'` | Two-way: how far up a phone's unfolded sheet reaches |
 | `inspectorOpen` | `boolean` | `false` | Two-way: the inspector on the right |
@@ -39,13 +40,14 @@ It is layout and behaviour only: no map library, no router, no store.
 sheet; also the CSS variable `--ox-shell-bottom`).
 **Content:** `oxShellSidebar`, `oxShellInspector`, `oxShellTop` (floats at the top of the map) and
 `oxShellStatus` as attributes on the projected element; everything else is the map.
-**Templates:** `oxShellRailItem` (what is in a rail button), also as `railItemTemplate`.
+**Templates:** `oxShellRailItem` (what is in a rail button), also as `railItemTemplate`; `oxShellSidebarHead` (the side
+panel's head in place of its title, such as a search box), also as `sidebarHeadTemplate`.
 **Directive:** `oxMapCover="top|right|bottom|left"` marks what floats over the map. `coverInset(margin)`
 (or `mapCoverInset(map, scope, margin)`) gives the inset those elements leave free, to frame a camera clear of them.
 **Methods:** `open(id)`, `coverInset()`. **Signal:** `isPhone`.
 **Pure, exported:** `railPress`, `shellKey`, `isTyping`, `inMenu`, `hasBadge`, `mapCoverInset`; `ShellFocus`.
 **Pass-through sections:** `host`, `root`, `body`, `rail`, `railGroup`, `railItem`, `badge`, `map`, `top`, `edge`, `status`.
-**Tokens:** `oxmapshell.*`: `root`, `rail`, `badge`, `top`, `edge`, `status`. The panels are
+**Tokens:** `oxmapshell.*`: `root`, `rail`, `sidebar` (its width), `badge`, `top`, `edge` (and the `duration` of the folding), `status`. The panels are
 `ox-side-sheet` (`oxsidesheet.*`, its own feature request).
 **Translation:** `aria.oxMapShellRail|Fold|Unfold`.
 
@@ -56,7 +58,8 @@ sheet; also the CSS variable `--ox-shell-bottom`).
 - `[` folds the side panel, Escape leaves the panel focus is in (typing, modifiers, open menus and
   dialogs are left alone). A panel opened later takes focus on its title; closing it returns focus
   to what opened it.
-- The fold handle on the map's edge is a button with `aria-expanded`.
+- The fold handle on the map's edge is a button with `aria-expanded`; the panel slides, and does not with
+  `prefers-reduced-motion`.
 - The side panel and the inspector are named regions.
 
 ## Presets

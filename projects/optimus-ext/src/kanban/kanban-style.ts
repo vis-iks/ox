@@ -68,6 +68,8 @@ const style = `
   .ox-kanban-column-collapsed { flex-basis: dt('oxkanban.column.collapsedWidth'); }
   .ox-kanban-column-collapsed .ox-kanban-header { flex-direction: column; align-items: center; }
   .ox-kanban-column-collapsed .ox-kanban-title { writing-mode: vertical-rl; }
+  /* The icon font sets 1rem on the icon itself. */
+  .ox-kanban-limit > .pi { font-size: inherit; }
   .ox-kanban-column-collapsed .ox-kanban-limit { font-size: 0; }
   .ox-kanban-column-collapsed .ox-kanban-limit .pi { font-size: 0.75rem; }
   .ox-kanban-list {

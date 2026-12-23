@@ -111,10 +111,9 @@ describe('OxVideoPlayer', () => {
     expect(host.playing()).toBe(true);
     // The simulated playhead runs on the frame clock and reaches the end by itself.
     host.time.set(41.99);
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await vi.waitFor(() => expect(host.ended).toBe(1));
     await fixture.whenStable();
     expect(host.playing()).toBe(false);
-    expect(host.ended).toBe(1);
   });
 
   it('listens on the whole page with hotkeys, but not while typing or on the bar', async () => {

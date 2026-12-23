@@ -145,6 +145,4 @@ type SelectButtonCollapse = 'auto' | 'always' | 'never';
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxcollapsibleselectbutton.select.extra.width` | `--p-oxcollapsibleselectbutton-select-extra-width` | `2.25rem` | Extra width of select |
-| `oxcollapsibleselectbutton.select.label.padding` | `--p-oxcollapsibleselectbutton-select-label-padding` | `0 0 0 0.5rem` | Label padding of select |
-| `oxcollapsibleselectbutton.select.dropdown.width` | `--p-oxcollapsibleselectbutton-select-dropdown-width` | `1.5rem` | Dropdown width of select |
+| `oxcollapsibleselectbutton.select.extra.width` | `--p-oxcollapsibleselectbutton-select-extra-width` | `calc({form.field.padding.x} + 2.5rem + 2px)` | Extra width of select |

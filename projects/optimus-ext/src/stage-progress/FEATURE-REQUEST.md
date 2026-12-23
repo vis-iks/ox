@@ -26,7 +26,7 @@ order-status screen.
 | `mode` | `'compact' \| 'expanded'` | `'compact'` | One row, or a vertical list with details |
 | `selectable` | `boolean` | `false` | Each stage is a button that sets `selectedId` |
 | `selectedId` | `string \| null` | `null` | Two-way |
-| `showSummary` | `boolean` | `true` | The line above: "Stage 2 of 4: Rollout — Running" |
+| `showSummary` | `boolean` | `false` | The line above: "Stage 2 of 4: Rollout, Running". A compact row narrower than 26rem always shows it, in place of its labels |
 | `icons` | `Partial<Record<StageStatus, string>>` | `{}` | Icon classes over the default ones |
 | `formatDuration` | `(ms) => string` | `1m 24s` | |
 | `ariaLabel` | `string \| null` | translation | The list's name |
@@ -37,17 +37,17 @@ also as the inputs `markerTemplate` and `contentTemplate`, for a wrapper.
 **Pure, exported:** `stageSummary(stages)`, `stageDuration(ms)`.
 **Pass-through sections:** `host`, `root`, `summary`, `list`, `stage`, `step`, `marker`, `content`,
 `label`, `meta`, `retry`, `detail`.
-**Tokens:** `oxstageprogress.*`: `summary`, `step`, `row`, `marker`, `connector`, `label`, `meta`,
-`retry` and one colour per status.
+**Tokens:** `oxstageprogress.*`: `summary`, `step`, `row`, `marker`, `connector`, `label`, `meta`
+and one colour per status.
 **Translation:** `oxStageProgressPending|Running|Succeeded|Failed|Skipped|Summary|Attempt`, and
 `aria.oxStageProgressLabel`.
 
 ## Accessibility
 
 - An ordered list with a name; the stage that matters now is `aria-current="step"`.
-- The status is always a word beside the icon and colour.
+- The status is always a word. A done stage with a duration shows the duration and has the word for a screen reader; its check says it on screen.
 - Stages are buttons with `aria-pressed` only when `selectable`.
-- The spinning icon stands still with `prefers-reduced-motion`.
+- The turning ring of a running stage stands still with `prefers-reduced-motion`.
 
 ## Presets
 

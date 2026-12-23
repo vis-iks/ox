@@ -1,5 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideOptimus } from '@openng/optimus-ui/config';
+import Aura from '@openng/optimus-ui-themes/aura';
 import { OxShortcuts, OxShortcutsList, OxShortcutsRow, OxShortcutsTrigger } from './shortcuts';
 import { isLongList, shortcutKeyLabel, shortcutSections, shortcutText, type Shortcut } from './shortcuts-model';
 
@@ -39,6 +41,15 @@ class Host {
   readonly picked: string[] = [];
 }
 
+/** A button in the middle of the window, with far more shortcuts than fit on either side. */
+@Component({
+  imports: [OxShortcuts],
+  template: `<ox-shortcuts style="position: fixed; top: 50vh; left: 1rem" [shortcuts]="shortcuts" />`,
+})
+class CrowdedHost {
+  readonly shortcuts: readonly Shortcut[] = Array.from({ length: 200 }, (_, index) => ({ keys: ['x'], label: `Thing ${index}` }));
+}
+
 const press = (target: EventTarget, init: KeyboardEventInit = {}): void => {
   target.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true, cancelable: true, ...init }));
 };
@@ -70,6 +81,32 @@ describe('OxShortcuts', () => {
     press(document.body);
     // The panel leaves with an animation.
     await vi.waitFor(() => expect(document.querySelector('.ox-shortcuts-panel')).toBeNull());
+  });
+
+  it('says that it opens a dialog, and whether that is open', async () => {
+    const { root, opened } = await setup();
+    const button = root.querySelector('button')!;
+    expect([button.getAttribute('aria-haspopup'), button.getAttribute('aria-expanded')]).toEqual(['dialog', 'false']);
+    button.click();
+    await opened();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('keeps the panel beside the button when neither side has room for all of it', async () => {
+    TestBed.resetTestingModule().configureTestingModule({ providers: [provideOptimus({ theme: { preset: Aura } })] });
+    const fixture = TestBed.createComponent(CrowdedHost);
+    document.body.append(fixture.nativeElement);
+    await fixture.whenStable();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    button.click();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const panel = document.querySelector('.p-popover')!.getBoundingClientRect();
+    const trigger = button.getBoundingClientRect();
+    expect(panel.top >= trigger.bottom || panel.bottom <= trigger.top).toBe(true);
+    expect(panel.top).toBeGreaterThanOrEqual(0);
+    expect(panel.bottom).toBeLessThanOrEqual(window.innerHeight);
+    fixture.destroy();
   });
 
   it('ignores ? while typing, under a modifier, under a dialog and when turned off', async () => {

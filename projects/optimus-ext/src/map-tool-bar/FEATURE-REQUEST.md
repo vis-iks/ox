@@ -23,7 +23,7 @@ Any map where the viewer draws or measures: a route editor, a geofence, a measur
 |---|---|---|---|
 | `title` | `string` | `''` | The tool's name; also the toolbar's accessible name |
 | `icon` | `string \| null` | `null` | A PrimeIcons class (`pi-pencil`) before the name |
-| `hint` | `string \| null` | `null` | One line of what to do next, in a polite live region |
+| `hint` | `string \| null` | `null` | What to do next, under the name, in a polite live region |
 | `position` | `'none' \| 'top-center' \| 'bottom-center'` | `'none'` | Floating inside the map, or placed by its parent (`oxCorner="top"`) |
 | `cancelable` | `boolean` | `false` | Something is being drawn: Cancel shows, Esc cancels it and Enter finishes it |
 | `history` | `boolean` | `false` | Shows undo and redo |
@@ -39,8 +39,8 @@ The content of the element is the tool's options; `<span class="ox-map-tool-bar-
 
 **Templates:** `oxMapToolBarTitle` (`title`, `icon`), `oxMapToolBarHint` (the text).
 **Pure, exported:** `toolBarKeyAction(event, state)`, `isTyping`, `isPressable`, `dialogOpen`.
-**Pass-through sections:** `host`, `root`, `card`, `row`, `icon`, `title`, `options`, `history`, `actions`, `button`, `hint`.
-**Tokens:** `oxmaptoolbar.*`: `card`, `row`, `icon`, `title`, `button`, `hint`.
+**Pass-through sections:** `host`, `root`, `card`, `row`, `icon`, `heading`, `title`, `options`, `history`, `actions`, `button`, `hint`.
+**Tokens:** `oxmaptoolbar.*`: `card`, `row`, `heading`, `icon`, `title`, `button`, `hint`.
 **Translation:** `oxMapToolBar{Undo,Redo,Cancel,Done}Hint` (and `FinishHint`) for the tooltips, `aria.oxMapToolBar{Undo,Redo,Cancel,Done}` for the names.
 
 ## Accessibility

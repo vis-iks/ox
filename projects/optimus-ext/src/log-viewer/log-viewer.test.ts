@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Optimus, provideOptimus } from '@openng/optimus-ui/config';
-import Aura from '@openng/optimus-ui-themes/aura';
+import { Optimus } from '@openng/optimus-ui/config';
 import { OxLogLine, OxLogMessage, OxLogViewer, OxLogState } from './log-viewer';
-import { type LogLevel, type LogViewerColumn, type LogViewerEntry, filterLogEntries, formatLogTime, highlightSegments, logFilterOptions, logGridTemplate, matchesQuery, moveSelection, newestAt, sortLogEntries } from './log-viewer-model';
+import { logSegments, parseAnsi, stripAnsi } from './log-viewer-ansi';
+import { highlightSegments, matchesQuery } from './log-viewer-text';
+import { type LogLevel, type LogViewerColumn, type LogViewerEntry, filterLogEntries, formatLogTime, logFilterOptions, logGridTemplate, moveSelection } from './log-viewer-model';
 
 interface Line extends LogViewerEntry {
   readonly service: string;
@@ -29,6 +30,7 @@ describe('log viewer model', () => {
 
   it('writes a time with milliseconds in a zone and leaves other text alone', () => {
     expect(formatLogTime('2026-10-10T09:42:03.250Z', 'en-GB', 'UTC')).toBe('09:42:03.250');
+    expect(formatLogTime('2026-10-10T09:42:03Z', 'en-GB', 'UTC')).toBe('09:42:03');
     expect(formatLogTime('not a time')).toBe('not a time');
   });
 
@@ -39,18 +41,6 @@ describe('log viewer model', () => {
     expect(moveSelection('Home', 3, 5, 3)).toBe(0);
     expect(moveSelection('x', 3, 5, 3)).toBeNull();
     expect(moveSelection('ArrowDown', -1, 0, 3)).toBeNull();
-  });
-
-  it('sorts by a column, a level by how severe it is, and time by the order the lines came in', () => {
-    const took: LogViewerColumn = { id: 'took', label: 'Took', value: (entry) => `${Number(entry.id.slice(1)) * 7 % 10} ms`, sortValue: (entry) => (Number(entry.id.slice(1)) * 7) % 10 };
-    const five = lines(5);
-    const ids = (field: string | null, order: 1 | -1) => sortLogEntries(five, [...COLUMNS, took], field, order).map((entry) => entry.id).join(' ');
-    expect(sortLogEntries(five, COLUMNS, null, 1)).toBe(five);
-    expect(ids('time', -1)).toBe('l4 l3 l2 l1 l0');
-    expect(ids('level', -1)).toBe('l2 l1 l4 l0 l3');
-    expect(ids('service', 1)).toBe('l0 l2 l4 l1 l3');
-    expect(ids('took', 1)).toBe('l0 l3 l2 l1 l4'.split(' ').sort((a, b) => ((Number(a.slice(1)) * 7) % 10) - ((Number(b.slice(1)) * 7) % 10)).join(' '));
-    expect([newestAt(null, 1), newestAt('time', 1), newestAt('time', -1), newestAt('level', 1)]).toEqual(['end', 'end', 'start', null]);
   });
 
   it('filters by values and text, and counts each value under the other filters', () => {
@@ -68,7 +58,61 @@ describe('log viewer model', () => {
 
   it('lays the columns out, the level small when compact', () => {
     expect(logGridTemplate([{ id: 'a', label: 'A', value: () => '', width: '5rem' }], false)).toBe('6.75rem 4.75rem 5rem minmax(0, 1fr)');
+    expect(logGridTemplate([], false, { time: false, level: false })).toBe('minmax(0, 1fr)');
+    expect(logGridTemplate([], false, { time: true, level: false, short: true })).toBe('4.75rem minmax(0, 1fr)');
     expect(logGridTemplate([], true)).toBe('6.75rem 1.25rem minmax(0, 1fr)');
+  });
+});
+
+describe('ANSI colours', () => {
+  it('returns plain text as one unstyled span', () => {
+    expect(parseAnsi('npm ci')).toEqual([{ text: 'npm ci', color: null, bold: false, dim: false, italic: false, underline: false }]);
+  });
+
+  it('applies colours and resets', () => {
+    expect(parseAnsi('\u001b[31merror\u001b[0m: build failed').map((span) => [span.text, span.color])).toEqual([
+      ['error', 'red'],
+      [': build failed', null],
+    ]);
+  });
+
+  it('combines codes in one sequence and maps bright colours to the base colour', () => {
+    expect(parseAnsi('\u001b[1;92mPASS\u001b[22;39m')[0]).toMatchObject({ text: 'PASS', color: 'green', bold: true });
+  });
+
+  it('treats an empty sequence as a reset and drops non-SGR escapes', () => {
+    expect(parseAnsi('\u001b[33mwarn\u001b[m ok\u001b[2K').map((span) => [span.text, span.color])).toEqual([
+      ['warn', 'yellow'],
+      [' ok', null],
+    ]);
+  });
+
+  it('keeps dim and underline, and turns them off with 22 and 24', () => {
+    expect(parseAnsi('\u001b[2;4ma\u001b[22mb\u001b[24mc').map((span) => [span.text, span.dim, span.underline])).toEqual([
+      ['a', true, true],
+      ['b', false, true],
+      ['c', false, false],
+    ]);
+  });
+
+  it('merges adjacent text in the same style, and strips every escape', () => {
+    expect(parseAnsi('\u001b[36ma\u001b[36mb')).toHaveLength(1);
+    expect(stripAnsi('\u001b[1;31mfail\u001b[0m here\u001b[2K')).toBe('fail here');
+  });
+
+  it('marks a match that runs over a change of colour', () => {
+    const pieces = logSegments('\u001b[31mFAIL\u001b[0m cart.spec', 'l cart').map(({ text, match, style }) => [text, match, style?.color ?? null]);
+    expect(pieces).toEqual([
+      ['FAI', false, 'red'],
+      ['L', true, 'red'],
+      [' cart', true, null],
+      ['.spec', false, null],
+    ]);
+    expect(logSegments('plain', '')).toEqual([{ text: 'plain', match: false }]);
+  });
+
+  it('searches the text without its codes', () => {
+    expect(filterLogEntries([{ id: 'a', message: '\u001b[31mFA\u001b[1mIL\u001b[0m' }], [], {}, 'fail')).toHaveLength(1);
   });
 });
 
@@ -131,6 +175,34 @@ describe('OxLogViewer', () => {
     return fixture;
   }
 
+  it('leaves out the time and the level when no line has one, colours the output and can do without headings', async () => {
+    const fixture = await render({ entries: [{ id: 'a', message: '\u001b[31mFAIL\u001b[0m cart' }], showHeadings: false });
+    const host = fixture.nativeElement as HTMLElement;
+    const row = host.querySelector('.ox-log-viewer-entry')!;
+    expect(row.querySelectorAll('[role="gridcell"]')).toHaveLength(1);
+    expect(row.querySelector('.ox-log-viewer-ansi-red')?.textContent).toBe('FAIL');
+    expect(row.getAttribute('aria-rowindex')).toBe('1');
+    expect(host.querySelector('[role="columnheader"]')).toBeNull();
+    expect(host.querySelector('[role="grid"]')?.getAttribute('aria-colcount')).toBe('1');
+    fixture.destroy();
+  });
+
+  it('shows its lines once it is no longer hidden', async () => {
+    const box = document.createElement('div');
+    box.style.display = 'none';
+    document.body.append(box);
+    const fixture = TestBed.createComponent(OxLogViewer);
+    box.append(fixture.nativeElement);
+    fixture.componentRef.setInput('entries', lines(5));
+    fixture.componentRef.setInput('height', '12rem');
+    fixture.autoDetectChanges();
+    await wait(50);
+    box.style.display = '';
+    await vi.waitFor(() => expect((fixture.nativeElement as HTMLElement).querySelectorAll('.ox-log-viewer-entry')).toHaveLength(5));
+    fixture.destroy();
+    box.remove();
+  });
+
   it('is a grid of lines with a level icon and word, a column of your own and the search marked', async () => {
     const fixture = await render({ columns: COLUMNS, search: 'timeout', formatTime: () => 'T', pt: { root: { 'data-x': 'y' } } });
     const host = fixture.nativeElement as HTMLElement;
@@ -187,6 +259,13 @@ describe('OxLogViewer', () => {
     fixture.componentRef.setInput('entries', lines(205));
     fixture.detectChanges();
     expect(host.querySelector('.ox-log-viewer-jump')?.textContent).toContain('5 new');
+    // A filter of the page takes the line away it paused at: it counts on from what is left.
+    fixture.componentRef.setInput('entries', lines(150));
+    fixture.detectChanges();
+    expect(host.querySelector('.ox-log-viewer-jump')).toBeNull();
+    fixture.componentRef.setInput('entries', lines(152));
+    fixture.detectChanges();
+    expect(host.querySelector('.ox-log-viewer-jump')?.textContent).toContain('2 new');
     fixture.destroy();
   });
 
@@ -250,84 +329,5 @@ describe('OxLogViewer', () => {
     expect(host.querySelector('[role="status"]')?.textContent).not.toBe(before);
     expect(host.querySelector('.ox-log-viewer-bar')).not.toBeNull();
     fixture.destroy();
-  });
-});
-
-@Component({
-  imports: [OxLogViewer],
-  template: `<ox-log-viewer [entries]="entries()" [columns]="columns" sortable filterable height="12rem" [(sortField)]="field" [(sortOrder)]="order" [(filters)]="filters" [(follow)]="follow" />`,
-})
-class TableHost {
-  readonly entries = signal(lines(90));
-  readonly columns = COLUMNS;
-  readonly field = signal<string | null>(null);
-  readonly order = signal<1 | -1>(1);
-  readonly filters = signal<Readonly<Record<string, readonly string[]>>>({});
-  readonly follow = signal(true);
-}
-
-describe('log viewer as a table', () => {
-  async function render() {
-    TestBed.resetTestingModule().configureTestingModule({ providers: [provideOptimus({ theme: { preset: Aura } })] });
-    const fixture = TestBed.createComponent(TableHost);
-    fixture.autoDetectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    el.style.cssText = 'display: block; width: 900px';
-    await wait(120);
-    const heading = (text: string) => [...el.querySelectorAll<HTMLElement>('[role=columnheader]')].find((h) => h.textContent?.includes(text))!;
-    const click = async (target: Element | null | undefined) => {
-      (target as HTMLElement).click();
-      await wait(80);
-    };
-    return { fixture, host: fixture.componentInstance, el, heading, click, status: () => el.querySelector('[role=status]')?.textContent?.trim(), viewport: el.querySelector('.ox-log-viewer-viewport') as HTMLElement };
-  }
-
-  it('sorts a heading up, down and back, and says so', async () => {
-    const { host, el, heading, click, status } = await render();
-    const level = () => heading('Level');
-    expect(heading('Time').getAttribute('aria-sort')).toBe('ascending');
-    await click(level().querySelector('button'));
-    expect([host.field(), host.order(), level().getAttribute('aria-sort'), heading('Time').getAttribute('aria-sort')]).toEqual(['level', 1, 'ascending', null]);
-    expect(status()).toBe('90 entries');
-    await click(level().querySelector('button'));
-    expect([host.order(), level().getAttribute('aria-sort')]).toEqual([-1, 'descending']);
-    expect(el.querySelector('[data-log-index="0"]')?.textContent).toContain('Error');
-    await click(level().querySelector('button'));
-    expect([host.field(), host.order()]).toEqual([null, 1]);
-  });
-
-  it('filters by the values picked in the panel, keeps its height, and clears', async () => {
-    const { host, el, click, status } = await render();
-    const height = el.getBoundingClientRect().height;
-    await click(el.querySelector('[data-filter=level]'));
-    await vi.waitFor(() => expect(document.querySelectorAll('.ox-log-viewer-panel [role=option]').length).toBe(3));
-    await click([...document.querySelectorAll('.ox-log-viewer-panel [role=option]')].find((o) => o.textContent?.includes('Warn')));
-    expect(host.filters()).toEqual({ level: ['warn'] });
-    expect(status()).toContain('30 of 90');
-    expect(el.querySelector('[data-filter=level]')?.getAttribute('aria-label')).toContain('1');
-    host.filters.set({ service: ['gone'] });
-    await wait(80);
-    expect(el.querySelector('.ox-log-viewer-empty')?.textContent).toContain('match');
-    expect(el.getBoundingClientRect().height).toBe(height);
-    await click(el.querySelector('.ox-log-viewer-clear button'));
-    expect(host.filters()).toEqual({});
-    expect(status()).toContain('90 entries');
-  });
-
-  it('opens at the newest line, and follows it on top when the newest come first', async () => {
-    const { host, viewport, el } = await render();
-    expect(host.follow()).toBe(true);
-    expect(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop).toBeLessThan(2);
-    host.field.set('time');
-    host.order.set(-1);
-    await wait(120);
-    expect([viewport.scrollTop, host.follow()]).toEqual([0, true]);
-    viewport.scrollTop = 560;
-    await wait(120);
-    expect(host.follow()).toBe(false);
-    host.entries.set(lines(95));
-    await wait(150);
-    expect(viewport.scrollTop).toBe(560 + 5 * (el.querySelector('[data-log-index]') as HTMLElement).offsetHeight);
-    expect(el.querySelector('.ox-log-viewer-jump')?.textContent).toContain('5');
   });
 });

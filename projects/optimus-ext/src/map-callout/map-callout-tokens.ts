@@ -1,14 +1,14 @@
-/** Design tokens of `ox-map-callout` (`components.oxmapcallout` in a preset), from semantic tokens only. */
+/** Design tokens of `ox-map-callout` (`components.oxmapcallout` in a preset): those of Optimus's popover. */
 export const mapCalloutTokens = {
   root: {
-    background: '{content.background}',
-    color: '{text.color}',
-    borderColor: '{content.border.color}',
-    borderRadius: '{content.border.radius}',
+    background: '{overlay.popover.background}',
+    color: '{overlay.popover.color}',
+    borderColor: '{overlay.popover.border.color}',
+    borderRadius: '{overlay.popover.border.radius}',
     shadow: '{overlay.popover.shadow}',
-    fontSize: '0.8125rem',
-    accentColor: '{primary.color}',
-    accentWidth: '3px',
+    maxWidth: '18rem',
   },
-  body: { padding: '0.5rem 0.75rem' },
+  body: { padding: '{overlay.popover.padding}' },
+  accent: { color: '{primary.color}', width: '2px' },
+  bubble: { borderRadius: '1rem' },
 };

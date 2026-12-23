@@ -41,8 +41,28 @@ Ctrl+Z and Ctrl+Shift+Z (or Y) undo and redo; Escape clears, undoable.
 **Pure, exported:** `addPoint`, `movePoint`, `removePoint`, `withKind`, `measureLegs`,
 `measureTotals`, `measureHistory`, `legFeatures`, `drawFeatures`, `labelMinZoom`; the type `MeasureControl`.
 **Maths in `geo`:** `lineLength`, `ringArea`, `formatDistance`, `formatArea`.
-**Optional part:** `ox-map-measure-panel` (`optimus-ext/map-measure-panel`), the list of legs.
 **Tokens:** the drawing uses `--p-*` colours through `color`; the panel has `oxmapmeasurepanel.*`.
+
+### The panel
+
+`<ox-map-measure-panel>` (class `OxMapMeasurePanel`) is an element of its own, so it can stand beside the map, in a
+sidebar or in a corner of the map. Without it, `ox-map-measure` is only the drawing.
+
+| Input | Type | Default | What |
+|---|---|---|---|
+| `measure` | `MeasureControl \| null` | `null` | `ox-map-measure` (a template variable), or anything with its shape; without it the panel only shows `value` |
+| `value`, `line` | `MeasureValue`, `[lng, lat][] \| null` | empty, `null` | What to show when there is no `measure` |
+| `locale` | `string` | browser | Language of the lengths and areas |
+
+It shows the total (an area with its perimeter) and under it the points on a line, as on the map, with
+the length of the leg to each: pointing at a row highlights its leg on the map, × removes the point.
+Over them are Line or Area, undo, redo and clear. Until there is something to measure it says what to
+click. In a corner of the map it is a card.
+**Pass-through sections:** `host`, `root`, `header`, `kind`, `points`, `row`, `marker`, `text`, `length`,
+`remove`, `hint`, `totals`, `total`, `actions`, `button`.
+**Tokens:** `oxmapmeasurepanel.*`: `root`, `card`, `button`, `totals`, `row`, `marker`, `hint`.
+**Translation:** `oxMapMeasurePanelLine|Area|Start|Point|Length|Perimeter|Size|HintLine|HintArea|HintMoreLine|HintMoreArea`
+and `aria.oxMapMeasurePanelKind|Points|Undo|Redo|Clear|Remove`.
 
 ## Accessibility
 
@@ -50,6 +70,8 @@ Ctrl+Z and Ctrl+Shift+Z (or Y) undo and redo; Escape clears, undoable.
   anywhere with `globalKeys`, and typing is left alone.
 - What the canvas shows is also in the page: the panel lists every leg and the totals, and says
   what to do next.
+- The points in the panel are an ordered list with a name; every button has an accessible name, and × names its
+  point (`Remove point 2`). The kind is a select button with a name; the hint is plain text, not a toast.
 - Dragging has the list's remove and undo as its alternative; a point cannot be moved without a pointer, but
   `value` is two-way, so an app can offer coordinates fields.
 
@@ -59,7 +81,7 @@ Aura, Lara, Nora and Material, light and dark: colours are resolved from the the
 
 ## Demo
 
-- `demos/map-measure.ts`; tests on a real map in headless Chromium: `map-measure.test.ts`.
+- `demos/map-measure.ts`; tests on a real map in headless Chromium: `map-measure.test.ts`, `map-measure-panel.test.ts`.
 
 ## Open questions for the maintainers
 

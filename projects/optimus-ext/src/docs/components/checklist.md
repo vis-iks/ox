@@ -67,7 +67,7 @@ export class ChecklistBasicDemo extends ChecklistDemoBase {}
 
 ## Read only, flat
 
-`editable` off hides the add field and the actions; `subtasks` off for a flat list.
+`editable` off leaves only the ticking; items without a `parentId` make a flat list.
 
 ```typescript
 import { Component } from '@angular/core';
@@ -93,7 +93,7 @@ export class ChecklistReadOnlyDemo {
 
 ## Template
 
-`oxChecklistItem` draws an item's text and `oxChecklistMeta` the line under it, with the due date already in words. The checkbox, the grip and the actions stay the checklist's.
+`oxChecklistItem` draws an item's text and `oxChecklistMeta` the end of its line, with the due date already in words. The checkbox, the grip and the actions stay the checklist's.
 
 ```typescript
 import { Component, signal } from '@angular/core';
@@ -135,7 +135,7 @@ abstract class ChecklistDemoBase {
   template: `
     <ox-checklist [items]="items()" today="2026-04-15" (onToggle)="toggle($event)" (onAdd)="add($event)" (onRemove)="remove($event)" (onRename)="rename($event)" (onReorder)="reorder($event)">
       <ng-template oxChecklistItem let-item let-id="inputId" let-rename="rename">
-        <label [for]="id" (dblclick)="rename()"><strong>{{ item.text }}</strong></label>
+        <label [for]="id" (dblclick)="rename()" style="font-weight: 500">{{ item.text }}</label>
       </ng-template>
       <ng-template oxChecklistMeta let-item let-state="dueState" let-text="dueText">
         @if (text) {
@@ -157,7 +157,8 @@ export class ChecklistTemplateDemo extends ChecklistDemoBase {}
   and Alt+End to the ends); the move is announced ("Build moved to place 1 of 3"); focus stays on it.
 - Renaming opens a field named after the item; Enter saves, Escape cancels, leaving the field saves.
 - Overdue is a word ("Overdue · Apr 10") with an icon, never colour alone.
-- The actions show fully on hover and on focus; they are always in the tab order.
+- The actions show on hover and on focus, and always on a touch screen; they are always in the tab order.
+- *Add a subtask* moves focus to its field; Escape closes it.
 - Transitions stop with `prefers-reduced-motion`.
 
 ## API
@@ -177,7 +178,7 @@ and the parent changes the list. An item's text and the line under it are slots.
 |---|---|---|---|
 | `ariaLabel` | `string \| null` | - | The list's accessible name (already translated); the default from the translation when `null`. |
 | `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
-| `editable` | `boolean` | `true` | Show the add field, the actions and renaming. |
+| `editable` | `boolean` | `true` | Show the add field and the actions, and allow renaming and reordering; off, items can only be ticked. |
 | `emptyText` | `string \| null` | - | What an empty list says, already translated; the default from the translation when `null`. |
 | `items` | `readonly T[]` | `[]` | The items, flat: a subtask names its `parentId` (one level deep). |
 | `itemTemplate` | `TemplateRef<ChecklistItemContext> \| null` | - | `oxChecklistItem` as an input, for a wrapper that passes its own content on. |
@@ -373,6 +374,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `actions` | `Record<string, unknown>` | Used to pass attributes to the actions's DOM element. |
 | `empty` | `Record<string, unknown>` | Used to pass attributes to the empty's DOM element. |
 | `add` | `Record<string, unknown>` | Used to pass attributes to the add's DOM element. |
+| `addIcon` | `Record<string, unknown>` | Used to pass attributes to the add icon's DOM element. |
 | `input` | `Record<string, unknown>` | Used to pass attributes to the input's DOM element. |
 | `help` | `Record<string, unknown>` | Used to pass attributes to the help's DOM element. |
 
@@ -383,6 +385,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | Class | Description |
 |---|---|
 | `ox-checklist` | Class name of the root element |
+| `ox-checklist-editable` | Class name of the editable element |
 | `ox-checklist-progress` | Class name of the progress element |
 | `ox-checklist-progress-text` | Class name of the progress text element |
 | `ox-checklist-bar` | Class name of the bar element |
@@ -399,39 +402,47 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-checklist-actions` | Class name of the actions element |
 | `ox-checklist-empty` | Class name of the empty element |
 | `ox-checklist-add` | Class name of the add element |
+| `ox-checklist-add-icon` | Class name of the add icon element |
 | `ox-checklist-input` | Class name of the input element |
 
 ### Design Tokens
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxchecklist.gap` | `--p-oxchecklist-gap` | `0.5rem` | Gap of root |
+| `oxchecklist.transition.duration` | `--p-oxchecklist-transition-duration` | `{transition.duration}` | Transition duration of root |
 | `oxchecklist.progress.gap` | `--p-oxchecklist-progress-gap` | `0.75rem` | Gap of progress |
 | `oxchecklist.progress.color` | `--p-oxchecklist-progress-color` | `{text.muted.color}` | Color of progress |
-| `oxchecklist.progress.font.size` | `--p-oxchecklist-progress-font-size` | `0.75rem` | Font size of progress |
+| `oxchecklist.progress.font.size` | `--p-oxchecklist-progress-font-size` | `0.875rem` | Font size of progress |
 | `oxchecklist.progress.bar.height` | `--p-oxchecklist-progress-bar-height` | `0.375rem` | Bar height of progress |
+| `oxchecklist.progress.margin.bottom` | `--p-oxchecklist-progress-margin-bottom` | `0.5rem` | Margin bottom of progress |
+| `oxchecklist.list.gap` | `--p-oxchecklist-list-gap` | `{list.gap}` | Gap of list |
 | `oxchecklist.sub.indent` | `--p-oxchecklist-sub-indent` | `1.75rem` | Indent of sub |
-| `oxchecklist.sub.padding.left` | `--p-oxchecklist-sub-padding-left` | `0.375rem` | Padding left of sub |
-| `oxchecklist.sub.border.color` | `--p-oxchecklist-sub-border-color` | `{content.border.color}` | Border color of sub |
-| `oxchecklist.item.border.radius` | `--p-oxchecklist-item-border-radius` | `{border.radius.md}` | Border radius of item |
-| `oxchecklist.item.background` | `--p-oxchecklist-item-background` | `{content.background}` | Background of item |
-| `oxchecklist.item.focus.ring.color` | `--p-oxchecklist-item-focus-ring-color` | `{primary.color}` | Focus ring color of item |
+| `oxchecklist.item.border.radius` | `--p-oxchecklist-item-border-radius` | `{content.border.radius}` | Border radius of item |
+| `oxchecklist.item.focus.ring.width` | `--p-oxchecklist-item-focus-ring-width` | `{focus.ring.width}` | Width of item focus ring |
+| `oxchecklist.item.focus.ring.style` | `--p-oxchecklist-item-focus-ring-style` | `{focus.ring.style}` | Style of item focus ring |
+| `oxchecklist.item.focus.ring.color` | `--p-oxchecklist-item-focus-ring-color` | `{focus.ring.color}` | Color of item focus ring |
+| `oxchecklist.item.focus.ring.offset` | `--p-oxchecklist-item-focus-ring-offset` | `-1px` | Offset of item focus ring |
+| `oxchecklist.item.focus.ring.shadow` | `--p-oxchecklist-item-focus-ring-shadow` | `{focus.ring.shadow}` | Shadow of item focus ring |
 | `oxchecklist.row.gap` | `--p-oxchecklist-row-gap` | `0.5rem` | Gap of row |
-| `oxchecklist.row.padding.x` | `--p-oxchecklist-row-padding-x` | `0.25rem` | Padding x of row |
+| `oxchecklist.row.padding.x` | `--p-oxchecklist-row-padding-x` | `0.75rem` | Padding x of row |
 | `oxchecklist.row.padding.y` | `--p-oxchecklist-row-padding-y` | `0.5rem` | Padding y of row |
-| `oxchecklist.row.border.color` | `--p-oxchecklist-row-border-color` | `{content.border.color}` | Border color of row |
+| `oxchecklist.row.hover.background` | `--p-oxchecklist-row-hover-background` | `{content.hover.background}` | Hover background of row |
+| `oxchecklist.grip.gutter` | `--p-oxchecklist-grip-gutter` | `1.5rem` | Gutter of grip |
 | `oxchecklist.grip.color` | `--p-oxchecklist-grip-color` | `{text.muted.color}` | Color of grip |
-| `oxchecklist.grip.font.size` | `--p-oxchecklist-grip-font-size` | `0.75rem` | Font size of grip |
-| `oxchecklist.text.font.size` | `--p-oxchecklist-text-font-size` | `0.8125rem` | Font size of text |
+| `oxchecklist.checkbox.width` | `--p-oxchecklist-checkbox-width` | `1.25rem` | Width of checkbox |
 | `oxchecklist.text.done.color` | `--p-oxchecklist-text-done-color` | `{text.muted.color}` | Done color of text |
 | `oxchecklist.meta.color` | `--p-oxchecklist-meta-color` | `{text.muted.color}` | Color of meta |
-| `oxchecklist.meta.font.size` | `--p-oxchecklist-meta-font-size` | `0.6875rem` | Font size of meta |
-| `oxchecklist.meta.gap` | `--p-oxchecklist-meta-gap` | `0.75rem` | Gap of meta |
-| `oxchecklist.meta.overdue.color` | `--p-oxchecklist-meta-overdue-color` | `{red.500}` | Overdue color of meta |
+| `oxchecklist.meta.font.size` | `--p-oxchecklist-meta-font-size` | `0.875rem` | Font size of meta |
+| `oxchecklist.meta.gap` | `--p-oxchecklist-meta-gap` | `1rem` | Gap of meta |
 | `oxchecklist.meta.today.color` | `--p-oxchecklist-meta-today-color` | `{primary.color}` | Today color of meta |
-| `oxchecklist.actions.gap` | `--p-oxchecklist-actions-gap` | `0.25rem` | Gap of actions |
+| `oxchecklist.actions.gap` | `--p-oxchecklist-actions-gap` | `0` | Gap of actions |
 | `oxchecklist.actions.size` | `--p-oxchecklist-actions-size` | `2rem` | Size of actions |
-| `oxchecklist.actions.opacity` | `--p-oxchecklist-actions-opacity` | `0.35` | Opacity of actions |
 | `oxchecklist.empty.color` | `--p-oxchecklist-empty-color` | `{text.muted.color}` | Color of empty |
-| `oxchecklist.empty.font.size` | `--p-oxchecklist-empty-font-size` | `0.8125rem` | Font size of empty |
-| `oxchecklist.add.gap` | `--p-oxchecklist-add-gap` | `0.5rem` | Gap of add |
+| `oxchecklist.add.icon.color` | `--p-oxchecklist-add-icon-color` | `{text.muted.color}` | Icon color of add |
+| `oxchecklist.add.placeholder.color` | `--p-oxchecklist-add-placeholder-color` | `{form.field.placeholder.color}` | Placeholder color of add |
+| `oxchecklist.add.focus.border.color` | `--p-oxchecklist-add-focus-border-color` | `{form.field.focus.border.color}` | Focus border color of add |
+| `oxchecklist.add.focus.background` | `--p-oxchecklist-add-focus-background` | `{form.field.background}` | Focus background of add |
+| `oxchecklist.drag.background` | `--p-oxchecklist-drag-background` | `{overlay.popover.background}` | Background of drag |
+| `oxchecklist.drag.color` | `--p-oxchecklist-drag-color` | `{overlay.popover.color}` | Color of drag |
+| `oxchecklist.drag.shadow` | `--p-oxchecklist-drag-shadow` | `{overlay.navigation.shadow}` | Shadow of drag |
+| `oxchecklist.meta.overdue.color` | `--p-oxchecklist-meta-overdue-color` | `{red.600}` | Overdue color of meta |

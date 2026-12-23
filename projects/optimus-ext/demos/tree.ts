@@ -1,6 +1,10 @@
 import { Component, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Button } from '@openng/optimus-ui/button';
 import { ContextMenu } from '@openng/optimus-ui/contextmenu';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { OX_TREE_IMPORTS, type OxTreeNode, type TreeMoveCheck, applyMove } from 'optimus-ext/tree';
 
 const FOLDERS: readonly OxTreeNode[] = [
@@ -19,13 +23,13 @@ const FOLDERS: readonly OxTreeNode[] = [
 
 /**
  * Basic
- * Walk with the arrow keys, Home and End, open all siblings with `*`, or type a name. `filterable` adds a box that keeps the parents of what it finds.
+ * Walk with the arrow keys, Home and End, open all siblings with `*`, or type a name.
  */
 @Component({
   selector: 'ox-demo-tree-basic',
   imports: [OX_TREE_IMPORTS],
   template: `
-    <ox-tree [nodes]="nodes" ariaLabel="Folders" [filterable]="true" [(selected)]="selected" [(expanded)]="expanded" />
+    <ox-tree [nodes]="nodes" ariaLabel="Folders" [(selected)]="selected" [(expanded)]="expanded" />
     <p>Selected: {{ selected().join(', ') }}</p>
   `,
 })
@@ -33,6 +37,26 @@ export class TreeBasicDemo {
   readonly nodes = FOLDERS;
   readonly selected = signal<readonly string[]>(['letters']);
   readonly expanded = signal<readonly string[]>(['work']);
+}
+
+/**
+ * Filter
+ * `filter` takes the text of a field of your own. The parents of what it finds stay, and open.
+ */
+@Component({
+  selector: 'ox-demo-tree-filter',
+  imports: [FormsModule, IconField, InputIcon, InputText, OX_TREE_IMPORTS],
+  template: `
+    <p-iconfield style="display: block; margin-bottom: 0.5rem">
+      <p-inputicon class="pi pi-search" />
+      <input pInputText type="search" placeholder="Filter" aria-label="Filter the folders" style="width: 100%" [ngModel]="filter()" (ngModelChange)="filter.set($event)" />
+    </p-iconfield>
+    <ox-tree [nodes]="nodes" ariaLabel="Folders to filter" [filter]="filter()" />
+  `,
+})
+export class TreeFilterDemo {
+  readonly nodes = FOLDERS;
+  readonly filter = signal('bud');
 }
 
 /**

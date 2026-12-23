@@ -65,8 +65,31 @@ export function browseIcons(suggested: readonly string[], names: readonly string
   return [...suggested, ...names.filter((name) => !first.has(name))];
 }
 
-/** Where an arrow key takes the highlighted tile from `index` among `count`: a tile or a row; `null` for any other key. */
-export function iconGridTarget(index: number, key: string, count: number): number | null {
-  const step = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: ICON_PICKER_COLUMNS, ArrowUp: -ICON_PICKER_COLUMNS } as Record<string, number | undefined>)[key];
-  return step === undefined || count === 0 ? null : Math.min(count - 1, Math.max(0, index + step));
+/**
+ * Where an arrow key takes the highlighted tile from `index` among `count`: a tile or a row; `null`
+ * for any other key. The first `split` tiles are a group of their own whose last row may be short,
+ * and up and down keep their column from one group to the next.
+ */
+export function iconGridTarget(index: number, key: string, count: number, split = 0): number | null {
+  if (count === 0) return null;
+  const last = count - 1;
+  const columns = ICON_PICKER_COLUMNS;
+  if (key === 'ArrowRight') return Math.min(last, index + 1);
+  if (key === 'ArrowLeft') return Math.max(0, index - 1);
+  if (key !== 'ArrowDown' && key !== 'ArrowUp') return null;
+  const groups = split > 0 && split < count ? [[0, split - 1], [split, last]] : [[0, last]];
+  const at = groups.findIndex(([, end]) => index <= end);
+  const [start, end] = groups[at];
+  const column = (index - start) % columns;
+  const rowStart = index - column;
+  if (key === 'ArrowDown') {
+    if (rowStart + columns <= end) return Math.min(end, index + columns);
+    const next = groups[at + 1];
+    return next ? Math.min(next[1], next[0] + column) : last;
+  }
+  if (rowStart > start) return index - columns;
+  const previous = groups[at - 1];
+  if (!previous) return 0;
+  const [from, to] = previous;
+  return Math.min(to, to - ((to - from) % columns) + column);
 }

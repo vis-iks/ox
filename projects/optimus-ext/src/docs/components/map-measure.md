@@ -7,7 +7,7 @@ Measures a distance or an area on the map.
 ## Import
 
 ```typescript
-import { OxMapMeasure } from 'optimus-ext/map-measure';
+import { OxMapMeasure, OxMapMeasurePanel } from 'optimus-ext/map-measure';
 ```
 
 ## Basic
@@ -174,12 +174,114 @@ export class MapMeasureOwnDemo {
 }
 ```
 
+## With the panel
+
+Give the panel the measure (`#m` on `ox-map-measure`): the total, and the legs under it. Point at one to see it on the map, remove a point, undo.
+
+```typescript
+import { Component, signal } from '@angular/core';
+import { OxMap } from 'optimus-ext/map';
+import { type MeasureValue, OxMapMeasure, OxMapMeasurePanel } from 'optimus-ext/map-measure';
+
+const STREETS = 'https://tiles.openfreemap.org/styles/liberty';
+
+@Component({
+  selector: 'ox-demo-map-measure-panel',
+  imports: [OxMap, OxMapMeasure, OxMapMeasurePanel],
+  template: `
+    <div class="page">
+      <ox-map [basemap]="basemap" [camera]="{ center: [4.9, 52.37], zoom: 13 }" style="height: 24rem">
+        <ox-map-measure #m [(value)]="drawing" />
+      </ox-map>
+      <ox-map-measure-panel [measure]="m" locale="en" />
+    </div>
+  `,
+  styles: `
+    .page { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.5rem; }
+    @media (max-width: 40rem) { .page { grid-template-columns: minmax(0, 1fr); } }
+  `,
+})
+export class MapMeasurePanelDemo {
+  readonly basemap = STREETS;
+  readonly drawing = signal<MeasureValue>({
+    kind: 'line',
+    points: [
+      [4.89, 52.37],
+      [4.9, 52.375],
+      [4.915, 52.372],
+    ],
+  });
+}
+```
+
+## Panel on the map
+
+In a corner of the map (`oxCorner`) the panel is a card.
+
+```typescript
+import { Component, signal } from '@angular/core';
+import { OxMap } from 'optimus-ext/map';
+import { type MeasureValue, OxMapMeasure, OxMapMeasurePanel } from 'optimus-ext/map-measure';
+
+const STREETS = 'https://tiles.openfreemap.org/styles/liberty';
+
+@Component({
+  selector: 'ox-demo-map-measure-corner',
+  imports: [OxMap, OxMapMeasure, OxMapMeasurePanel],
+  template: `
+    <ox-map [basemap]="basemap" [camera]="{ center: [4.905, 52.37], zoom: 13 }" style="height: 26rem">
+      <ox-map-measure #m [(value)]="drawing" />
+      <ox-map-measure-panel oxCorner="top-left" [measure]="m" locale="en" />
+    </ox-map>
+  `,
+})
+export class MapMeasureCornerDemo {
+  readonly basemap = STREETS;
+  readonly drawing = signal<MeasureValue>({
+    kind: 'area',
+    points: [
+      [4.9, 52.365],
+      [4.92, 52.365],
+      [4.925, 52.374],
+      [4.905, 52.377],
+    ],
+  });
+}
+```
+
+## Panel, read only
+
+Without a measure the panel shows `value` and nothing can be changed: a saved measurement in a list.
+
+```typescript
+import { Component } from '@angular/core';
+import { type MeasureValue, OxMapMeasurePanel } from 'optimus-ext/map-measure';
+
+@Component({
+  selector: 'ox-demo-map-measure-readonly',
+  imports: [OxMapMeasurePanel],
+  template: `<ox-map-measure-panel [value]="saved" locale="en" />`,
+})
+export class MapMeasureReadonlyDemo {
+  readonly saved: MeasureValue = {
+    kind: 'area',
+    points: [
+      [4.89, 52.365],
+      [4.915, 52.365],
+      [4.915, 52.378],
+    ],
+  };
+}
+```
+
 ## Accessibility
 
 - Every action has a key (Enter, Backspace, Escape, Ctrl+Z); keys are heard on the focused map, or
   anywhere with `globalKeys`, and typing is left alone.
 - What the canvas shows is also in the page: the panel lists every leg and the totals, and says
   what to do next.
+- The points in the panel are an ordered list with a name; every button has an accessible name, and × names its
+  point (`Remove point 2`). The kind is a select button with a name; the hint is plain text, not a toast.
 - Dragging has the list's remove and undo as its alternative; a point cannot be moved without a pointer, but
   `value` is two-way, so an app can offer coordinates fields.
 
@@ -217,6 +319,28 @@ lists the legs and totals.
 | Name | Payload | Description |
 |---|---|---|
 | `onFinish` | `MeasureResult` | A double click, a double tap or Enter finished a measurable drawing. |
+
+### OxMapMeasurePanel
+
+Selector: `ox-map-measure-panel` · Component, standalone
+
+What `ox-map-measure` measures: the total (an area with its perimeter), and under it the points on a
+line with the length of the leg to each. Pointing at a row highlights its leg on the map, × removes the
+point. Over them Line or Area, undo, redo and clear. Until there is something to measure it says what to
+click. In a corner of the map (`oxCorner`) it is a card. Give it the measure (`#m` on `ox-map-measure`); without one it shows `value` read-only.
+
+#### Inputs
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
+| `line` | `readonly LngLat[] \| null` | - | The snapped line the legs are cut from, when there is no `measure`. |
+| `locale` | `string \| undefined` | - | The language of the lengths and areas; the browser's by default. |
+| `measure` | `MeasureControl \| null` | - | The measure it lists and edits (`ox-map-measure`, or anything with its shape); without it the panel only shows `value`. |
+| `pt` | `MapMeasurePanelPassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
+| `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
+| `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
+| `value` | `MeasureValue` | `EMPTY_MEASURE` | What to show when there is no `measure`. |
 
 ### Functions
 
@@ -294,6 +418,18 @@ What the drawing came to, as `onFinish` reports it.
 | `area` | `number \| null` | m², `null` for a line. |
 | `legs` | `readonly MeasureLeg[]` | - |
 
+### MeasureRow
+
+A row of the list, with its words made.
+
+| Name | Type | Description |
+|---|---|---|
+| `number` | `number` | 1-based, as drawn on the map. |
+| `point` | `number` | The index of the point, for removing it. |
+| `leg` | `number \| null` | The leg that ends here, `null` for the first point. |
+| `name` | `string` | "Start", "Point 2". |
+| `length` | `string \| null` | Formatted length of the leg that ends here. |
+
 ### MeasureTotals
 
 A line's length (an area's perimeter) and an area's size, metres and m².
@@ -311,3 +447,95 @@ The drawing: its kind and the clicked points, in order.
 |---|---|---|
 | `kind` | `MeasureKind` | - |
 | `points` | `readonly LngLat[]` | - |
+
+## Translation
+
+Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
+
+| Key | Default |
+|---|---|
+| `oxMapMeasurePanelArea` | Area |
+| `oxMapMeasurePanelClear` | Clear |
+| `oxMapMeasurePanelHintArea` | Click the map to start an area. |
+| `oxMapMeasurePanelHintLine` | Click the map to start a line. |
+| `oxMapMeasurePanelHintMoreArea` | Click to add points; an area needs three. |
+| `oxMapMeasurePanelHintMoreLine` | Click to add a point; a line needs two. |
+| `oxMapMeasurePanelKind` | Measure |
+| `oxMapMeasurePanelLength` | Length |
+| `oxMapMeasurePanelLine` | Line |
+| `oxMapMeasurePanelPerimeter` | Perimeter |
+| `oxMapMeasurePanelPoint` | Point {number} |
+| `oxMapMeasurePanelPoints` | Points |
+| `oxMapMeasurePanelRedo` | Redo |
+| `oxMapMeasurePanelRemove` | Remove point {number} |
+| `oxMapMeasurePanelSize` | Area |
+| `oxMapMeasurePanelStart` | Start |
+| `oxMapMeasurePanelUndo` | Undo |
+
+## Pass Through Options
+
+| Name | Type | Description |
+|---|---|---|
+| `host` | `Record<string, unknown>` | Used to pass attributes to the host's DOM element. |
+| `root` | `Record<string, unknown>` | Used to pass attributes to the root's DOM element. |
+| `header` | `Record<string, unknown>` | Used to pass attributes to the header's DOM element. |
+| `kind` | `Record<string, unknown>` | Used to pass attributes to the kind's DOM element. |
+| `points` | `Record<string, unknown>` | Used to pass attributes to the points's DOM element. |
+| `row` | `Record<string, unknown>` | Used to pass attributes to the row's DOM element. |
+| `marker` | `Record<string, unknown>` | Used to pass attributes to the marker's DOM element. |
+| `text` | `Record<string, unknown>` | Used to pass attributes to the text's DOM element. |
+| `length` | `Record<string, unknown>` | Used to pass attributes to the length's DOM element. |
+| `remove` | `Record<string, unknown>` | Used to pass attributes to the remove's DOM element. |
+| `hint` | `Record<string, unknown>` | Used to pass attributes to the hint's DOM element. |
+| `totals` | `Record<string, unknown>` | Used to pass attributes to the totals's DOM element. |
+| `total` | `Record<string, unknown>` | Used to pass attributes to the total's DOM element. |
+| `actions` | `Record<string, unknown>` | Used to pass attributes to the actions's DOM element. |
+| `button` | `Record<string, unknown>` | Used to pass attributes to the button's DOM element. |
+
+## Theming
+
+### CSS Classes
+
+| Class | Description |
+|---|---|
+| `ox-map-measure-panel` | Class name of the root element |
+| `ox-map-measure-panel-header` | Class name of the header element |
+| `ox-map-measure-panel-kind` | Class name of the kind element |
+| `ox-map-measure-panel-points` | Class name of the points element |
+| `ox-map-measure-panel-row` | Class name of the row element |
+| `ox-map-measure-panel-marker` | Class name of the marker element |
+| `ox-map-measure-panel-text` | Class name of the text element |
+| `ox-map-measure-panel-length` | Class name of the length element |
+| `ox-map-measure-panel-remove` | Class name of the remove element |
+| `ox-map-measure-panel-hint` | Class name of the hint element |
+| `ox-map-measure-panel-totals` | Class name of the totals element |
+| `ox-map-measure-panel-total` | Class name of the total element |
+| `ox-map-measure-panel-actions` | Class name of the actions element |
+| `ox-map-measure-panel-button` | Class name of the button element |
+
+### Design Tokens
+
+| Token | CSS Variable | Default | Description |
+|---|---|---|---|
+| `oxmapmeasurepanel.gap` | `--p-oxmapmeasurepanel-gap` | `0.75rem` | Gap of root |
+| `oxmapmeasurepanel.color` | `--p-oxmapmeasurepanel-color` | `{text.color}` | Color of root |
+| `oxmapmeasurepanel.transition.duration` | `--p-oxmapmeasurepanel-transition-duration` | `{transition.duration}` | Transition duration of root |
+| `oxmapmeasurepanel.card.width` | `--p-oxmapmeasurepanel-card-width` | `17rem` | Width of card |
+| `oxmapmeasurepanel.card.padding` | `--p-oxmapmeasurepanel-card-padding` | `0.75rem` | Padding of card |
+| `oxmapmeasurepanel.card.background` | `--p-oxmapmeasurepanel-card-background` | `{content.background}` | Background of card |
+| `oxmapmeasurepanel.card.border.color` | `--p-oxmapmeasurepanel-card-border-color` | `{content.border.color}` | Border color of card |
+| `oxmapmeasurepanel.card.border.radius` | `--p-oxmapmeasurepanel-card-border-radius` | `{content.border.radius}` | Border radius of card |
+| `oxmapmeasurepanel.card.shadow` | `--p-oxmapmeasurepanel-card-shadow` | `{overlay.popover.shadow}` | Shadow of card |
+| `oxmapmeasurepanel.button.size` | `--p-oxmapmeasurepanel-button-size` | `2rem` | Size of button |
+| `oxmapmeasurepanel.totals.font.size` | `--p-oxmapmeasurepanel-totals-font-size` | `1.5rem` | Font size of totals |
+| `oxmapmeasurepanel.totals.font.weight` | `--p-oxmapmeasurepanel-totals-font-weight` | `600` | Font weight of totals |
+| `oxmapmeasurepanel.row.gap` | `--p-oxmapmeasurepanel-row-gap` | `0.75rem` | Gap of row |
+| `oxmapmeasurepanel.row.min.height` | `--p-oxmapmeasurepanel-row-min-height` | `2.25rem` | Min height of row |
+| `oxmapmeasurepanel.row.padding` | `--p-oxmapmeasurepanel-row-padding` | `0.25rem 0.5rem` | Padding of row |
+| `oxmapmeasurepanel.row.border.radius` | `--p-oxmapmeasurepanel-row-border-radius` | `{content.border.radius}` | Border radius of row |
+| `oxmapmeasurepanel.row.hover.background` | `--p-oxmapmeasurepanel-row-hover-background` | `{content.hover.background}` | Hover background of row |
+| `oxmapmeasurepanel.marker.size` | `--p-oxmapmeasurepanel-marker-size` | `0.75rem` | Size of marker |
+| `oxmapmeasurepanel.marker.color` | `--p-oxmapmeasurepanel-marker-color` | `{primary.color}` | Color of marker |
+| `oxmapmeasurepanel.marker.background` | `--p-oxmapmeasurepanel-marker-background` | `{content.background}` | Background of marker |
+| `oxmapmeasurepanel.hint.color` | `--p-oxmapmeasurepanel-hint-color` | `{text.muted.color}` | Color of hint |
+| `oxmapmeasurepanel.hint.font.size` | `--p-oxmapmeasurepanel-hint-font-size` | `0.875rem` | Font size of hint |

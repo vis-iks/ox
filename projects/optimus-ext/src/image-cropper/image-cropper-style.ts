@@ -55,7 +55,8 @@ const style = `
   .ox-image-cropper-slider {
     flex: 1 1 auto;
     min-width: 0;
-    padding-inline: calc(var(--p-slider-handle-width, 1.125rem) / 2 + 2px);
+    /* Half the handle hangs over each end of the track: a margin keeps it off the icons. */
+    margin-inline: calc(var(--p-slider-handle-width, 1.125rem) / 2 + 2px);
   }
 `;
 

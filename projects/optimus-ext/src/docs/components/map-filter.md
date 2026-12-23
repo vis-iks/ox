@@ -354,11 +354,11 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|---|---|
 | `oxmapfilter.gap` | `--p-oxmapfilter-gap` | `0.625rem` | Gap of root |
 | `oxmapfilter.corner.width` | `--p-oxmapfilter-corner-width` | `22.5rem` | Corner width of root |
-| `oxmapfilter.chips.gap` | `--p-oxmapfilter-chips-gap` | `0.25rem` | Gap of chips |
-| `oxmapfilter.chip.height` | `--p-oxmapfilter-chip-height` | `1.875rem` | Height of chip |
-| `oxmapfilter.chip.padding.x` | `--p-oxmapfilter-chip-padding-x` | `0.625rem` | Padding x of chip |
+| `oxmapfilter.chips.gap` | `--p-oxmapfilter-chips-gap` | `0.5rem` | Gap of chips |
+| `oxmapfilter.chip.height` | `--p-oxmapfilter-chip-height` | `2rem` | Height of chip |
+| `oxmapfilter.chip.padding.x` | `--p-oxmapfilter-chip-padding-x` | `0.75rem` | Padding x of chip |
 | `oxmapfilter.chip.gap` | `--p-oxmapfilter-chip-gap` | `0.375rem` | Gap of chip |
-| `oxmapfilter.chip.font.size` | `--p-oxmapfilter-chip-font-size` | `0.8125rem` | Font size of chip |
+| `oxmapfilter.chip.font.size` | `--p-oxmapfilter-chip-font-size` | `0.875rem` | Font size of chip |
 | `oxmapfilter.chip.border.radius` | `--p-oxmapfilter-chip-border-radius` | `1rem` | Border radius of chip |
 | `oxmapfilter.chip.border.color` | `--p-oxmapfilter-chip-border-color` | `{content.border.color}` | Border color of chip |
 | `oxmapfilter.chip.background` | `--p-oxmapfilter-chip-background` | `{content.background}` | Background of chip |

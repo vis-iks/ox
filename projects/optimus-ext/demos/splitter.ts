@@ -11,8 +11,8 @@ import { OxSplitter, type SplitterCollapseEvent } from 'optimus-ext/splitter';
   imports: [Splitter, OxSplitter],
   template: `
     <p-splitter oxCollapsible [panelSizes]="[25, 75]" (onCollapse)="last.set($event)" style="height: 10rem">
-      <ng-template #panel><div>Folders</div></ng-template>
-      <ng-template #panel><div>Messages</div></ng-template>
+      <ng-template #panel><div style="padding: 0.75rem 1rem">Folders</div></ng-template>
+      <ng-template #panel><div style="padding: 0.75rem 1rem">Messages</div></ng-template>
     </p-splitter>
     @if (last(); as event) {
       <p>Pane {{ event.index + 1 }} {{ event.collapsed ? 'folded' : 'came back' }}.</p>
@@ -32,8 +32,8 @@ export class SplitterCollapsibleDemo {
   imports: [Splitter, OxSplitter],
   template: `
     <p-splitter [oxMaxSizes]="[40, 0]" [oxStackBelow]="640" [minSizes]="[15, 30]" [panelSizes]="[30, 70]" style="height: 10rem">
-      <ng-template #panel><div>Navigation, at most 40 %</div></ng-template>
-      <ng-template #panel><div>Content</div></ng-template>
+      <ng-template #panel><div style="padding: 0.75rem 1rem">Navigation, at most 40 %</div></ng-template>
+      <ng-template #panel><div style="padding: 0.75rem 1rem">Content</div></ng-template>
     </p-splitter>
   `,
 })

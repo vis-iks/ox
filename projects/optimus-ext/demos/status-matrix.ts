@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { OxStatusCell, OxStatusIcon, OxStatusMatrix, type StatusMatrixCell, type StatusMatrixLegend, statusCellKey } from 'optimus-ext/status-matrix';
+import { Tag } from '@openng/optimus-ui/tag';
+import { OxStatusCell, OxStatusMatrix, type StatusMatrixCell, type StatusMatrixLegend, statusCellKey } from 'optimus-ext/status-matrix';
 
 const ROWS = [
   { id: 'api', label: 'Checkout API', hint: 'Payments' },
@@ -31,7 +32,7 @@ const CELLS = new Map<string, StatusMatrixCell>([
 
 /**
  * Basic
- * Rows against columns, a glyph and a value in every cell, a legend. A cell without data is dimmed.
+ * Rows against columns, a glyph and a value in every cell, a legend. Only what needs a look has a ground; an outline (`marked`) shows what differs from the baseline.
  */
 @Component({
   selector: 'ox-demo-status-matrix-basic',
@@ -68,17 +69,15 @@ export class StatusMatrixSelectionDemo {
 
 /**
  * Template
- * `oxStatusCell` draws what is in a cell and `oxStatusIcon` the glyph of a severity (also in the legend); the button, its spoken name and its keys stay.
+ * `oxStatusCell` draws what is in a cell, here the status in words as a tag; the button, its spoken name and its keys stay.
  */
 @Component({
   selector: 'ox-demo-status-matrix-template',
-  imports: [OxStatusMatrix, OxStatusCell, OxStatusIcon],
+  imports: [OxStatusMatrix, OxStatusCell, Tag],
   template: `
-    <ox-status-matrix [rows]="rows" [columns]="columns" [cells]="cells" [legend]="legend" corner="Service">
-      <ng-template oxStatusIcon let-severity let-legend="legend">{{ glyphs[severity] }}</ng-template>
+    <ox-status-matrix [rows]="rows" [columns]="columns" [cells]="cells" [legend]="legend" [showLegend]="false" corner="Service">
       <ng-template oxStatusCell let-view>
-        <strong>{{ view.text ?? '-' }}</strong>
-        <small>{{ view.status }}</small>
+        <p-tag [severity]="view.severity" [value]="view.status || 'Not deployed'" />
       </ng-template>
     </ox-status-matrix>
   `,
@@ -86,7 +85,6 @@ export class StatusMatrixSelectionDemo {
 export class StatusMatrixTemplateDemo {
   readonly rows = ROWS;
   readonly columns = COLUMNS;
-  readonly cells = CELLS;
+  readonly cells = new Map([...CELLS].map(([key, cell]) => [key, { ...cell, marked: false }]));
   readonly legend = LEGEND;
-  readonly glyphs = { success: '✓', info: 'i', warn: '!', danger: '✗', secondary: '–' };
 }

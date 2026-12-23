@@ -12,7 +12,7 @@ Optimus does that; each app writes the drag handling, the snaps and the focus ag
 
 ## Who needs it
 
-Any app with a content area and a panel: a map's places and tools, an inspector, a filter panel.
+Any app with a content area and a panel: a map's places and tools, the details of a picked row, a filter panel.
 The template's map page (`ox-map-shell` uses it twice, left and right) and Maps.
 
 ## API
@@ -23,10 +23,11 @@ The template's map page (`ox-map-shell` uses it twice, left and right) and Maps.
 |---|---|---|---|
 | `title` | `string` | `''` | Already translated: the heading and the region's name |
 | `phone` | `boolean` | `false` | A bottom sheet over its frame instead of a panel beside it |
-| `folded` | `boolean` | `false` | Two-way. Not drawn on a desktop; on a phone only the handle and head show |
+| `foldable` | `boolean` | `true` | The fold button in the head |
+| `folded` | `boolean` | `false` | Two-way. On a desktop the panel slides shut; on a phone only the handle and head show |
 | `open` | `'half' \| 'full'` | `'half'` | Two-way. How far up an unfolded phone sheet reaches |
 | `side` | `'start' \| 'end'` | `'start'` | `end` is the right-hand panel: no fold button, a little wider |
-| `closable` | `boolean` | `false` | Offers Close, for a detail view that goes back |
+| `closable` | `boolean` | `false` | Offers Close, for a detail view that goes back; Escape inside the panel closes it too |
 | `frameHeight` | `number` | `0` | The height the snaps are shares of, px; the element's parent's by default |
 
 **Outputs:** `onClose`, `onHeight` (the phone sheet's height in px, `0` when it is not a sheet, so
@@ -34,16 +35,18 @@ what floats above it can sit higher).
 **Templates:** `oxSideSheetHead` (what is in the head instead of the title, with a `SideSheetView`),
 also as the input `headTemplate`, for a wrapper.
 **Methods:** `focusTitle()`, `step(by)`.
-**Pure, exported:** `snapHeight`, `nearestSnap`, `stepSnap`, `dragHeight`.
+**Pure, exported:** `snapHeight`, `nearestSnap`, `stepSnap`, `dragHeight`, `closesSheet`, `isTyping`, `inMenu`.
 **Pass-through sections:** `host`, `root`, `grip`, `gripBar`, `head`, `title`, `actions`, `button`, `body`.
 **Tokens:** `oxsidesheet.*`: `root`, `head`, `title`, `body`, `grip`, `sheet`.
 **Translation:** `aria.oxSideSheetClose|Fold|Expand|Collapse`.
 
 ## Accessibility
 
-- A region named by its title; the title takes focus on request (`tabindex="-1"`).
+- A region named by its title; the title takes focus on request (`tabindex="-1"`), or the panel itself
+  under a head of your own.
 - The handle is a button: a tap or the up and down arrows step through the snaps, and a drag
   settles on the nearest one. `aria-expanded` says whether it is folded.
+- Escape inside a `closable` panel asks to close it, except while typing in a field or in an open menu.
 - A folded phone sheet's body is `inert`, so Tab never reaches what is hidden.
 - The sheet's movement stands still with `prefers-reduced-motion`.
 
@@ -53,7 +56,7 @@ Aura, Lara, Nora and Material, light and dark, through the token set above.
 
 ## Demo
 
-- `demos/side-sheet.ts`; unit tests in headless Chromium: `side-sheet.test.ts`.
+- `demos/side-sheet.ts`, and the whole page in `templates/orders.ts`; unit tests in headless Chromium: `side-sheet.test.ts`.
 
 ## Open questions for the maintainers
 

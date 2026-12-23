@@ -141,14 +141,14 @@ function isoOfTime(date: Date | null): string | null {
       [label]="triggerLabel()"
       [disabled]="disabled()"
       [styleClass]="cx('trigger')"
-      [pt]="{ root: ptm('trigger') }"
+      [pt]="{ root: triggerAttributes() }"
       [ariaLabel]="ariaLabelText()"
       (onClick)="openPanel($event)"
     />
     @if (showZone()) {
       <span [class]="cx('zone')" [pBind]="ptm('zone')">{{ zoneText() }}</span>
     }
-    <p-popover #panel appendTo="body" [ariaLabel]="aria().oxTimeRangeLabel" (onHide)="editing.set(false)">
+    <p-popover #panel appendTo="body" [ariaLabel]="aria().oxTimeRangeLabel" (onShow)="opened.set(true)" (onHide)="opened.set(false); editing.set(false)">
       <div [class]="cx('panel')" [pBind]="ptm('panel')">
         <ul [class]="cx('presets')" [pBind]="ptm('presets')" [attr.aria-label]="aria().oxTimeRangePresetsLabel">
           @for (preset of presets(); track preset) {
@@ -292,6 +292,13 @@ export class OxTimeRange extends BaseComponent<TimeRangePassThrough> {
     if (from === null || to === null) return 'incomplete';
     return from < to ? null : 'invalid';
   });
+
+  protected readonly opened = signal(false);
+
+  /** What the button says about the panel, over what `pt` gives it. */
+  protected triggerAttributes(): Record<string, unknown> {
+    return { ...(this.ptm('trigger') as Record<string, unknown> | undefined), 'aria-haspopup': 'dialog', 'aria-expanded': this.opened() };
+  }
 
   override onAfterViewChecked(): void {
     this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));

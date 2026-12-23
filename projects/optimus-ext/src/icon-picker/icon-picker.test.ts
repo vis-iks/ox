@@ -39,6 +39,13 @@ describe('icon picker model', () => {
     expect(['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'x'].map((key) => iconGridTarget(10, key, 100))).toEqual([11, 9, 10 + ICON_PICKER_COLUMNS, 10 - ICON_PICKER_COLUMNS, null]);
     expect([iconGridTarget(0, 'ArrowLeft', 100), iconGridTarget(98, 'ArrowDown', 100), iconGridTarget(0, 'ArrowDown', 0)]).toEqual([0, 99, null]);
   });
+
+  it('keeps the column between the suggestions and the rest', () => {
+    // Ten suggestions, a row of eight and two, then the rest.
+    const go = (index: number, key: string) => iconGridTarget(index, key, 30, 10);
+    expect([go(1, 'ArrowDown'), go(9, 'ArrowDown'), go(5, 'ArrowDown')]).toEqual([9, 11, 9]);
+    expect([go(11, 'ArrowUp'), go(15, 'ArrowUp'), go(18, 'ArrowUp'), go(9, 'ArrowUp')]).toEqual([9, 9, 10, 1]);
+  });
 });
 
 const MATERIAL: IconSet = { id: 'material', label: 'Material', suggestions: ['star', 'home'], loadNames: () => Promise.resolve(NAMES) };
@@ -123,13 +130,14 @@ describe('OxIconPicker', () => {
     expect(tiles()).toHaveLength(96);
     expect(tiles()[0].getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(search());
-    expect(panel().querySelector('.ox-icon-picker-hint')!.textContent).toContain('all 209 icons');
+    expect(panel().querySelector('.ox-icon-picker-hint')!.textContent).toBe('209 icons');
+    expect([...panel().querySelectorAll('.ox-icon-picker-group-label')].map((label) => label.textContent)).toEqual(['Suggested', 'All icons']);
   });
 
   it('draws the next page when the grid is scrolled to its end', async () => {
     const { fixture, open, panel, tiles } = await setup();
     await open();
-    const grid = panel().querySelector<HTMLElement>('.ox-icon-picker-grid')!;
+    const grid = panel().querySelector<HTMLElement>('.ox-icon-picker-scroll')!;
     grid.scrollTop = grid.scrollHeight;
     grid.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();

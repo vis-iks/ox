@@ -27,6 +27,9 @@ works on a `cdkDropList` today; an accepted request would make it an option of `
 | `texts` | `Partial<{ moved: string }>` | `{}` | The announcement, already translated |
 | `onReorder` | `ReorderMove` `{ id, fromIndex, toIndex }` | | An item moved, by key or by drag |
 
+A drag stays on the list's own axis: up and down, or sideways with `cdkDropListOrientation="horizontal"`;
+`[cdkDropListLockAxis]="null"` lets it go anywhere.
+
 Keys, on a focused item or on a control inside it: Alt+ArrowUp / Alt+ArrowDown one place, Alt+Home /
 Alt+End to the ends. Nothing happens at the edges. A pure helper, `applyReorder(list, move)`,
 applies a move; `invertReorder` gives the undo. For `p-orderlist` the same keys would call

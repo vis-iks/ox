@@ -17,7 +17,7 @@ const CAMERA = { center: [4.9, 52.37], zoom: 12 } as const;
   imports: [OxMap, OxMapCallout],
   template: `
     <ox-map [basemap]="basemap" [camera]="camera">
-      <ox-map-callout [position]="position"><strong>Dam Square</strong><br />The heart of the city.</ox-map-callout>
+      <ox-map-callout [position]="position"><strong>Dam Square</strong><div style="font-size: 0.875rem; color: var(--p-text-muted-color)">The heart of the city</div></ox-map-callout>
     </ox-map>
   `,
 })
@@ -36,11 +36,12 @@ export class MapCalloutBasicDemo {
   imports: [Button, OxMap, OxMapCallout],
   template: `
     <ox-map [basemap]="basemap" [camera]="camera">
-      <ox-map-callout [position]="a" accent="var(--p-orange-500)" closable [(open)]="open">Orange card, closable.</ox-map-callout>
-      <ox-map-callout [position]="b" accent="var(--p-teal-500)" variant="bubble" side="below" width="12rem">Teal speech bubble, below its point.</ox-map-callout>
+      <ox-map-callout [position]="a" accent="var(--p-orange-500)" closable [(open)]="open">Museum quarter</ox-map-callout>
+      <ox-map-callout [position]="b" accent="var(--p-teal-500)" variant="bubble" side="below">Meet at the station?</ox-map-callout>
     </ox-map>
-    <p-button size="small" severity="secondary" label="Show the card again" (onClick)="open.set(true)" />
+    <p-button size="small" severity="secondary" label="Show the card again" [disabled]="open()" (onClick)="open.set(true)" />
   `,
+  styles: `p-button { display: block; margin-top: 0.75rem; }`,
 })
 export class MapCalloutClosableDemo {
   readonly basemap = STREETS;
@@ -61,7 +62,7 @@ export class MapCalloutClosableDemo {
     <ox-map [basemap]="basemap" [camera]="camera">
       <ox-map-markers [items]="places" [cluster]="false" [(selectedId)]="selected" />
       @if (current(); as place) {
-        <ox-map-callout [position]="place.position" closable accent="var(--p-primary-color)" (onClose)="selected.set(null)">
+        <ox-map-callout [position]="place.position" [gap]="30" closable (onClose)="selected.set(null)">
           <strong>{{ place.label }}</strong>
         </ox-map-callout>
       }
@@ -91,7 +92,7 @@ export class MapCalloutMarkersDemo {
   template: `
     <ox-map [camera]="camera">
       <ox-map-callout [position]="position" closable>
-        <ng-template oxMapCalloutClose let-label let-close="close"><p-button size="small" severity="secondary" [label]="label + ' ✕'" (onClick)="close()" /></ng-template>
+        <ng-template oxMapCalloutClose let-label let-close="close"><p-button size="small" severity="secondary" [label]="label" (onClick)="close()" /></ng-template>
         Your own close button.
       </ox-map-callout>
     </ox-map>

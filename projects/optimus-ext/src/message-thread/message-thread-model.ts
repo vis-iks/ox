@@ -1,84 +1,42 @@
-/** Data shapes of the message thread. App data is mapped to these; the component knows no chat or comment type. */
-
-export interface ThreadPerson {
-  readonly id: string;
-  readonly name: string;
-  /** What a mention of this person looks like (`@ada`), to tell mentions of the viewer from the rest; for a slot that draws mentions. */
-  readonly handle?: string;
-}
-
-export interface ThreadAttachment {
-  readonly id: string;
-  readonly name: string;
-  readonly kind: 'image' | 'file';
-  /** An image's address; without it the picture shows as a file. */
-  readonly url?: string;
-  /** Bytes. */
-  readonly size?: number;
-}
-
-export interface ThreadReaction {
-  readonly emoji: string;
-  readonly count: number;
-  /** The viewer is one of them. */
-  readonly mine: boolean;
-  /** Who, by name. */
-  readonly people?: readonly string[];
-}
-
-/** The message a reply answers, as the reply shows it. */
-export interface ThreadQuote {
-  readonly id: string;
-  readonly author: string;
-  readonly text: string;
-}
-
+/** What the thread needs to know of a message; yours can carry anything else, and the template draws it. */
 export interface ThreadMessage {
   readonly id: string;
   readonly authorId: string;
-  /** The text; shown as it is, and a slot can draw Markdown (`@handle` mentions are for it to mark). */
-  readonly text: string;
   /** ISO 8601 instant. */
   readonly sentAt: string;
-  readonly edited?: boolean;
-  /** Removed: its text is gone, its place stays. */
-  readonly deleted?: boolean;
-  /** A note the system wrote ("Ada joined"): centred, no bubble. */
+  /** The text of a system note. */
+  readonly text?: string;
+  /** A note the system wrote ("Ada joined"): centred, without your template. */
   readonly system?: boolean;
-  readonly replyTo?: ThreadQuote | null;
-  readonly reactions?: readonly ThreadReaction[];
-  readonly attachments?: readonly ThreadAttachment[];
 }
 
-export type ThreadItem =
+export type ThreadItem<T extends ThreadMessage = ThreadMessage> =
   | { readonly kind: 'day'; readonly key: string; readonly at: string; readonly relative: 'today' | 'yesterday' | null }
   | { readonly kind: 'unread'; readonly key: string; readonly count: number }
   | { readonly kind: 'system'; readonly key: string; readonly text: string }
   | {
       readonly kind: 'message';
       readonly key: string;
-      readonly message: ThreadMessage;
+      readonly message: T;
       readonly mine: boolean;
-      readonly author: string;
-      /** First of a run by the same author: shows the avatar and name. */
+      /** First of a run by the same author: the place for an avatar and a name. */
       readonly first: boolean;
       /** Last of a run: the next item is someone else's, a divider or a note. */
       readonly last: boolean;
     };
 
 /** The messages as thread rows: a divider per day (in the app's time zone), the "new" divider, runs by one author marked. */
-export function threadItems(
-  messages: readonly ThreadMessage[],
+export function threadItems<T extends ThreadMessage>(
+  messages: readonly T[],
   options: {
     readonly me: string;
-    readonly names: ReadonlyMap<string, string>;
     /** The last this many messages from others are new. */
     readonly unread: number;
     readonly dayOf: (iso: string) => string;
     readonly relativeDay: (iso: string) => 'today' | 'yesterday' | null;
   },
-): readonly ThreadItem[] {
-  const items: ThreadItem[] = [];
+): readonly ThreadItem<T>[] {
+  const items: ThreadItem<T>[] = [];
   let unreadFrom: string | null = null;
   let left = options.unread;
   for (let i = messages.length - 1; i >= 0 && left > 0; i--) {
@@ -101,7 +59,7 @@ export function threadItems(
       lastAuthor = '';
     }
     if (message.system) {
-      items.push({ kind: 'system', key: message.id, text: message.text });
+      items.push({ kind: 'system', key: message.id, text: message.text ?? '' });
       lastAuthor = '';
       continue;
     }
@@ -110,7 +68,6 @@ export function threadItems(
       key: message.id,
       message,
       mine: message.authorId === options.me,
-      author: options.names.get(message.authorId) ?? '',
       first: message.authorId !== lastAuthor,
       last: true,
     });
@@ -123,8 +80,8 @@ export function threadItems(
 }
 
 /** The rows of a thread per day, each day starting with its divider. */
-export function threadDays(items: readonly ThreadItem[]): readonly { readonly key: string; readonly items: readonly ThreadItem[] }[] {
-  const days: { key: string; items: ThreadItem[] }[] = [];
+export function threadDays<T extends ThreadMessage>(items: readonly ThreadItem<T>[]): readonly { readonly key: string; readonly items: readonly ThreadItem<T>[] }[] {
+  const days: { key: string; items: ThreadItem<T>[] }[] = [];
   for (const item of items) {
     if (item.kind === 'day' || !days.length) days.push({ key: item.key, items: [] });
     days[days.length - 1].items.push(item);
@@ -142,25 +99,4 @@ export function relativeDayOf(iso: string, now: number, timeZone: string): 'toda
   const day = dayKey(iso, timeZone);
   if (day === dayKey(now, timeZone)) return 'today';
   return day === dayKey(now - 86_400_000, timeZone) ? 'yesterday' : null;
-}
-
-/** `850 kB`, `1.2 MB`: a size in bytes for a file chip; empty for an unknown size. */
-export function formatBytes(bytes: number | undefined): string {
-  if (bytes === undefined) return '';
-  return bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} kB`;
-}
-
-/** The images of a message (with an address, drawn as pictures). */
-export function messageImages(message: ThreadMessage): readonly ThreadAttachment[] {
-  return (message.attachments ?? []).filter((file) => file.kind === 'image' && file.url);
-}
-
-/** The other attachments of a message (files, and images without an address), drawn as chips. */
-export function messageFiles(message: ThreadMessage): readonly ThreadAttachment[] {
-  return (message.attachments ?? []).filter((file) => !(file.kind === 'image' && file.url));
-}
-
-/** Whether the viewer has reacted to a message with `emoji`. */
-export function hasReacted(message: ThreadMessage, emoji: string): boolean {
-  return (message.reactions ?? []).some((reaction) => reaction.emoji === emoji && reaction.mine);
 }

@@ -28,7 +28,7 @@ transparent background, trimmed to the ink, or `null` while empty.
 | `penWidth` | `number` | `2.25` | In CSS pixels |
 | `exportScale` | `number` | `2` | The PNG's size against the surface's |
 | `label` | `string` | | What is drawn; starts the surface's spoken name |
-| `hint` | `string` | `Draw here` | Shown while empty |
+| `hint` | `string` | `Sign here` | Shown while empty |
 | `pt`, `dt`, `unstyled` | | | From `BaseComponent` |
 
 | Output | Payload | When |
@@ -40,14 +40,14 @@ be turned back into strokes: `null` clears the pad, an image is kept as the valu
 
 `trimCanvas(canvas, margin)` is exported too (a canvas to a trimmed PNG).
 
-**Pass-through sections:** `host`, `root`, `surface`, `canvas`, `line`, `x`, `hint`, `actions`, `undo`, `clear`.
+**Pass-through sections:** `host`, `root`, `surface`, `canvas`, `line`, `hint`, `actions`, `undo`, `clear`.
 
 **Classes:** `ox-signature-pad` on the root (`-compact`, `p-disabled`), `-surface`, `-canvas`, `-line`,
-`-x`, `-hint`, `-actions`.
+`-hint`, `-actions`.
 
 **Tokens:** `oxsignaturepad.*`, in `../theme/signature-pad-tokens.ts`: `root.gap`,
 `surface.height|background|borderColor|borderRadius|focusRing.*`, `compact.height|maxWidth`,
-`ink.color`, `line.color`, `hint.color|fontSize`, `actions.gap`. Semantic tokens only.
+`ink.color`, `line.color`, `hint.color`, `actions.gap`. Semantic tokens only.
 
 ## Accessibility
 

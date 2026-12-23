@@ -51,50 +51,6 @@ export class LogViewerBasicDemo {
 }
 ```
 
-## Sort and filter
-
-`sortable` and `filterable` make it work like a table: a heading sorts up, down and back to the order the lines came in, the level and your columns filter by value, and the bar searches. `sortField`, `sortOrder`, `filters` and `search` are two-way, to keep them in the address or start with a choice.
-
-```typescript
-import { Component, signal } from '@angular/core';
-import { type LogFilters, type LogLevel, type LogViewerColumn, type LogViewerEntry, OxLogViewer } from 'optimus-ext/log-viewer';
-
-interface Line extends LogViewerEntry {
-  readonly service: string;
-}
-
-const LEVELS: readonly LogLevel[] = ['info', 'info', 'debug', 'warn', 'info', 'error'];
-
-const MESSAGES = ['Request accepted', 'Cache hit for session', 'Connection pool at 80%', 'Payment provider slow: timeout after 2s', 'Order stored', 'Payment declined: card expired'];
-
-function lines(count: number): readonly Line[] {
-  const start = Date.parse('2026-10-10T09:42:00Z');
-  return Array.from({ length: count }, (_, i) => ({
-    id: `line-${i}`,
-    time: new Date(start + i * 730).toISOString(),
-    level: LEVELS[i % LEVELS.length],
-    service: i % 3 === 0 ? 'checkout-api' : 'worker',
-    message: MESSAGES[i % MESSAGES.length],
-  }));
-}
-
-const COLUMNS: readonly LogViewerColumn[] = [{ id: 'service', label: 'Service', value: (entry) => (entry as Line).service, accent: true, minWidth: 420 }];
-
-@Component({
-  selector: 'ox-demo-log-viewer-table',
-  imports: [OxLogViewer],
-  template: `<ox-log-viewer [entries]="entries" [columns]="columns" sortable filterable height="16rem" [(sortField)]="sortField" [(sortOrder)]="sortOrder" [(filters)]="filters" [(search)]="search" />`,
-})
-export class LogViewerTableDemo {
-  readonly entries = lines(600);
-  readonly columns = COLUMNS;
-  readonly sortField = signal<string | null>('time');
-  readonly sortOrder = signal<1 | -1>(-1);
-  readonly filters = signal<LogFilters>({ level: ['warn', 'error'] });
-  readonly search = signal('');
-}
-```
-
 ## Follow mode
 
 With `follow` it stays on the newest line as lines arrive; scrolling up pauses it and a "new" button jumps back. Only the rows on screen are in the page, so 100,000 lines cost the same as 50.
@@ -134,6 +90,30 @@ export class LogViewerFollowDemo {
   readonly columns = COLUMNS;
   readonly follow = signal(true);
   readonly wrap = signal(false);
+}
+```
+
+## Output of a build
+
+ANSI colours in a message become tones of the theme. Lines without a level or a time leave that column out, and `[showHeadings]="false"` with `[showToolbar]="false"` leaves only the lines. The Build log recipe puts one in each step of an accordion.
+
+```typescript
+import { Component } from '@angular/core';
+import { type LogViewerEntry, OxLogViewer } from 'optimus-ext/log-viewer';
+
+@Component({
+  selector: 'ox-demo-log-viewer-ansi',
+  imports: [OxLogViewer],
+  template: `<ox-log-viewer [entries]="entries" search="spec" height="8.75rem" [showHeadings]="false" [showToolbar]="false" timeZone="UTC" />`,
+})
+export class LogViewerAnsiDemo {
+  readonly entries: readonly LogViewerEntry[] = [
+    { id: '1', time: '2026-10-10T09:41:02Z', message: '\u001b[2m$ vitest run\u001b[0m' },
+    { id: '2', time: '2026-10-10T09:41:15Z', message: '\u001b[32m✓\u001b[0m cart.spec.ts (12 tests)' },
+    { id: '3', time: '2026-10-10T09:41:31Z', message: '\u001b[31m✗ FAIL\u001b[0m checkout.spec.ts > pays an order' },
+    { id: '4', time: '2026-10-10T09:41:31Z', message: '\u001b[33mAssertionError:\u001b[0m expected 3 to be 4' },
+    { id: '5', time: '2026-10-10T09:41:32Z', message: '\u001b[1mTests\u001b[0m \u001b[31m1 failed\u001b[0m | 93 passed (94)' },
+  ];
 }
 ```
 
@@ -252,8 +232,6 @@ export class LogViewerStateDemo {}
 
 - A `role="grid"` that is one tab stop, with `aria-activedescendant` on the selected row; rows have `aria-rowindex`, `aria-selected`; counts in `aria-rowcount` and `aria-colcount`.
 - Arrow keys, Page Up and Down, Home and End move the selection, Enter reports it.
-- A sorted heading has `aria-sort`; sorting and filtering are buttons in it, reached with Tab, and a filter button says how many values are chosen.
-- The filter is a popover with an Optimus `Listbox`.
 - The level is an icon and a word (the word stays in the page when only the icon shows); the follow state is a live status.
 
 ## API
@@ -268,10 +246,11 @@ message; each level has an icon, a word and a tone. In follow mode it stays on t
 scrolling up pauses it and a "N new" button jumps back. Arrow keys, Page Up and Down, Home and End
 move the selection.
 
-`sortable` makes the headings sort, as in `p-table`: up, down, and back to the order the lines came
-in. `filterable` puts a filter with the values and their counts on the level and on your columns, and
-a search field in the bar. It still follows with a filter on, and with the newest line on top. Without
-`filterable`, `search` only marks its matches.
+It shows the lines you give it: search and filters are fields of your page (`filterLogEntries`,
+`logFilterOptions`, and the Logs recipe), and `search` marks the matches in the lines.
+
+ANSI colours in a message are drawn as tones of the theme. Lines without a time or a level (the output
+of a build) leave that column out. For the steps of a build, put a viewer in each panel of a `p-accordion`.
 
 #### Inputs
 
@@ -283,22 +262,18 @@ a search field in the bar. It still follows with a filter on, and with the newes
 | `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
 | `emptyText` | `string \| null` | - | Text for no lines (already translated); the default from the translation when `null`. |
 | `entries` | `readonly LogViewerEntry[]` | `[]` | The lines, oldest first. |
-| `filterable` | `boolean` | `false` | The level and your columns have a filter, and the bar a search field. |
-| `filters` | `Readonly<Record<string, readonly string[]>>` | `{}` | The picked values per column (`{ level: ['warn', 'error'] }`). Two-way. Two-way: `[(filters)]`. |
 | `follow` | `boolean` | `true` | Stays on the newest line as lines arrive; scrolling up turns it off, reaching the end turns it on. Two-way. Two-way: `[(follow)]`. |
-| `formatTime` | `((iso: string) => string) \| null` | - | How a time reads; by default `HH:mm:ss.SSS` in `locale` and `timeZone`. |
+| `formatTime` | `((iso: string) => string) \| null` | - | How a time reads; by default `HH:mm:ss.SSS` in `locale` and `timeZone`, without the milliseconds when a line has none. |
 | `height` | `string` | `'24rem'` | Height of the scrolling area (a CSS length). |
 | `lineTemplate` | `TemplateRef<LogLineContext> \| null` | - | `oxLogLine` and `oxLogMessage` as inputs, for a wrapper that passes its own content on. |
 | `locale` | `string` | `'en-GB'` | The locale of the default time format. |
 | `messageTemplate` | `TemplateRef<LogLineContext> \| null` | - | The template for the message cell, as an input; the same as projecting `oxLogMessage`. |
 | `pt` | `LogViewerPassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
-| `search` | `string` | `''` | Text to mark in the lines; with `filterable` only the lines that contain it stay. Two-way. Two-way: `[(search)]`. |
+| `search` | `string` | `''` | Text to mark in the lines. |
 | `selectedId` | `string \| null` | - | The `id` of the selected line, `null` for none. Two-way. Two-way: `[(selectedId)]`. |
+| `showHeadings` | `boolean` | `true` | The row of headings. |
 | `showToolbar` | `boolean` | `true` | The bar with follow, wrap and the count. |
-| `sortable` | `boolean` | `false` | The headings sort. |
-| `sortField` | `string \| null` | - | The heading it is sorted by: `time`, `level`, `message` or the `id` of a column; `null` is the order the lines came in. Two-way. Two-way: `[(sortField)]`. |
-| `sortOrder` | `1 \| -1` | `1` | 1 is upwards, -1 downwards. Two-way. Two-way: `[(sortOrder)]`. |
 | `stateTemplate` | `TemplateRef<unknown> \| null` | - | What replaces the grid, for a wrapper; the same as projecting `oxLogState`. The bar stays. |
 | `timeZone` | `string \| null` | - | The time zone of the default time format; the browser's when `null`. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
@@ -344,15 +319,38 @@ Draws the message cell: a link, JSON, a badge. The search highlight is in `segme
 | Name | Signature | Description |
 |---|---|---|
 | `filterLogEntries` | `(entries: readonly LogViewerEntry[], columns: readonly LogViewerColumn[], filters: Readonly<Record<string, readonly string[]>>, search?: string): readonly LogViewerEntry[]` | The lines that have a picked value in every filtered column and contain `search` in the message or a column. The same array when nothing narrows. |
-| `formatLogTime` | `(iso: string, locale?: string, timeZone?: string \| undefined): string` | `HH:mm:ss.SSS` of an instant in `locale` and `timeZone` (the browser's when absent); the text itself when it is not a date. |
+| `formatLogTime` | `(iso: string, locale?: string, timeZone?: string \| undefined): string` | `HH:mm:ss.SSS` of an instant in `locale` and `timeZone` (the browser's when absent), without the milliseconds when `iso` has none; the text itself when it is not a date. |
+| `hasMilliseconds` | `(iso: string): boolean` | Whether an ISO 8601 instant is written with a fraction of a second. |
 | `highlightSegments` | `(text: string, query: string): readonly TextSegment[]` | `text` cut into plain and matching pieces for every case-insensitive occurrence of `query`, so a template can wrap the matches in `<mark>` without HTML. An empty query gives one plain piece. |
 | `logFieldText` | `(entry: LogViewerEntry, field: string, columns: readonly LogViewerColumn[]): string` | The text of a line in `field`: `time`, `level`, `message` or the `id` of a column. |
 | `logFilterOptions` | `(entries: readonly LogViewerEntry[], columns: readonly LogViewerColumn[], field: string, filters: Readonly<Record<string, readonly string[]>>, search?: string): readonly LogFilterOption[]` | The values to filter `field` by: all there are, each with how many lines have it under the other filters. Levels go by severity, the rest by name. |
-| `logGridTemplate` | `(columns: readonly LogViewerColumn[], compact: boolean, controls?: boolean): string` | The grid tracks of the visible columns: time, level, the extra columns and the message. `controls`: the headings hold a sort and a filter button. |
+| `logGridTemplate` | `(columns: readonly LogViewerColumn[], compact: boolean, parts?: LogGridParts): string` | The grid tracks of the visible columns: time, level, the extra columns and the message. |
+| `logSegments` | `(message: string, query: string): readonly LogSegment[]` | A message in pieces: cut where a match of `query` begins or ends and where its ANSI style changes. A match may run over a change of style. |
 | `matchesQuery` | `(text: string, query: string): boolean` | Whether `text` contains `query`, case-insensitive; an empty query matches everything. |
 | `moveSelection` | `(key: string, current: number, count: number, page: number): number \| null` | The index a key moves the selection to, or `null` for a key that does not move it. `current` is -1 for no selection. |
-| `newestAt` | `(field: string \| null, order: 1 \| -1): "start" \| "end" \| null` | Where the newest line is in this order: at the end, at the start, or anywhere (`null`), when there is nothing to follow. |
-| `sortLogEntries` | `(entries: readonly LogViewerEntry[], columns: readonly LogViewerColumn[], field: string \| null, order: 1 \| -1): readonly LogViewerEntry[]` | The lines by `field`, upwards (1) or downwards (-1); equal ones stay in the order they came. Time is the order they came in, a level sorts by how severe it is. |
+| `parseAnsi` | `(line: string): readonly AnsiSpan[]` | One line of output as spans; adjacent text in the same style stays one span. |
+| `stripAnsi` | `(line: string): string` | The text of a line without any escape sequence: what search and copy see. |
+
+### AnsiColor
+
+ANSI SGR colour codes (`\u001b[31m`) turned into styled spans for a log. Only the display attributes are read: colours (normal and bright, foreground only), bold, dim, italic, underline and reset; every other escape sequence is dropped so it never shows as noise. Colours are mapped to theme tones by the component, never to raw RGB.
+
+```typescript
+type AnsiColor = 'black' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white';
+```
+
+### AnsiSpan
+
+A run of text in one style.
+
+| Name | Type | Description |
+|---|---|---|
+| `text` | `string` | - |
+| `color` | `AnsiColor \| null` | - |
+| `bold` | `boolean` | - |
+| `dim` | `boolean` | - |
+| `italic` | `boolean` | - |
+| `underline` | `boolean` | - |
 
 ### LogFilterOption
 
@@ -370,6 +368,16 @@ The values picked per column: `level`, or the `id` of a column of yours. A colum
 ```typescript
 type LogFilters = Readonly<Record<string, readonly string[]>>;
 ```
+
+### LogGridParts
+
+Which of the fixed columns there are.
+
+| Name | Type | Description |
+|---|---|---|
+| `time` | `boolean` | - |
+| `short?` | `boolean \| undefined` | No time has milliseconds, so its column can be narrower. |
+| `level` | `boolean` | - |
 
 ### LogLevel
 
@@ -392,11 +400,21 @@ A line with its words resolved, for a template that draws it.
 | `entry` | `LogViewerEntry` | - |
 | `index` | `number` | - |
 | `selected` | `boolean` | - |
-| `time` | `string` | The time, formatted. |
-| `level` | `string` | The level in words. |
+| `time` | `string` | The time, formatted; empty when the line has none. |
+| `level` | `string` | The level in words; empty when the line has none. |
 | `icon` | `string` | The level's icon classes. |
 | `cells` | `readonly string[]` | The text of each visible extra column, in order. |
-| `segments` | `readonly TextSegment[]` | The message cut at the search matches. |
+| `segments` | `readonly LogSegment[]` | The message cut at the search matches and where its ANSI style changes. |
+
+### LogSegment
+
+A piece of a message: whether it matched the search, and the ANSI style it was written in, if any.
+
+| Name | Type | Description |
+|---|---|---|
+| `style?` | `AnsiSpan \| undefined` | - |
+| `text` | `string` | - |
+| `match` | `boolean` | - |
 
 ### LogViewerColumn
 
@@ -410,8 +428,6 @@ An extra column between the level and the message (a service, a host, a request)
 | `width?` | `string \| undefined` | The CSS grid track, `minmax(4rem, 7rem)` when absent. |
 | `minWidth?` | `number \| undefined` | The column hides while the viewer is narrower than this many pixels. |
 | `accent?` | `boolean \| undefined` | Draws the text in the accent colour instead of the muted one. |
-| `sortValue?` | `((entry: LogViewerEntry) => string \| number) \| undefined` | What it sorts by, for a column whose text does not sort well (a duration, a size); its text when absent. |
-| `filterable?` | `boolean \| undefined` | `false` leaves its filter out: a column where nearly every line has a value of its own. |
 
 ### LogViewerEntry
 
@@ -420,9 +436,9 @@ What a line needs to be shown; extra properties stay on it and reach `value` and
 | Name | Type | Description |
 |---|---|---|
 | `id` | `string` | - |
-| `time` | `string` | ISO 8601 instant. |
-| `level` | `"warn" \| "info" \| "error" \| "trace" \| "debug" \| "fatal"` | - |
-| `message` | `string` | - |
+| `time?` | `string \| undefined` | ISO 8601 instant, if known; without any the time column is left out. |
+| `level?` | `"warn" \| "info" \| "error" \| "trace" \| "debug" \| "fatal" \| undefined` | How severe it is, if known; without any the level column is left out. |
+| `message` | `string` | The text; ANSI colour codes in it are drawn as tones of the theme. |
 
 ### TextSegment
 
@@ -439,17 +455,13 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Key | Default |
 |---|---|
-| `oxLogViewerClear` | Clear filters |
 | `oxLogViewerEmpty` | No log entries. |
-| `oxLogViewerFilterBy` | Filter {name} |
-| `oxLogViewerFilteredBy` | Filter {name}, {count} chosen |
 | `oxLogViewerFollow` | Follow |
 | `oxLogViewerFollowHint` | Keep to the newest entry; scrolling up pauses |
 | `oxLogViewerFollowing` | Following · {count} entries |
 | `oxLogViewerHeadLevel` | Level |
 | `oxLogViewerHeadMessage` | Message |
 | `oxLogViewerHeadTime` | Time |
-| `oxLogViewerInOrder` | {count} entries |
 | `oxLogViewerLabel` | Log |
 | `oxLogViewerLevelDebug` | Debug |
 | `oxLogViewerLevelError` | Error |
@@ -458,12 +470,9 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxLogViewerLevelTrace` | Trace |
 | `oxLogViewerLevelWarn` | Warn |
 | `oxLogViewerNewEntries` | {count} new |
-| `oxLogViewerNoMatches` | No entries match the filters. |
 | `oxLogViewerNoWrap` | One line each |
 | `oxLogViewerPause` | Pause |
 | `oxLogViewerPaused` | Paused · {count} entries |
-| `oxLogViewerSearch` | Search |
-| `oxLogViewerShownOf` | {shown} of {count} |
 | `oxLogViewerWrap` | Wrap lines |
 
 ## Pass Through Options
@@ -473,21 +482,14 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `host` | `Record<string, unknown>` | Used to pass attributes to the host's DOM element. |
 | `root` | `Record<string, unknown>` | Used to pass attributes to the root's DOM element. |
 | `bar` | `Record<string, unknown>` | Used to pass attributes to the bar's DOM element. |
-| `search` | `Record<string, unknown>` | Used to pass attributes to the search's DOM element. |
 | `follow` | `Record<string, unknown>` | Used to pass attributes to the follow's DOM element. |
 | `wrapToggle` | `Record<string, unknown>` | Used to pass attributes to the wrap toggle's DOM element. |
-| `clear` | `Record<string, unknown>` | Used to pass attributes to the clear's DOM element. |
 | `status` | `Record<string, unknown>` | Used to pass attributes to the status's DOM element. |
 | `live` | `Record<string, unknown>` | Used to pass attributes to the live's DOM element. |
 | `body` | `Record<string, unknown>` | Used to pass attributes to the body's DOM element. |
 | `grid` | `Record<string, unknown>` | Used to pass attributes to the grid's DOM element. |
 | `head` | `Record<string, unknown>` | Used to pass attributes to the head's DOM element. |
 | `heading` | `Record<string, unknown>` | Used to pass attributes to the heading's DOM element. |
-| `sort` | `Record<string, unknown>` | Used to pass attributes to the sort's DOM element. |
-| `filter` | `Record<string, unknown>` | Used to pass attributes to the filter's DOM element. |
-| `panel` | `Record<string, unknown>` | Used to pass attributes to the panel's DOM element. |
-| `option` | `Record<string, unknown>` | Used to pass attributes to the option's DOM element. |
-| `optionCount` | `Record<string, unknown>` | Used to pass attributes to the option count's DOM element. |
 | `viewport` | `Record<string, unknown>` | Used to pass attributes to the viewport's DOM element. |
 | `entry` | `Record<string, unknown>` | Used to pass attributes to the entry's DOM element. |
 | `time` | `Record<string, unknown>` | Used to pass attributes to the time's DOM element. |
@@ -508,21 +510,14 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|
 | `ox-log-viewer` | Class name of the root element |
 | `ox-log-viewer-bar` | Class name of the bar element |
-| `ox-log-viewer-search` | Class name of the search element |
 | `ox-log-viewer-follow` | Class name of the follow element |
 | `ox-log-viewer-wrap-toggle` | Class name of the wrap toggle element |
-| `ox-log-viewer-clear` | Class name of the clear element |
 | `ox-log-viewer-status` | Class name of the status element |
 | `ox-log-viewer-live` | Class name of the live element |
 | `ox-log-viewer-body` | Class name of the body element |
 | `ox-log-viewer-grid` | Class name of the grid element |
 | `ox-log-viewer-head` | Class name of the head element |
 | `ox-log-viewer-heading` | Class name of the heading element |
-| `ox-log-viewer-sort` | Class name of the sort element |
-| `ox-log-viewer-filter` | Class name of the filter element |
-| `ox-log-viewer-panel` | Class name of the panel element |
-| `ox-log-viewer-option` | Class name of the option element |
-| `ox-log-viewer-option-count` | Class name of the option count element |
 | `ox-log-viewer-viewport` | Class name of the viewport element |
 | `ox-log-viewer-entry` | Class name of the entry element |
 | `ox-log-viewer-time` | Class name of the time element |
@@ -553,8 +548,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxlogviewer.head.font.size` | `--p-oxlogviewer-head-font-size` | `0.875rem` | Font size of head |
 | `oxlogviewer.head.font.weight` | `--p-oxlogviewer-head-font-weight` | `600` | Font weight of head |
 | `oxlogviewer.head.padding.y` | `--p-oxlogviewer-head-padding-y` | `0.5rem` | Padding y of head |
-| `oxlogviewer.head.icon.color` | `--p-oxlogviewer-head-icon-color` | `{text.muted.color}` | Icon color of head |
-| `oxlogviewer.head.active.color` | `--p-oxlogviewer-head-active-color` | `{primary.color}` | Active color of head |
 | `oxlogviewer.hover.background` | `--p-oxlogviewer-hover-background` | `{content.hover.background}` | Hover background of root |
 | `oxlogviewer.selected.background` | `--p-oxlogviewer-selected-background` | `{highlight.background}` | Background of selected |
 | `oxlogviewer.selected.color` | `--p-oxlogviewer-selected-color` | `{highlight.color}` | Color of selected |
@@ -573,5 +566,10 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxlogviewer.fatal.background` | `--p-oxlogviewer-fatal-background` | `color-mix(in srgb, {red.500} 7%, transparent)` | Background of fatal |
 | `oxlogviewer.status.color` | `--p-oxlogviewer-status-color` | `{text.muted.color}` | Color of status |
 | `oxlogviewer.status.live.color` | `--p-oxlogviewer-status-live-color` | `color-mix(in srgb, {green.500} 70%, {text.color})` | Live color of status |
+| `oxlogviewer.ansi.muted.color` | `--p-oxlogviewer-ansi-muted-color` | `{text.muted.color}` | Muted color of ansi |
+| `oxlogviewer.ansi.green.color` | `--p-oxlogviewer-ansi-green-color` | `color-mix(in srgb, {green.500} 70%, {text.color})` | Green color of ansi |
+| `oxlogviewer.ansi.magenta.color` | `--p-oxlogviewer-ansi-magenta-color` | `color-mix(in srgb, {pink.500} 72%, {text.color})` | Magenta color of ansi |
+| `oxlogviewer.ansi.cyan.color` | `--p-oxlogviewer-ansi-cyan-color` | `color-mix(in srgb, {cyan.500} 70%, {text.color})` | Cyan color of ansi |
+| `oxlogviewer.state.padding` | `--p-oxlogviewer-state-padding` | `0.75rem 1rem` | Padding of state |
 | `oxlogviewer.empty.color` | `--p-oxlogviewer-empty-color` | `{text.muted.color}` | Color of empty |
 | `oxlogviewer.focus.ring.color` | `--p-oxlogviewer-focus-ring-color` | `{primary.color}` | Focus ring color of root |

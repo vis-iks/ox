@@ -456,14 +456,15 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|---|---|
 | `oxmapdirections.gap` | `--p-oxmapdirections-gap` | `0.75rem` | Gap of root |
 | `oxmapdirections.color` | `--p-oxmapdirections-color` | `{text.color}` | Color of root |
-| `oxmapdirections.row.padding` | `--p-oxmapdirections-row-padding` | `0.625rem 0.75rem` | Padding of row |
+| `oxmapdirections.row.padding` | `--p-oxmapdirections-row-padding` | `0.75rem` | Padding of row |
+| `oxmapdirections.row.border.radius` | `--p-oxmapdirections-row-border-radius` | `{content.border.radius}` | Border radius of row |
 | `oxmapdirections.row.hover.background` | `--p-oxmapdirections-row-hover-background` | `{content.hover.background}` | Hover background of row |
 | `oxmapdirections.row.selected.background` | `--p-oxmapdirections-row-selected-background` | `{highlight.background}` | Selected background of row |
 | `oxmapdirections.row.selected.color` | `--p-oxmapdirections-row-selected-color` | `{highlight.color}` | Selected color of row |
 | `oxmapdirections.row.accent.color` | `--p-oxmapdirections-row-accent-color` | `{primary.color}` | Accent color of row |
-| `oxmapdirections.time.font.size` | `--p-oxmapdirections-time-font-size` | `1rem` | Font size of time |
-| `oxmapdirections.mode.width` | `--p-oxmapdirections-mode-width` | `3rem` | Width of mode |
-| `oxmapdirections.mode.height` | `--p-oxmapdirections-mode-height` | `2rem` | Height of mode |
+| `oxmapdirections.time.font.size` | `--p-oxmapdirections-time-font-size` | `1.125rem` | Font size of time |
+| `oxmapdirections.mode.width` | `--p-oxmapdirections-mode-width` | `3.5rem` | Width of mode |
+| `oxmapdirections.mode.height` | `--p-oxmapdirections-mode-height` | `2.25rem` | Height of mode |
 | `oxmapdirections.mode.icon.size` | `--p-oxmapdirections-mode-icon-size` | `1.25rem` | Icon size of mode |
 | `oxmapdirections.mode.color` | `--p-oxmapdirections-mode-color` | `{text.muted.color}` | Color of mode |
 | `oxmapdirections.mode.selected.background` | `--p-oxmapdirections-mode-selected-background` | `{highlight.background}` | Selected background of mode |

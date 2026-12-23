@@ -118,11 +118,11 @@ describe('OxSplitter', () => {
     await stable(fixture);
     const host = fixture.nativeElement as HTMLElement;
     const root = host.querySelector<HTMLElement>('p-splitter')!;
-    expect(root.style.flexDirection).toBe('column');
+    await vi.waitFor(() => expect(root.style.flexDirection).toBe('column'));
     expect(gutters(host).every((g) => g.style.display === 'none')).toBe(true);
     fixture.componentInstance.width.set(800);
     await stable(fixture);
-    expect(root.style.flexDirection).toBe('');
+    await vi.waitFor(() => expect(root.style.flexDirection).toBe(''));
     expect(gutters(host)[0].style.display).toBe('');
     expect(panels(host)[0].style.flexGrow).toBe('');
   });

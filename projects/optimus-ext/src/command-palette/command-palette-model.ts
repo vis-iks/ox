@@ -98,21 +98,15 @@ export function filterGroups(groups: readonly PaletteGroup[], query: string): re
     .filter((group) => group.items.length > 0);
 }
 
-/** The groups as sections with numbered rows, cut after `limit` items (all when `null`); empty groups are left out. */
-export function paletteSections(groups: readonly PaletteGroup[], limit: number | null = null): readonly PaletteSection[] {
+/** The groups as sections with numbered rows; empty groups are left out. */
+export function paletteSections(groups: readonly PaletteGroup[]): readonly PaletteSection[] {
   const sections: PaletteSection[] = [];
   let index = 0;
   for (const group of groups) {
-    const room = limit === null ? group.items.length : Math.max(0, limit - index);
-    const rows = group.items.slice(0, room).map((item) => ({ item, index: index++ }));
+    const rows = group.items.map((item) => ({ item, index: index++ }));
     if (rows.length) sections.push({ id: group.id, label: group.label, rows });
   }
   return sections;
-}
-
-/** How many items there are in all. */
-export function countItems(groups: readonly PaletteGroup[]): number {
-  return groups.reduce((sum, group) => sum + group.items.length, 0);
 }
 
 /**

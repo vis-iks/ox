@@ -251,7 +251,7 @@ const MESSAGE_COMPOSER_INSTANCE = new InjectionToken<OxMessageComposer>('MESSAGE
     }
     <form [class]="cx('bar')" [pBind]="ptm('bar')" (submit)="$event.preventDefault(); submit()">
       @if (attachments()) {
-        <p-button type="button" icon="pi pi-plus" severity="secondary" [text]="true" [rounded]="true" size="small" [styleClass]="cx('button')" [pt]="{ root: ptm('button') }" [disabled]="disabled()" [ariaLabel]="texts().attach" [pTooltip]="texts().attach" aria-haspopup="menu" (onClick)="attach.toggle($event)" />
+        <p-button type="button" icon="pi pi-plus" severity="secondary" [text]="true" [rounded]="true" size="small" [styleClass]="cx('button')" [pt]="attachPt()" [disabled]="disabled()" [ariaLabel]="texts().attach" [pTooltip]="texts().attach" (onClick)="attach.toggle($event)" />
         <p-menu #attach [model]="attachItems()" [popup]="true" appendTo="body" />
       }
       @if (start(); as own) {
@@ -452,6 +452,10 @@ export class OxMessageComposer extends BaseComponent<MessageComposerPassThrough>
     const gone = this.files().find((entry) => entry.key === key);
     if (gone?.preview) URL.revokeObjectURL(gone.preview);
     this.files.update((files) => files.filter((entry) => entry.key !== key));
+  }
+
+  protected attachPt(): Record<string, unknown> {
+    return { root: { ...(this.ptm('button') as Record<string, unknown> | undefined), 'aria-haspopup': 'menu' } };
   }
 
   override onAfterViewChecked(): void {

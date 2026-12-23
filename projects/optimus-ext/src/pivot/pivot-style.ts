@@ -4,93 +4,64 @@ import { pivotTokens } from './pivot-tokens';
 
 /** The CSS of `ox-pivot`, in Optimus's form: classes named per element, values as `dt()` tokens. */
 const style = `
-  .ox-pivot {
-    display: flex;
-    flex-direction: column;
-    gap: dt('oxpivot.root.gap');
-    min-width: 0;
-  }
-  .ox-pivot-wrap {
-    overflow: auto;
-    border: 1px solid dt('oxpivot.wrap.border.color');
-    border-radius: dt('oxpivot.wrap.border.radius');
-  }
-  .ox-pivot-wrap:focus-visible {
-    outline: 2px solid dt('oxpivot.wrap.focus.ring.color');
-  }
-  .ox-pivot-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: dt('oxpivot.cell.font.size');
-    font-variant-numeric: tabular-nums;
-  }
+  .ox-pivot { position: relative; display: flex; flex-direction: column; min-width: 0; color: dt('oxpivot.color'); }
+  .ox-pivot-wrap { min-height: 0; overflow: auto; outline-color: transparent; }
+  .ox-pivot-table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
   .ox-pivot-table th,
-  .ox-pivot-table td {
-    padding: dt('oxpivot.cell.padding.y') dt('oxpivot.cell.padding.x');
-    border-bottom: 1px solid dt('oxpivot.cell.border.color');
-    white-space: nowrap;
-  }
-  .ox-pivot-dense th,
-  .ox-pivot-dense td {
-    padding: dt('oxpivot.dense.padding.y') dt('oxpivot.dense.padding.x');
-    font-size: dt('oxpivot.dense.font.size');
-  }
-  .ox-pivot-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: dt('oxpivot.header.background');
-    color: dt('oxpivot.header.color');
-    font-weight: 600;
-  }
-  .ox-pivot-corner,
-  .ox-pivot-row-header {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background: dt('oxpivot.header.background');
-    text-align: left;
-  }
-  .ox-pivot-corner {
-    z-index: 2;
-    color: dt('oxpivot.header.corner.color');
-  }
-  .ox-pivot-row-header { font-weight: 500; }
+  .ox-pivot-table td { padding: dt('oxpivot.cell.padding'); white-space: nowrap; }
+  .ox-pivot-table thead th,
+  .ox-pivot-table tbody > tr > * { border-block-end: 1px solid dt('oxpivot.border.color'); }
+  /* The shaded tiles are the rows; lines between them would box each one in twice. */
+  .ox-pivot-shaded tbody > tr:not(:last-child) > * { border-block-end: 0; }
+  .ox-pivot-table thead th { position: sticky; top: 0; z-index: 1; background: dt('oxpivot.background'); font-weight: dt('oxpivot.header.font.weight'); }
+  .ox-pivot-table .ox-pivot-corner,
+  .ox-pivot-row-header { position: sticky; inset-inline-start: 0; z-index: 1; background: dt('oxpivot.background'); text-align: start; }
+  .ox-pivot-table .ox-pivot-corner { z-index: 2; }
+  .ox-pivot-row-header { font-weight: dt('oxpivot.row.header.font.weight'); }
   .ox-pivot-column-header,
-  .ox-pivot-cell { text-align: right; }
-  .ox-pivot-cell {
-    background: color-mix(in srgb, dt('oxpivot.heat.color') var(--ox-pivot-heat, 0%), transparent);
-  }
-  .ox-pivot-cell-selected {
-    outline: 2px solid dt('oxpivot.selected.color');
-    outline-offset: -2px;
-  }
-  .ox-pivot-row-selected .ox-pivot-row-header { color: dt('oxpivot.selected.color'); }
-  .ox-pivot-table .ox-pivot-total {
-    background: dt('oxpivot.total.background');
-    font-weight: 600;
-  }
-  .ox-pivot-grand { color: dt('oxpivot.selected.color'); }
-  .ox-pivot-button {
+  .ox-pivot-cell { text-align: end; }
+  .ox-pivot-table .ox-pivot-total { font-weight: dt('oxpivot.total.font.weight'); }
+
+  /* What is in a cell brings its own padding, so that its ground is a tile and its number lines up with the heading. */
+  .ox-pivot-table .ox-pivot-cell:not(.ox-pivot-total) { padding: dt('oxpivot.tile.gap'); }
+  .ox-pivot-button,
+  .ox-pivot-value {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
-    padding: 0;
+    padding: dt('oxpivot.tile.padding');
     border: 0;
-    background: none;
+    border-radius: dt('oxpivot.tile.border.radius');
+    background: color-mix(in srgb, dt('oxpivot.heat.color') var(--ox-pivot-heat, 0%), transparent);
     color: inherit;
     font: inherit;
     text-align: inherit;
+  }
+  .ox-pivot-button {
+    outline-color: transparent;
     cursor: pointer;
+    transition: background dt('oxpivot.transition.duration'), color dt('oxpivot.transition.duration');
   }
-  .ox-pivot-button:hover { text-decoration: underline; }
+  .ox-pivot-button:hover { background: dt('oxpivot.tile.hover.background'); }
+  .ox-pivot-shaded .ox-pivot-button:hover { background: color-mix(in srgb, dt('oxpivot.heat.color') calc(var(--ox-pivot-heat, 0%) + 12%), transparent); }
+  /* The outline tells it from a shaded one, which has the same colour. */
+  .ox-pivot-table .ox-pivot-cell-selected > :not(:focus-visible) { box-shadow: inset 0 0 0 1px dt('oxpivot.tile.selected.border.color'); }
+  .ox-pivot-table .ox-pivot-cell-selected > * { background: dt('oxpivot.tile.selected.background'); color: dt('oxpivot.tile.selected.color'); font-weight: dt('oxpivot.total.font.weight'); }
+  .ox-pivot-dense { font-size: dt('oxpivot.dense.font.size'); }
+  .ox-pivot-dense th,
+  .ox-pivot-dense td { padding: dt('oxpivot.dense.padding'); }
+  .ox-pivot-dense .ox-pivot-button,
+  .ox-pivot-dense .ox-pivot-value { padding: dt('oxpivot.dense.tile.padding'); }
+  .ox-pivot-wrap:focus-visible,
   .ox-pivot-button:focus-visible {
-    outline: 2px solid dt('oxpivot.wrap.focus.ring.color');
-    outline-offset: 2px;
+    box-shadow: dt('oxpivot.focus.ring.shadow');
+    outline: dt('oxpivot.focus.ring.width') dt('oxpivot.focus.ring.style') dt('oxpivot.focus.ring.color');
+    outline-offset: dt('oxpivot.focus.ring.offset');
   }
-  .ox-pivot-summary {
-    margin: 0;
-    color: dt('oxpivot.summary.color');
-    font-size: dt('oxpivot.summary.font.size');
+  .ox-pivot-summary { margin: 0; padding: dt('oxpivot.summary.padding'); color: dt('oxpivot.summary.color'); font-size: dt('oxpivot.summary.font.size'); }
+  .ox-pivot-summary-spoken { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    .ox-pivot-button { transition: none; }
   }
 `;
 
@@ -104,7 +75,7 @@ interface Params {
 const classes = {
   root: 'ox-pivot p-component',
   wrap: 'ox-pivot-wrap',
-  table: ({ instance }: { instance: { dense(): boolean } }) => ['ox-pivot-table', { 'ox-pivot-dense': instance.dense() }],
+  table: ({ instance }: { instance: { dense(): boolean; heat(): boolean } }) => ['ox-pivot-table', { 'ox-pivot-dense': instance.dense(), 'ox-pivot-shaded': instance.heat() }],
   corner: 'ox-pivot-corner',
   columnHeader: ({ total }: Params) => ['ox-pivot-column-header', { 'ox-pivot-total': total }],
   row: ({ selected }: Params) => ({ 'ox-pivot-row-selected': selected }),
@@ -115,7 +86,7 @@ const classes = {
   ],
   button: 'ox-pivot-button',
   value: 'ox-pivot-value',
-  summary: 'ox-pivot-summary',
+  summary: ({ spoken }: { spoken?: boolean } = {}) => ['ox-pivot-summary', { 'ox-pivot-summary-spoken': spoken }],
 };
 
 @Injectable()

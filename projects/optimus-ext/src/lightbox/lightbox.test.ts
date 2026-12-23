@@ -4,11 +4,9 @@ import { Optimus } from '@openng/optimus-ui/config';
 import { OxLightbox, OxLightboxInfo, OxLightboxMedia } from './lightbox';
 import {
   type LightboxItem,
-  advanceTo,
   clampZoom,
   lightboxKey,
   nativeZoom,
-  nextInterval,
   pinchZoom,
   swipeFade,
   swipeOffset,
@@ -56,18 +54,9 @@ describe('lightbox model', () => {
     expect(lightboxKey('ArrowRight', true)).toEqual({ kind: 'pan', x: -40, y: 0 });
     expect(lightboxKey('ArrowUp', false)).toBeNull();
     expect(lightboxKey('Escape', false)).toEqual({ kind: 'escape' });
-    expect(lightboxKey('P', false)).toEqual({ kind: 'slideshow' });
+    expect(lightboxKey('p', false)).toBeNull();
     expect(lightboxKey('Delete', false)).toBeNull();
     expect(lightboxKey('f', false)).toBeNull();
-  });
-
-  it('moves a slideshow on and round, and a plain list stops at the end', () => {
-    expect(advanceTo(0, 3, false)).toBe(1);
-    expect(advanceTo(2, 3, true)).toBe(0);
-    expect(advanceTo(2, 3, false)).toBeNull();
-    expect(advanceTo(0, 0, true)).toBeNull();
-    expect(nextInterval(3)).toBe(5);
-    expect(nextInterval(10)).toBe(3);
   });
 });
 
@@ -83,7 +72,7 @@ const ITEMS: readonly LightboxItem[] = ['a', 'b', 'c'].map((id) => ({
 @Component({
   imports: [OxLightbox, OxLightboxMedia, OxLightboxInfo],
   template: `
-    <ox-lightbox [items]="items" [(index)]="index" [(open)]="open" [(slideshow)]="slideshow" [interval]="3" (onClose)="closed = closed + 1">
+    <ox-lightbox [items]="items" [(index)]="index" [(open)]="open" (onClose)="closed = closed + 1">
       @if (own()) {
         <ng-template oxLightboxMedia let-view><b class="own-media">{{ view.item.title }}</b></ng-template>
         <ng-template oxLightboxInfo let-view><i class="own-info">{{ view.item.caption }}</i></ng-template>
@@ -95,7 +84,6 @@ class Host {
   readonly items = ITEMS;
   readonly index = signal(0);
   readonly open = signal(true);
-  readonly slideshow = signal(false);
   readonly own = signal(false);
   closed = 0;
 }
@@ -149,13 +137,8 @@ describe('OxLightbox', () => {
     expect(el.querySelector('.ox-lightbox-panel')).toBeNull();
   });
 
-  it('closes with Escape (first stopping a slideshow), and says so', () => {
+  it('closes with Escape and says so', () => {
     const { host, key } = setup();
-    key('p');
-    expect(host.slideshow()).toBe(true);
-    key('Escape');
-    expect(host.slideshow()).toBe(false);
-    expect(host.open()).toBe(true);
     key('Escape');
     expect(host.open()).toBe(false);
     expect(host.closed).toBe(1);
@@ -174,20 +157,6 @@ describe('OxLightbox', () => {
     fixture.detectChanges();
     expect(el.querySelector('.own-media')?.textContent).toBe('Picture a');
     expect(el.querySelector('.own-info')?.textContent).toBe('Caption a');
-  });
-
-  it('advances a slideshow on the clock', async () => {
-    vi.useFakeTimers();
-    try {
-      const { fixture, host, key } = setup();
-      key('p');
-      fixture.detectChanges();
-      TestBed.tick();
-      await vi.advanceTimersByTimeAsync(3100);
-      expect(host.index()).toBe(1);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it('shows nothing when closed', () => {

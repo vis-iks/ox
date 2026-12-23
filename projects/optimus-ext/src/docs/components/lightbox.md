@@ -12,7 +12,7 @@ import { OxLightbox, OxLightboxMedia, OxLightboxPlayer, OxLightboxInfo, OxLightb
 
 ## Basic
 
-Open it to browse: arrows, Home and End, or a swipe; the wheel, + and − or a pinch zoom; double click for the picture's own pixels; drag to pan; P starts a slideshow; I toggles the info; Escape closes.
+Open it to browse: arrows, Home and End, or a swipe; the wheel, + and − or a pinch zoom; double click for the picture's own pixels; drag to pan; I toggles the info; Escape closes.
 
 ```typescript
 import { Component, signal } from '@angular/core';
@@ -53,12 +53,12 @@ export class LightboxBasicDemo {
 
 ## Slideshow
 
-A slideshow moves on by itself every few seconds (the clock button changes the interval); `slideshow` and `interval` are two-way, and it stops when the viewer closes.
+The page plays it: a button in the bar (`oxLightboxActions`), and a timer that moves `index` on.
 
 ```typescript
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
-import { OxLightbox, type LightboxItem } from 'optimus-ext/lightbox';
+import { OxLightbox, OxLightboxActions, type LightboxItem } from 'optimus-ext/lightbox';
 
 const picture = (hue: number, width: number, height: number): string =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 65% 60%)"/><stop offset="1" stop-color="hsl(${hue + 60} 60% 35%)"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#g)"/><circle cx="${width * 0.7}" cy="${height * 0.35}" r="${height * 0.12}" fill="hsl(${hue} 80% 85%)"/></svg>`)}`;
@@ -79,22 +79,29 @@ const ITEMS: readonly LightboxItem[] = ['Harbour', 'Market', 'Station', 'Bridge'
 
 @Component({
   selector: 'ox-demo-lightbox-slideshow',
-  imports: [Button, OxLightbox],
+  imports: [Button, OxLightbox, OxLightboxActions],
   template: `
-    <p-button label="Start the slideshow" icon="pi pi-play-circle" (onClick)="start()" />
-    <ox-lightbox [items]="items" [(index)]="index" [(open)]="open" [(slideshow)]="slideshow" [(interval)]="interval" [infoOpen]="false" />
-    <p>Interval: {{ interval() }} seconds. Running: {{ slideshow() ? 'yes' : 'no' }}.</p>
+    <p-button label="Open the viewer" icon="pi pi-window-maximize" (onClick)="open.set(true)" />
+    <ox-lightbox [items]="items" [(index)]="index" [(open)]="open" [infoOpen]="false" (onClose)="playing.set(false)">
+      <ng-template oxLightboxActions>
+        <p-button [icon]="playing() ? 'pi pi-pause' : 'pi pi-play'" [label]="playing() ? 'Pause' : 'Play'" severity="secondary" [text]="true" size="small" (onClick)="playing.set(!playing())" />
+      </ng-template>
+    </ox-lightbox>
   `,
 })
 export class LightboxSlideshowDemo {
   readonly items = ITEMS;
   readonly index = signal(0);
   readonly open = signal(false);
-  readonly slideshow = signal(false);
-  readonly interval = signal(3);
-  start(): void {
-    this.open.set(true);
-    this.slideshow.set(true);
+  readonly playing = signal(false);
+
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.playing()) return;
+      const next = (this.index() + 1) % ITEMS.length;
+      const timer = setTimeout(() => this.index.set(next), 3000);
+      onCleanup(() => clearTimeout(timer));
+    });
   }
 }
 ```
@@ -157,10 +164,9 @@ export class LightboxTemplateDemo {
 
 - `role="dialog"`, `aria-modal`, named for the item; focus is trapped, moves in on open and returns
   to the element that had it on close.
-- Everything a gesture does has a key (arrows, Home, End, + - 0 1, P, I, Escape) and a labelled
+- Everything a gesture does has a key (arrows, Home, End, + - 0 1, I, Escape) and a labelled
   button; the zoom percentage is a live region. Keys the viewer does not use go on to the page.
-- The slideshow stops on Escape before the viewer closes; `prefers-reduced-motion` removes the
-  transitions.
+- `prefers-reduced-motion` removes the transitions.
 
 ## API
 
@@ -178,8 +184,6 @@ full screen has none of this:
 - Zoom with the wheel, a pinch, + and −, or a double click or tap (fit and 1:1, the picture's own
   pixels), drag to pan, 0 to fit; the zoom shows as a percentage of the real pixels.
 - The bar, arrows and actions fade while the pointer rests and come back when it moves.
-- A slideshow (`[(slideshow)]`, every `interval` seconds, P): pictures move on by themselves, a
-  `playable` item when the app calls `advance()` at its end.
 - I opens the info panel (`[(infoOpen)]`). Keys the lightbox does not use go on to the page.
 
 The media, the player, the info panel and the actions are slots.
@@ -194,8 +198,6 @@ The media, the player, the info panel and the actions are slots.
 | `index` | `number` | `0` | The position of the item shown; two-way. Two-way: `[(index)]`. |
 | `infoOpen` | `boolean` | `true` | Whether the info panel is open; two-way. Two-way: `[(infoOpen)]`. |
 | `infoTemplate` | `TemplateRef<LightboxContext> \| null` | - | `oxLightboxInfo` as an input. |
-| `interval` | `number` | `5` | Seconds a picture stays in a slideshow; two-way. Two-way: `[(interval)]`. |
-| `intervals` | `readonly number[]` | `LIGHTBOX_INTERVALS` | The seconds the interval button steps through. |
 | `items` | `readonly LightboxItem[]` | `[]` | What it browses: pictures, each with its size and addresses. |
 | `maxZoom` | `number` | `LIGHTBOX_MAX_ZOOM` | The most the picture zooms, as a multiple of the fit. |
 | `mediaTemplate` | `TemplateRef<LightboxMediaContext> \| null` | - | `oxLightboxMedia` as an input, for a wrapper that passes its own content on. |
@@ -204,7 +206,6 @@ The media, the player, the info panel and the actions are slots.
 | `playerTemplate` | `TemplateRef<{ readonly $implicit: LightboxItem; }> \| null` | - | `oxLightboxPlayer` as an input. |
 | `pt` | `LightboxPassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
-| `slideshow` | `boolean` | `false` | Whether a slideshow runs; two-way. It stops when the viewer closes. Two-way: `[(slideshow)]`. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
 
 #### Outputs
@@ -252,12 +253,10 @@ Draws the app's buttons at the end of the bar (at the bottom on a phone).
 
 | Name | Signature | Description |
 |---|---|---|
-| `advanceTo` | `(index: number, count: number, slideshow: boolean): number \| null` | The item a slideshow moves on to: the next, round to the first at the end (a slideshow), or `null` at the end of a plain list. |
 | `clamp` | `(value: number, low: number, high: number): number` | `value` kept between `low` and `high`. |
 | `clampZoom` | `(value: number, max?: number): number` | A zoom kept in range and rounded to a hundredth. |
 | `lightboxKey` | `(key: string, zoomed: boolean): LightboxKeyAction \| null` | What `key` asks for, or `null` for a key that is not the lightbox's (leave it to the page). Arrows go to the previous and next item, and pan a zoomed picture instead; Up and Down only pan. |
 | `nativeZoom` | `(frameWidth: number, pictureWidth: number): number` | The zoom at which the picture shows in its own pixels (1:1), or twice the fit when it is smaller than its frame or not measured. |
-| `nextInterval` | `(current: number, intervals?: readonly number[]): number` | The interval after `current` in `intervals`, round to the first. |
 | `pinchZoom` | `(startZoom: number, startDistance: number, distance: number): number` | The zoom a pinch gives: the zoom it started at, scaled by how far the fingers moved apart. |
 | `swipeFade` | `(y: number): number` | How opaque the picture is while swiped down: it fades to 40 %. |
 | `swipeOffset` | `(dx: number, dy: number): { readonly x: number; readonly y: number; }` | Where a swipe's picture follows the finger: sideways, or down only (a swipe down closes). |
@@ -285,7 +284,7 @@ One thing the lightbox shows.
 | `alt?` | `string \| undefined` | The picture's text alternative; the `title` when absent. |
 | `caption?` | `string \| undefined` | A line about the item, in the info panel. |
 | `details?` | `readonly { readonly label: string; readonly value: string; }[] \| undefined` | Label and value pairs for the info panel's default list. |
-| `playable?` | `boolean \| undefined` | The `oxLightboxPlayer` template plays it (a video, a recording) instead of the picture; a slideshow waits for `advance()` at its end. |
+| `playable?` | `boolean \| undefined` | The `oxLightboxPlayer` template plays it (a video, a recording) instead of the picture. |
 | `preload?` | `boolean \| undefined` | Load the picture ahead when it is a neighbour; by default when it has a `src` and is not `playable`. |
 | `data?` | `unknown` | Anything the app wants back in a template. |
 
@@ -294,7 +293,7 @@ One thing the lightbox shows.
 What a key asks for.
 
 ```typescript
-type LightboxKeyAction = | { readonly kind: 'escape' } | { readonly kind: 'step'; readonly by: -1 | 1 } | { readonly kind: 'pan'; readonly x: number; readonly y: number } | { readonly kind: 'zoom'; readonly factor: number } | { readonly kind: 'fit' } | { readonly kind: 'native' } | { readonly kind: 'first' } | { readonly kind: 'last' } | { readonly kind: 'info' } | { readonly kind: 'slideshow' };
+type LightboxKeyAction = | { readonly kind: 'escape' } | { readonly kind: 'step'; readonly by: -1 | 1 } | { readonly kind: 'pan'; readonly x: number; readonly y: number } | { readonly kind: 'zoom'; readonly factor: number } | { readonly kind: 'fit' } | { readonly kind: 'native' } | { readonly kind: 'first' } | { readonly kind: 'last' } | { readonly kind: 'info' };
 ```
 
 ### LightboxMediaContext
@@ -324,7 +323,6 @@ What the other templates draw from: the item and where it stands.
 | `index` | `number` | - |
 | `count` | `number` | - |
 | `infoOpen` | `boolean` | The info panel is open. |
-| `slideshow` | `boolean` | A slideshow runs. |
 
 ## Translation
 
@@ -334,15 +332,11 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|
 | `oxLightboxClose` | Close (Esc) |
 | `oxLightboxDetails` | Details |
-| `oxLightboxInterval` | Every {seconds} seconds — change |
-| `oxLightboxKeys` | ← → previous/next · wheel, pinch or + − zoom · double-click 1:1 · 0 fit · drag to pan · P slideshow · I info · Esc closes |
+| `oxLightboxKeys` | ← → previous/next · wheel, pinch or + − zoom · double-click 1:1 · 0 fit · drag to pan · I info · Esc closes |
 | `oxLightboxLabel` | Preview of {name} |
 | `oxLightboxNext` | Next |
 | `oxLightboxPosition` | {position} of {total} |
 | `oxLightboxPrevious` | Previous |
-| `oxLightboxSeconds` | {seconds} s |
-| `oxLightboxSlideshow` | Slideshow (P) |
-| `oxLightboxStopSlideshow` | Stop the slideshow (P) |
 | `oxLightboxToggleInfo` | Info (I) |
 | `oxLightboxZoom` | {percent}% |
 | `oxLightboxZoomIn` | Zoom in |

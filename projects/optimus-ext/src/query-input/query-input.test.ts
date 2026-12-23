@@ -1,8 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideOptimus } from '@openng/optimus-ui/config';
+import Aura from '@openng/optimus-ui-themes/aura';
 import { EMPTY_QUERY, type Query, type QueryField, formatQuery, parseQuery } from 'optimus-ext/query';
 import { OxQueryChip, OxQueryInput, OxQuerySuggestion } from './query-input';
-import { endsWithTerm, isBalanced, lastWord, queryChips, querySuggestions } from './query-input-model';
+import { endsWithTerm, isBalanced, lastWord, queryChipParts, queryChips, querySuggestions } from './query-input-model';
 
 const FIELDS: readonly QueryField<never>[] = [
   { key: 'status', label: 'Status', type: 'enum', options: ['open', 'review', 'done'], value: () => '' },
@@ -27,6 +29,14 @@ describe('query input model', () => {
     expect(querySuggestions('status:open', FIELDS)).toEqual([]);
     expect(querySuggestions('status:open', FIELDS)).toEqual([]);
     expect(querySuggestions('free', FIELDS)).toEqual([]);
+  });
+
+  it("cuts a chip's text into fields, operators and values, and loses nothing", () => {
+    const text = '-status:"in review" OR (label:x)';
+    expect(queryChipParts(text).map((part) => part.text).join('')).toBe(text);
+    expect(queryChipParts('-status:"in review"')).toEqual([{ kind: 'field', text: '-status:' }, { kind: 'value', text: '"in review"' }]);
+    expect(queryChipParts('a:b OR c').map((part) => part.kind)).toEqual(['field', 'value', 'operator', 'value']);
+    expect(queryChipParts('ORDER')).toEqual([{ kind: 'value', text: 'ORDER' }]);
   });
 
   it('turns a finished field:value into a chip at once, and flags unknown fields', () => {
@@ -155,5 +165,20 @@ describe('OxQueryInput slots', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect([...document.querySelectorAll('.pick')].map((pick) => pick.textContent)).toEqual(['open', 'review', 'done']);
+  });
+});
+
+describe('OxQueryInput in a theme', () => {
+  it('has the clear button on the line of the filter icon', async () => {
+    TestBed.configureTestingModule({ providers: [provideOptimus({ theme: { preset: Aura } })] });
+    const fixture = TestBed.createComponent(SlotHost);
+    document.body.append(fixture.nativeElement);
+    await fixture.whenStable();
+    const middle = (part: string): number => {
+      const { top, height } = (fixture.nativeElement as HTMLElement).querySelector(part)!.getBoundingClientRect();
+      return top + height / 2;
+    };
+    expect(middle('.ox-query-input-clear svg')).toBeCloseTo(middle('.ox-query-input-icon svg'), 1);
+    fixture.destroy();
   });
 });

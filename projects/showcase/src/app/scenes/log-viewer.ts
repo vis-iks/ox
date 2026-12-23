@@ -29,7 +29,7 @@ const line = (i: number): Line => {
 @Component({
   selector: 'sc-scene-log-viewer',
   imports: [OxLogViewer],
-  template: `<ox-log-viewer [entries]="lines()" [columns]="columns" sortable filterable height="24rem" timeZone="Europe/Amsterdam" ariaLabel="Log of the booking site" />`,
+  template: `<ox-log-viewer [entries]="lines()" [columns]="columns" height="24rem" timeZone="Europe/Amsterdam" ariaLabel="Log of the booking site" />`,
   styles: `:host { display: block; }`,
 })
 export class LogViewerScene {
@@ -37,7 +37,7 @@ export class LogViewerScene {
   protected readonly columns: readonly LogViewerColumn[] = [
     { id: 'service', label: 'Service', value: (entry) => (entry as Line).service, accent: true, minWidth: 520 },
     { id: 'host', label: 'Host', value: (entry) => (entry as Line).host, minWidth: 760 },
-    { id: 'took', label: 'Took', value: (entry) => `${(entry as Line).took} ms`, sortValue: (entry) => (entry as Line).took, filterable: false, minWidth: 640 },
+    { id: 'took', label: 'Took', value: (entry) => `${(entry as Line).took} ms`, minWidth: 640 },
   ];
 
   constructor() {

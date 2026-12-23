@@ -48,6 +48,8 @@ const style = `
     color: dt('oxactivityfeed.system.color');
     font-size: 0.75rem;
   }
+  /* The icon font sets 1rem on the icon itself. */
+  .ox-activity-feed-system > .pi { font-size: inherit; }
   .ox-activity-feed-text { min-width: 0; padding-top: 0.25rem; }
   .ox-activity-feed-line, .ox-activity-feed-detail { margin: 0; overflow-wrap: anywhere; }
   .ox-activity-feed-line { color: dt('oxactivityfeed.action.color'); }

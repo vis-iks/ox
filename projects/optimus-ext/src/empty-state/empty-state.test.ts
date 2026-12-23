@@ -38,6 +38,14 @@ describe('OxEmptyState', () => {
     expect(render({ kind: 'error', showActionButton: false }).host.querySelector('button')).toBeNull();
   });
 
+  it('gives the action an icon only where the kind has one, or the one it is given', () => {
+    const icon = (inputs: Record<string, unknown>) => render(inputs).host.querySelector('button .pi')?.className ?? null;
+    expect(icon({ kind: 'empty', actionLabel: 'Add one' })).toBeNull();
+    expect(icon({ kind: 'empty', actionLabel: 'Add one', actionIcon: 'pi pi-plus' })).toContain('pi-plus');
+    expect(icon({ kind: 'error' })).toContain('pi-');
+    expect(icon({ kind: 'error', actionIcon: '' })).toBeNull();
+  });
+
   it('replaces the title and text, and shows no default text for an empty state with its own title', () => {
     const own = render({ kind: 'empty', title: 'No incidents in this range' }).host;
     expect(own.querySelector('.ox-empty-state-title')?.textContent).toBe('No incidents in this range');

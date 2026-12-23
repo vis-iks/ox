@@ -1,4 +1,4 @@
-/** The model of `ox-lightbox`: zoom, swipe, pinch, keys and the slideshow's steps. Pure, no Angular. */
+/** The model of `ox-lightbox`: zoom, swipe, pinch and keys. Pure, no Angular. */
 
 /** One thing the lightbox shows. */
 export interface LightboxItem {
@@ -20,7 +20,7 @@ export interface LightboxItem {
   readonly caption?: string;
   /** Label and value pairs for the info panel's default list. */
   readonly details?: readonly { readonly label: string; readonly value: string }[];
-  /** The `oxLightboxPlayer` template plays it (a video, a recording) instead of the picture; a slideshow waits for `advance()` at its end. */
+  /** The `oxLightboxPlayer` template plays it (a video, a recording) instead of the picture. */
   readonly playable?: boolean;
   /** Load the picture ahead when it is a neighbour; by default when it has a `src` and is not `playable`. */
   readonly preload?: boolean;
@@ -38,8 +38,6 @@ export const LIGHTBOX_IDLE_MS = 2_500;
 export const LIGHTBOX_SWIPE_PX = 60;
 /** Two taps within this make a double tap, ms. */
 export const LIGHTBOX_DOUBLE_TAP_MS = 300;
-/** The seconds a slideshow's interval button steps through. */
-export const LIGHTBOX_INTERVALS: readonly number[] = [3, 5, 10];
 
 /** `value` kept between `low` and `high`. */
 export function clamp(value: number, low: number, high: number): number {
@@ -95,8 +93,7 @@ export type LightboxKeyAction =
   | { readonly kind: 'native' }
   | { readonly kind: 'first' }
   | { readonly kind: 'last' }
-  | { readonly kind: 'info' }
-  | { readonly kind: 'slideshow' };
+  | { readonly kind: 'info' };
 
 /**
  * What `key` asks for, or `null` for a key that is not the lightbox's (leave it to the page).
@@ -130,22 +127,7 @@ export function lightboxKey(key: string, zoomed: boolean): LightboxKeyAction | n
     case 'i':
     case 'I':
       return { kind: 'info' };
-    case 'p':
-    case 'P':
-      return { kind: 'slideshow' };
     default:
       return null;
   }
-}
-
-/** The item a slideshow moves on to: the next, round to the first at the end (a slideshow), or `null` at the end of a plain list. */
-export function advanceTo(index: number, count: number, slideshow: boolean): number | null {
-  if (count <= 0) return null;
-  if (index >= count - 1) return slideshow ? 0 : null;
-  return index + 1;
-}
-
-/** The interval after `current` in `intervals`, round to the first. */
-export function nextInterval(current: number, intervals: readonly number[] = LIGHTBOX_INTERVALS): number {
-  return intervals[(intervals.indexOf(current) + 1) % intervals.length];
 }

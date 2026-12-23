@@ -77,7 +77,9 @@ describe('ox-map-place-card', () => {
     expect(host.did).toContain('route');
     // The rest is in a menu.
     expect(el.querySelector('[data-action=share]')).toBeNull();
-    (el.querySelector('button[aria-label="More actions"]') as HTMLElement).click();
+    const more = el.querySelector('button[aria-label="More actions"]') as HTMLElement;
+    expect([more.textContent.trim(), more.getAttribute('aria-haspopup')]).toEqual(['More', 'menu']);
+    more.click();
     await fixture.whenStable();
     const item = [...document.querySelectorAll('[role=menuitem]')].find((i) => i.textContent?.includes('Share')) as HTMLElement;
     expect(item).toBeTruthy();

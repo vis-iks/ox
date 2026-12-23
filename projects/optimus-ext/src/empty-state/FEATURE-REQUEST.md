@@ -26,6 +26,7 @@ built on `p-skeleton`, `p-progressspinner` and `p-button`.
 | `title`, `text` | `string \| null` | `null` | Replace the kind's texts; `text=""` shows the title alone |
 | `icon` | `string \| null` | the kind's | An icon class (`pi pi-bell`) |
 | `actionLabel` | `string \| null` | the kind's | Replaces the action label; setting it adds an action to kinds without one |
+| `actionIcon` | `string \| null` | the kind's | The action's icon class, `''` for none; `empty` and `permission` have none of their own |
 | `showActionButton` | `boolean` | `true` | `false` hides the action |
 | `compact` | `boolean` | `false` | One row instead of a centred block |
 | `loadingShape` | `'lines' \| 'table' \| 'spinner'` | `'lines'` | |
@@ -46,7 +47,7 @@ Content projected into it goes after the action. Defaults: `no-results`, `error`
 
 | How | Scope |
 |---|---|
-| `<ng-template oxEmptyStateContent let-state>` (typed: `kind`, `title`, `text`, `icon`, `actionLabel`, `act()`) | One use |
+| `<ng-template oxEmptyStateContent let-state>` (typed: `kind`, `title`, `text`, `icon`, `actionLabel`, `actionIcon`, `act()`) | One use |
 | `[view]="MyErrorCard"`, a component with a `state` input | One use, or a wrapper |
 | `provideEmptyStateViews({ error: MyErrorCard })` | The whole app or a route, per kind |
 

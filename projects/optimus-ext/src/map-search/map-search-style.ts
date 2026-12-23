@@ -17,6 +17,8 @@ const style = `
   .ox-map-search-field:focus-within { border-color: dt('oxmapsearch.field.focusBorderColor'); }
   .ox-map-search-glyph { flex: none; padding-inline-start: 0.75rem; color: dt('oxmapsearch.meta.color'); }
   .ox-map-search-input.p-inputtext { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; box-shadow: none; }
+  /* The browser's own cross would stand beside the clear button. */
+  .ox-map-search-input::-webkit-search-cancel-button { display: none; }
   .ox-map-search-spinner { flex: none; color: dt('oxmapsearch.meta.color'); }
   .ox-map-search-clear { flex: none; margin-inline-end: 0.125rem; }
   .ox-map-search-panel {
@@ -40,8 +42,6 @@ const style = `
     color: dt('oxmapsearch.group.color');
     font-size: dt('oxmapsearch.group.fontSize');
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
   .ox-map-search-option {
     display: flex;
@@ -61,14 +61,14 @@ const style = `
     width: dt('oxmapsearch.icon.size');
     height: dt('oxmapsearch.icon.size');
     border-radius: 50%;
-    background: color-mix(in srgb, var(--ox-place-color, dt('oxmapsearch.icon.color')) 14%, transparent);
-    color: var(--ox-place-color, dt('oxmapsearch.icon.color'));
+    background: var(--ox-place-color, dt('oxmapsearch.icon.background'));
+    color: dt('oxmapsearch.icon.color');
   }
   .ox-map-search-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; line-height: 1.3; }
   .ox-map-search-title,
   .ox-map-search-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ox-map-search-title { font-size: dt('oxmapsearch.title.fontSize'); font-weight: 500; }
-  .ox-map-search-match { font-weight: 700; }
+  .ox-map-search-match { background: none; color: inherit; font-weight: 700; }
   .ox-map-search-subtitle,
   .ox-map-search-distance { color: dt('oxmapsearch.meta.color'); font-size: dt('oxmapsearch.meta.fontSize'); }
   .ox-map-search-option-active .ox-map-search-subtitle,

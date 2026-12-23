@@ -34,7 +34,7 @@ start, an end and a close that must stay closed.
 **Outputs:** `onAction` (`{ href, originalEvent }`, `preventDefault()` takes over the link), `onDismiss` (the id).
 **Slot:** `oxAnnouncementContent` (the words; the icon, action and close stay). **Token:** `OX_ANNOUNCEMENT_STORAGE`.
 **Pure, exported:** `isAnnouncementInWindow`, `parseAnnouncementTime`, `nextAnnouncementBoundary`, `announcementStorageKey`, `safeAnnouncementUrl`.
-**Pass-through sections:** `host`, `root`, `message`, `content`, `copy`, `title`, `text`, `actions`, `action`, `close`.
+**Pass-through sections:** `host`, `root`, `message`, `content`, `icon`, `copy`, `title`, `text`, `action`, `close`.
 **Tokens:** `oxannouncement.*`.
 **Translation:** `aria.oxAnnouncementClose`.
 

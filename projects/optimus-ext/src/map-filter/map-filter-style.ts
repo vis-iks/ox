@@ -8,8 +8,8 @@ const style = `
   /* A width of its own: a pick makes the texts longer, and the box must not jump with them. */
   .ox-map-corner > .ox-map-filter { width: dt('oxmapfilter.root.cornerWidth'); }
   .ox-map-filter-chips { display: flex; flex-wrap: wrap; gap: dt('oxmapfilter.chips.gap'); }
-  /* Over the map a second row would cover it: there the chips are one row that scrolls sideways. */
-  .ox-map-corner .ox-map-filter-chips {
+  /* Over the map or above a list a second row takes the place of what it filters: there the chips are one row that scrolls sideways. */
+  :is(.ox-map-corner, .ox-side-sheet-body) .ox-map-filter-chips {
     flex-wrap: nowrap;
     padding: 2px 1.5rem 2px 0.5rem;
     margin: -2px -0.5rem;
@@ -21,7 +21,7 @@ const style = `
     /* The edges fade where more chips wait. */
     mask-image: linear-gradient(to right, transparent, #000 0.5rem, #000 calc(100% - 1.5rem), transparent);
   }
-  .ox-map-corner .ox-map-filter-chips::-webkit-scrollbar { display: none; }
+  :is(.ox-map-corner, .ox-side-sheet-body) .ox-map-filter-chips::-webkit-scrollbar { display: none; }
   .ox-map-filter-chip {
     display: inline-flex;
     flex: none;

@@ -12,7 +12,7 @@ import { OxTree, OxTreeNodeTemplate, OxTreeActions, OxTreeIcon, OxTreeToggle } f
 
 ## Basic
 
-Walk with the arrow keys, Home and End, open all siblings with `*`, or type a name. `filterable` adds a box that keeps the parents of what it finds.
+Walk with the arrow keys, Home and End, open all siblings with `*`, or type a name.
 
 ```typescript
 import { Component, signal } from '@angular/core';
@@ -36,7 +36,7 @@ const FOLDERS: readonly OxTreeNode[] = [
   selector: 'ox-demo-tree-basic',
   imports: [OX_TREE_IMPORTS],
   template: `
-    <ox-tree [nodes]="nodes" ariaLabel="Folders" [filterable]="true" [(selected)]="selected" [(expanded)]="expanded" />
+    <ox-tree [nodes]="nodes" ariaLabel="Folders" [(selected)]="selected" [(expanded)]="expanded" />
     <p>Selected: {{ selected().join(', ') }}</p>
   `,
 })
@@ -44,6 +44,49 @@ export class TreeBasicDemo {
   readonly nodes = FOLDERS;
   readonly selected = signal<readonly string[]>(['letters']);
   readonly expanded = signal<readonly string[]>(['work']);
+}
+```
+
+## Filter
+
+`filter` takes the text of a field of your own. The parents of what it finds stay, and open.
+
+```typescript
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { OX_TREE_IMPORTS, type OxTreeNode } from 'optimus-ext/tree';
+
+const FOLDERS: readonly OxTreeNode[] = [
+  {
+    id: 'work',
+    label: 'Work',
+    icon: 'pi pi-folder',
+    children: [
+      { id: 'plans', label: 'Plans', icon: 'pi pi-folder', children: [{ id: 'budget', label: 'Budget', icon: 'pi pi-file', count: 4 }] },
+      { id: 'letters', label: 'Letters', icon: 'pi pi-file', badge: 'new' },
+    ],
+  },
+  { id: 'home', label: 'Home', icon: 'pi pi-folder', children: [{ id: 'recipes', label: 'Recipes', icon: 'pi pi-file' }] },
+  { id: 'archive', label: 'Archive', icon: 'pi pi-box', disabled: true },
+];
+
+@Component({
+  selector: 'ox-demo-tree-filter',
+  imports: [FormsModule, IconField, InputIcon, InputText, OX_TREE_IMPORTS],
+  template: `
+    <p-iconfield style="display: block; margin-bottom: 0.5rem">
+      <p-inputicon class="pi pi-search" />
+      <input pInputText type="search" placeholder="Filter" aria-label="Filter the folders" style="width: 100%" [ngModel]="filter()" (ngModelChange)="filter.set($event)" />
+    </p-iconfield>
+    <ox-tree [nodes]="nodes" ariaLabel="Folders to filter" [filter]="filter()" />
+  `,
+})
+export class TreeFilterDemo {
+  readonly nodes = FOLDERS;
+  readonly filter = signal('bud');
 }
 ```
 
@@ -177,7 +220,7 @@ Selector: `ox-tree` · Component, standalone
 A tree after the WAI-ARIA tree pattern: folders, a database schema, nested navigation. Arrow keys
 move and open or close, Home and End jump, `*` opens all the siblings, typing goes to a label;
 Enter or a click activates, Space selects. A node with an `href` is a real link. Optional: a
-filter that keeps the ancestors of every match, children loaded when a node first opens, four ways
+`filter` text that keeps the parents of every match, children loaded when a node first opens, four ways
 to select with a limit, a context menu per row, counts and badges, and slots for the parts.
 
 `reorderable` turns on arranging: drag a row (by its handle on a touch screen) before, into or
@@ -199,13 +242,9 @@ region says where it went. The tree only proposes: it reports `onMove` and you p
 | `dropTypes` | `readonly string[]` | `[]` | The drag types (`DataTransfer` types, `application/x.app-items`) the rows take from outside the tree: a page's selected items dragged onto a folder. A row lights up while one is over it. |
 | `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
 | `emptyText` | `string \| null` | - | Shown when there are no nodes (already translated); the translation's when `null`. |
-| `error` | `string \| null` | - | What went wrong (already translated), shown in place of the nodes. |
 | `expanded` | `readonly string[]` | `[]` | The ids of the open nodes, two-way. Two-way: `[(expanded)]`. |
-| `filter` | `string` | `''` | The text the nodes are filtered by, two-way. Set it to filter from a search field of your own. Two-way: `[(filter)]`. |
-| `filterable` | `boolean` | `false` | Shows a filter box over the tree. |
-| `filterPlaceholder` | `string \| null` | - | The filter box's placeholder and name (already translated); the translation's when `null`. |
+| `filter` | `string` | `''` | The text the nodes are filtered by, from a search field of your own; the parents of a match stay. |
 | `iconTemplate` | `TemplateRef<TreeIconContext<T>> \| null` | - | `oxTreeIcon` as an input. |
-| `loading` | `boolean` | `false` | Shows a skeleton in place of the nodes. |
 | `loadingIds` | `readonly string[]` | `[]` | The ids of nodes whose children are being loaded: a spinner takes the chevron's place. |
 | `maxSelection` | `number \| null` | - | With `multi` or `extended`: how many nodes can be selected at most; `null` for no limit. |
 | `nodeHref` | `((node: OxTreeNode<T>) => string \| null) \| null` | - | Gives a node its address, in place of its `href` (a router's, made from the node's data). |
@@ -451,9 +490,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | Key | Default |
 |---|---|
 | `oxTreeCannotMove` | “{name}” cannot move there. |
-| `oxTreeClearFilter` | Clear filter |
 | `oxTreeEmpty` | Nothing here yet. |
-| `oxTreeFilter` | Filter |
 | `oxTreeMoveCancelled` | Move cancelled. |
 | `oxTreeMovedTop` | Moved “{name}”: {position} of {count} at the top level. |
 | `oxTreeMovedUnder` | Moved “{name}”: {position} of {count} in “{parent}”. |
@@ -466,7 +503,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|---|
 | `host` | `Record<string, unknown>` | Used to pass attributes to the host's DOM element. |
 | `root` | `Record<string, unknown>` | Used to pass attributes to the root's DOM element. |
-| `filterClear` | `Record<string, unknown>` | Used to pass attributes to the filter clear's DOM element. |
 | `note` | `Record<string, unknown>` | Used to pass attributes to the note's DOM element. |
 | `list` | `Record<string, unknown>` | Used to pass attributes to the list's DOM element. |
 | `row` | `Record<string, unknown>` | Used to pass attributes to the row's DOM element. |
@@ -488,8 +524,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | Class | Description |
 |---|---|
 | `ox-tree` | Class name of the root element |
-| `ox-tree-filter` | Class name of the filter element |
-| `ox-tree-filter-clear` | Class name of the filter clear element |
 | `ox-tree-note` | Class name of the note element |
 | `ox-tree-list` | Class name of the list element |
 | `ox-tree-row` | Class name of the row element |

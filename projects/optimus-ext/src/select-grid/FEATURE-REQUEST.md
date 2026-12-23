@@ -35,8 +35,8 @@ the inputs `thumbTemplate` and `tileTemplate`. `visible` turns true when the til
 viewport, to draw what is costly only then.
 **Pure, exported:** `gridColumns`, `moveInGrid`, `rangeBetween`, `toggleId`, `clickChange`,
 `keyChange`.
-**Pass-through sections:** `host`, `root`, `tile`, `thumb`, `image`, `check`, `meta`, `title`,
-`caption`. **Tokens:** `oxselectgrid.*` (`root`, `tile`, `thumb`, `check`, `title`, `caption`).
+**Pass-through sections:** `host`, `root`, `tile`, `thumb`, `image`, `meta`, `title`,
+`caption`. **Tokens:** `oxselectgrid.*` (`root`, `tile`, `thumb`, `meta`, `title`, `caption`).
 **Translation:** `aria.oxSelectGridLabel`.
 Loading, error and empty states are the app's (`ox-empty-state`).
 
@@ -46,7 +46,8 @@ Loading, error and empty states are the app's (`ox-empty-state`).
   spoken name; one tab stop that arrows move (roving `tabindex`).
 - Arrows, Home and End (Ctrl: the first and last), Space toggles (Shift: range), Ctrl or ⌘ with A
   selects all, Escape clears, Enter opens.
-- The selection mark is `aria-hidden`; the state is `aria-selected`, not the colour.
+- A selected tile has `aria-selected`, and its picture draws in on the highlight colour, so the state
+  shows in shape as well as colour. Without `prefers-reduced-motion` that is a short transition.
 
 ## Presets
 

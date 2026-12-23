@@ -67,8 +67,8 @@ interface Size {
  * A card pinned to a point on a map with a tail that points at it: a speech bubble, a photo card, a
  * stop's title and text, whatever is projected into it. It is placed again whenever the camera moves
  * (and when its point moves, frame by frame), opens towards the middle, flips to the other side
- * when there is no room and is held inside the map (`placeCallout`). `accent` colours the frame
- * (`card`: a bar on top, `bubble`: all round). With `closable` it has a close button and Esc closes
+ * when there is no room and is held inside the map (`placeCallout`). It looks like Optimus's popover;
+ * `accent` colours its frame. With `closable` it has a close button and Esc closes
  * it; the page decides what closing does (`onClose`), `open` is two-way for the simple case.
  *
  * Put it inside `ox-map` (it finds the map) or in any positioned element that covers a map and give
@@ -89,13 +89,13 @@ interface Size {
   template: `
     <div [class]="cx('body')" [pBind]="ptm('body')"><ng-content /></div>
     @if (closable()) {
-      @if (ownClose(); as own) {
-        <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: texts().close, close: closeFn }" />
-      } @else {
-        <span [class]="cx('close')" [pBind]="ptm('close')">
+      <span [class]="cx('close')" [pBind]="ptm('close')">
+        @if (ownClose(); as own) {
+          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: texts().close, close: closeFn }" />
+        } @else {
           <p-button type="button" size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-times" [ariaLabel]="texts().close" (onClick)="close()" />
-        </span>
-      }
+        }
+      </span>
     }
   `,
   providers: [MapCalloutStyle, { provide: MAP_CALLOUT_INSTANCE, useExisting: OxMapCallout }, { provide: PARENT_INSTANCE, useExisting: OxMapCallout }],
@@ -129,12 +129,12 @@ export class OxMapCallout extends BaseComponent<MapCalloutPassThrough> {
   readonly align = input<CalloutAlign | 'auto'>('auto');
   /** Pixels between the point and the card. */
   readonly gap = input(16);
-  /** A CSS colour (the subject's own) for the frame; the theme's border without. */
+  /** A CSS colour (the subject's own) for the frame and its tail; the theme's border without. */
   readonly accent = input<string | null>(null);
-  /** `card`: a neutral frame (with an accent bar on top); `bubble`: rounder, the accent all round, a speech bubble. */
+  /** `card`: a popover's shape; `bubble`: a speech bubble, rounder, framed in `accent` or the primary colour. */
   readonly variant = input<'card' | 'bubble'>('card');
-  /** The card's width (any CSS length); never wider than the map less 16 px. */
-  readonly width = input('15rem');
+  /** The card's width (any CSS length), never wider than the map less 16 px; as wide as its content without, up to 18rem. */
+  readonly width = input<string | null>(null);
   /** Takes the pointer (a card with a button); passive by default so the map under it keeps working. */
   readonly interactive = input(false, { transform: booleanAttribute });
   /** Adds a close button, and Esc closes it. */

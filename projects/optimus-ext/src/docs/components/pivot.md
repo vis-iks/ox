@@ -64,7 +64,7 @@ const RESULT = pivot(SALES, { row: (sale) => sale.region, column: (sale) => sale
   template: `
     <ox-pivot [result]="result" rowHeader="Region" ariaLabel="Sales by region and quarter" locale="en" [selected]="cell()" (cellSelected)="cell.set($event)" />
     @if (cell(); as c) {
-      <p>{{ c.count }} records in {{ c.row }}, {{ c.column }}</p>
+      <p>{{ c.count }} {{ c.count === 1 ? 'record' : 'records' }} in {{ c.row }}, {{ c.column }}</p>
     }
   `,
 })
@@ -109,7 +109,7 @@ export class PivotPlainDemo {
 - A real `<table>` with `scope` on every header, inside a focusable `role="region"` named by `ariaLabel`, so a wide table scrolls by keyboard.
 - The shade is never the only signal: every cell prints its number.
 - A drillable cell is a `<button>` with `aria-pressed` and a spoken label ("North, Q1: 100. Show the records").
-- A sentence under the table names the highest cell, or says there is nothing to summarise.
+- A sentence after the table names the highest cell (on screen too with `showSummary`), or says there is nothing to summarise.
 - Texts: `translation.aria.oxPivotCellLabel` (`{row}`, `{column}`, `{value}`) and the top-level `oxPivotTotal`, `oxPivotSummary` (`{rows}`, `{columns}`, `{row}`, `{column}`, `{value}`) and `oxPivotEmpty`. They update when `setTranslation` is called.
 
 ## API
@@ -122,7 +122,7 @@ A pivot / crosstab: a `PivotResult` as a table, row keys down, column keys acros
 in each cell with row, column and grand totals. `heat` shades cells by value with the primary
 colour; the number is always printed, so the shade is never the only signal. A cell is a button
 when `drillable`: it emits `cellSelected` for the page to show the records behind it. A sentence
-under the table names the highest cell. Numbers read with `Intl` in `locale`, or `formatter`.
+for screen readers names the highest cell; `showSummary` shows it under the table. Numbers read with `Intl` in `locale`, or `formatter`.
 
 #### Inputs
 
@@ -142,6 +142,7 @@ under the table names the highest cell. Numbers read with `Intl` in `locale`, or
 | `rowHeader` | `string` | `''` | The name of the row dimension, in the top-left corner. |
 | `rowLabel` | `(key: string) => string` | `(key) => key` | Turns a row key into the text of its row header (a name for an id); the key itself by default. |
 | `selected` | `{ readonly row: string; readonly column: string; } \| null` | - | The cell shown as selected (the one whose records are open); the table does not set it, so keep it from `cellSelected`. |
+| `showSummary` | `boolean` | `false` | Shows the sentence that names the highest cell under the table; without it only a screen reader reads it. No records is always said. |
 | `totals` | `boolean` | `true` | Row, column and grand totals. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
 
@@ -250,22 +251,30 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 
 | Token | CSS Variable | Default | Description |
 |---|---|---|---|
-| `oxpivot.gap` | `--p-oxpivot-gap` | `0.375rem` | Gap of root |
-| `oxpivot.wrap.border.color` | `--p-oxpivot-wrap-border-color` | `{content.border.color}` | Border color of wrap |
-| `oxpivot.wrap.border.radius` | `--p-oxpivot-wrap-border-radius` | `{content.border.radius}` | Border radius of wrap |
-| `oxpivot.wrap.focus.ring.color` | `--p-oxpivot-wrap-focus-ring-color` | `{primary.color}` | Color of wrap focus ring |
-| `oxpivot.cell.padding.x` | `--p-oxpivot-cell-padding-x` | `0.625rem` | Padding x of cell |
-| `oxpivot.cell.padding.y` | `--p-oxpivot-cell-padding-y` | `0.3rem` | Padding y of cell |
-| `oxpivot.cell.font.size` | `--p-oxpivot-cell-font-size` | `0.8125rem` | Font size of cell |
-| `oxpivot.cell.border.color` | `--p-oxpivot-cell-border-color` | `{content.border.color}` | Border color of cell |
-| `oxpivot.dense.padding.x` | `--p-oxpivot-dense-padding-x` | `0.375rem` | Padding x of dense |
-| `oxpivot.dense.padding.y` | `--p-oxpivot-dense-padding-y` | `0.1875rem` | Padding y of dense |
-| `oxpivot.dense.font.size` | `--p-oxpivot-dense-font-size` | `0.75rem` | Font size of dense |
-| `oxpivot.header.background` | `--p-oxpivot-header-background` | `{content.background}` | Background of header |
-| `oxpivot.header.color` | `--p-oxpivot-header-color` | `{text.color}` | Color of header |
-| `oxpivot.header.corner.color` | `--p-oxpivot-header-corner-color` | `{text.muted.color}` | Corner color of header |
-| `oxpivot.total.background` | `--p-oxpivot-total-background` | `{content.hover.background}` | Background of total |
+| `oxpivot.background` | `--p-oxpivot-background` | `{content.background}` | Background of root |
+| `oxpivot.color` | `--p-oxpivot-color` | `{content.color}` | Color of root |
+| `oxpivot.border.color` | `--p-oxpivot-border-color` | `{content.border.color}` | Border color of root |
+| `oxpivot.transition.duration` | `--p-oxpivot-transition-duration` | `{transition.duration}` | Transition duration of root |
+| `oxpivot.focus.ring.width` | `--p-oxpivot-focus-ring-width` | `{focus.ring.width}` | Width of focus ring |
+| `oxpivot.focus.ring.style` | `--p-oxpivot-focus-ring-style` | `{focus.ring.style}` | Style of focus ring |
+| `oxpivot.focus.ring.color` | `--p-oxpivot-focus-ring-color` | `{focus.ring.color}` | Color of focus ring |
+| `oxpivot.focus.ring.offset` | `--p-oxpivot-focus-ring-offset` | `-1px` | Offset of focus ring |
+| `oxpivot.focus.ring.shadow` | `--p-oxpivot-focus-ring-shadow` | `{focus.ring.shadow}` | Shadow of focus ring |
+| `oxpivot.cell.padding` | `--p-oxpivot-cell-padding` | `0.75rem 1rem` | Padding of cell |
+| `oxpivot.header.font.weight` | `--p-oxpivot-header-font-weight` | `600` | Font weight of header |
+| `oxpivot.row.header.font.weight` | `--p-oxpivot-row-header-font-weight` | `500` | Font weight of row header |
+| `oxpivot.total.font.weight` | `--p-oxpivot-total-font-weight` | `600` | Font weight of total |
+| `oxpivot.tile.gap` | `--p-oxpivot-tile-gap` | `0.125rem` | Gap of tile |
+| `oxpivot.tile.padding` | `--p-oxpivot-tile-padding` | `0.625rem 0.875rem` | Padding of tile |
+| `oxpivot.tile.border.radius` | `--p-oxpivot-tile-border-radius` | `{content.border.radius}` | Border radius of tile |
+| `oxpivot.tile.hover.background` | `--p-oxpivot-tile-hover-background` | `{content.hover.background}` | Hover background of tile |
+| `oxpivot.tile.selected.background` | `--p-oxpivot-tile-selected-background` | `{highlight.background}` | Selected background of tile |
+| `oxpivot.tile.selected.color` | `--p-oxpivot-tile-selected-color` | `{highlight.color}` | Selected color of tile |
+| `oxpivot.tile.selected.border.color` | `--p-oxpivot-tile-selected-border-color` | `{primary.color}` | Selected border color of tile |
+| `oxpivot.dense.padding` | `--p-oxpivot-dense-padding` | `0.375rem 0.5rem` | Padding of dense |
+| `oxpivot.dense.tile.padding` | `--p-oxpivot-dense-tile-padding` | `0.25rem 0.375rem` | Tile padding of dense |
+| `oxpivot.dense.font.size` | `--p-oxpivot-dense-font-size` | `0.875rem` | Font size of dense |
 | `oxpivot.heat.color` | `--p-oxpivot-heat-color` | `{primary.color}` | Color of heat |
-| `oxpivot.selected.color` | `--p-oxpivot-selected-color` | `{primary.color}` | Color of selected |
 | `oxpivot.summary.color` | `--p-oxpivot-summary-color` | `{text.muted.color}` | Color of summary |
-| `oxpivot.summary.font.size` | `--p-oxpivot-summary-font-size` | `0.75rem` | Font size of summary |
+| `oxpivot.summary.font.size` | `--p-oxpivot-summary-font-size` | `0.875rem` | Font size of summary |
+| `oxpivot.summary.padding` | `--p-oxpivot-summary-padding` | `0.75rem 1rem` | Padding of summary |

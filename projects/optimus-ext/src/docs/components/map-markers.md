@@ -317,7 +317,7 @@ Draws what is on the map at the marker's position, in place of the default dot.
 
 | Name | Signature | Description |
 |---|---|---|
-| `markerColorOf` | `(item: Pick<MapMarkerItem<unknown>, "color" \| "severity">, severityColors?: Readonly<Partial<Record<MapSeverity, string>>>): string` | An item's colour as CSS: its own, its severity's, else the default. |
+| `markerColorOf` | `(item: Pick<MapMarkerItem<unknown>, "severity" \| "color">, severityColors?: Readonly<Partial<Record<MapSeverity, string>>>): string` | An item's colour as CSS: its own, its severity's, else the default. |
 | `markerFeatures` | `(items: readonly MapMarkerItem<unknown>[], look: MarkerLook): FeatureCollection<Point, { id: string; name: string; image: string; }>` | The GeoJSON the markers are drawn from: each point carries its `id`, its `name` and the `image` it asks the map for. |
 | `markerLayerIds` | `(id: string): readonly string[]` | The ids of the layers `markerLayers` makes. |
 | `markerLayers` | `(id: string, options: MarkerLayerOptions): readonly LayerSpecification[]` | The layers of the markers: a ring under the selected and hovered one, the clusters, the markers with their names. |

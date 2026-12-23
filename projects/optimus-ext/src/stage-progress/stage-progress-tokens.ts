@@ -1,22 +1,37 @@
-/** Design tokens of `ox-stage-progress` (`components.oxstageprogress` in a preset), from semantic and primitive tokens only. */
+/**
+ * Design tokens of `ox-stage-progress` (`components.oxstageprogress` in a preset), from semantic and
+ * primitive tokens only. The markers and the line are those of `p-stepper`; done and failed have the
+ * colours of a `p-badge`.
+ */
 export const stageProgressTokens = {
-  summary: { fontSize: '0.75rem' },
+  transitionDuration: '{transition.duration}',
+  summary: { marginBottom: '0.75rem' },
   step: {
-    padding: '0.25rem',
-    borderRadius: '{border.radius.md}',
+    gap: '0.5rem',
+    padding: '0.5rem',
+    borderRadius: '{content.border.radius}',
     hoverBackground: '{content.hover.background}',
+    hoverColor: '{content.hover.color}',
     selectedBackground: '{highlight.background}',
-    focusRingColor: '{primary.color}',
+    selectedColor: '{highlight.color}',
+    focusRing: { width: '{focus.ring.width}', style: '{focus.ring.style}', color: '{focus.ring.color}', offset: '-1px', shadow: '{focus.ring.shadow}' },
   },
-  row: { paddingY: '0.375rem' },
-  marker: { size: '1.5rem', fontSize: '0.75rem', background: '{content.background}' },
-  connector: { background: '{content.border.color}' },
-  label: { color: '{text.color}', fontSize: '0.8125rem' },
-  meta: { color: '{text.muted.color}', fontSize: '0.6875rem' },
-  retry: { color: '{amber.500}' },
+  row: { gap: '1.25rem' },
+  marker: { size: '1.5rem', borderWidth: '2px', fontSize: '0.75rem', background: '{content.background}', borderColor: '{content.border.color}', color: '{text.muted.color}' },
+  connector: { size: '2px', gap: '0.5rem', background: '{content.border.color}' },
+  label: { color: '{text.color}', fontWeight: '500' },
+  meta: { color: '{text.muted.color}', fontSize: '0.875rem' },
   pending: { color: '{text.muted.color}' },
-  running: { color: '{blue.500}' },
-  succeeded: { color: '{green.500}' },
-  failed: { color: '{red.500}' },
+  running: { color: '{primary.color}', duration: '1.2s' },
   skipped: { color: '{text.muted.color}' },
+  colorScheme: {
+    light: {
+      succeeded: { color: '{green.500}', iconColor: '{surface.0}' },
+      failed: { color: '{red.500}', iconColor: '{surface.0}', textColor: '{red.600}' },
+    },
+    dark: {
+      succeeded: { color: '{green.400}', iconColor: '{green.950}' },
+      failed: { color: '{red.400}', iconColor: '{red.950}', textColor: '{red.400}' },
+    },
+  },
 };

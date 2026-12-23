@@ -22,6 +22,12 @@ import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { BaseEditableHolder } from '@openng/optimus-ui/baseeditableholder';
 import { Bind } from '@openng/optimus-ui/bind';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { ChevronDownIcon } from '@openng/optimus-ui/icons/chevrondown';
+import { PlusIcon } from '@openng/optimus-ui/icons/plus';
+import { SearchIcon } from '@openng/optimus-ui/icons/search';
+import { TimesIcon } from '@openng/optimus-ui/icons/times';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
@@ -44,17 +50,23 @@ export interface IconPickerPassThrough {
   preview?: Record<string, unknown>;
   name?: Record<string, unknown>;
   clear?: Record<string, unknown>;
+  chevron?: Record<string, unknown>;
   panel?: Record<string, unknown>;
   sets?: Record<string, unknown>;
+  search?: Record<string, unknown>;
   hint?: Record<string, unknown>;
+  scroll?: Record<string, unknown>;
+  group?: Record<string, unknown>;
+  groupLabel?: Record<string, unknown>;
   grid?: Record<string, unknown>;
   tile?: Record<string, unknown>;
   footer?: Record<string, unknown>;
+  footerName?: Record<string, unknown>;
   remove?: Record<string, unknown>;
 }
 
 /**
- * The texts it shows or speaks. `choose`, `clear`, `searchPlaceholder`, `suggested`, `loading`,
+ * The texts it shows or speaks. `choose`, `clear`, `searchPlaceholder`, `suggested`, `all`, `loading`,
  * `noResults` (`{query}`), `results` (`{total}`) and `browse` (`{total}`) are top-level keys of
  * Optimus's `translation`; `change`, `search` and `set` are spoken, so they are under `translation.aria`.
  */
@@ -63,6 +75,7 @@ export const ICON_PICKER_TRANSLATION_KEYS = {
   clear: 'oxIconPickerClear',
   searchPlaceholder: 'oxIconPickerSearchPlaceholder',
   suggested: 'oxIconPickerSuggested',
+  all: 'oxIconPickerAll',
   loading: 'oxIconPickerLoading',
   noResults: 'oxIconPickerNoResults',
   results: 'oxIconPickerResults',
@@ -77,10 +90,11 @@ const DEFAULT_TEXTS = {
   clear: 'Remove icon',
   searchPlaceholder: 'Search icons',
   suggested: 'Suggested',
+  all: 'All icons',
   loading: 'Loading icons…',
   noResults: 'No icon matches “{query}”.',
   results: 'Matching icons: {total}',
-  browse: 'Suggested first, then all {total} icons — scroll or type to search.',
+  browse: '{total} icons',
   change: 'Change',
   search: 'Search icons',
   set: 'Icon set',
@@ -101,7 +115,7 @@ export interface IconPickerIconContext {
 }
 
 /**
- * Draws an icon from its name: the field's preview, the grid's tiles and the footer. The picker
+ * Draws an icon from its name: the field's preview and the grid's tiles. The picker
  * knows no icon font, so without it a tile shows the name as text. Give it a `size`-pixel box.
  */
 @Directive({ selector: 'ng-template[oxIconPickerIcon]' })
@@ -145,7 +159,7 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
  */
 @Component({
   selector: 'ox-icon-picker',
-  imports: [Bind, FormsModule, InputText, NgTemplateOutlet, Popover, SelectButton],
+  imports: [Bind, ChevronDownIcon, FormsModule, IconField, InputIcon, InputText, NgTemplateOutlet, PlusIcon, Popover, SearchIcon, SelectButton, TimesIcon],
   template: `
     <ng-template #draw let-name="name" let-set="set" let-size="size">
       @if (ownIcon(); as slot) {
@@ -155,7 +169,25 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
       }
     </ng-template>
 
-    <div [class]="cx('field', { compact: compact() })" [pBind]="ptm('field')">
+    <ng-template #tile let-name let-index="index">
+      @let value = valueFor(set(), name);
+      <button
+        type="button"
+        role="option"
+        tabindex="-1"
+        [class]="cx('tile', { selected: value === current()?.value, active: index === active() })"
+        [pBind]="ptm('tile')"
+        [attr.id]="tileId(index)"
+        [attr.aria-selected]="value === current()?.value"
+        [attr.aria-label]="name"
+        (mouseenter)="active.set(index)"
+        (click)="choose(value, $event)"
+      >
+        <ng-container [ngTemplateOutlet]="draw" [ngTemplateOutletContext]="{ name, set: set(), size: set().tileSize ?? 20 }" />
+      </button>
+    </ng-template>
+
+    <div [class]="cx('field', { compact: compact(), open: open() })" [pBind]="ptm('field')">
       <button
         #trigger
         type="button"
@@ -163,34 +195,34 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
         [pBind]="ptm('trigger')"
         [attr.id]="inputId() ?? null"
         [disabled]="$disabled()"
-        aria-haspopup="listbox"
+        aria-haspopup="dialog"
         [attr.aria-expanded]="open()"
         [attr.aria-label]="triggerLabel()"
         [attr.title]="compact() ? triggerLabel() : null"
         (click)="toggle($event)"
       >
-        <span [class]="cx('preview', { empty: !shownRef() && !placeholderRef(), placeholder: !current() && !!placeholderRef() })" [pBind]="ptm('preview')">
-          @if (shownRef(); as ref) {
-            <ng-container [ngTemplateOutlet]="draw" [ngTemplateOutletContext]="{ name: ref.name, set: ref.set, size: compact() ? 16 : 14 }" />
-          } @else {
-            <i class="pi pi-plus" aria-hidden="true"></i>
-          }
-        </span>
+        @if (shownRef(); as ref) {
+          <span [class]="cx('preview', { placeholder: !current() })" [pBind]="ptm('preview')">
+            <ng-container [ngTemplateOutlet]="draw" [ngTemplateOutletContext]="{ name: ref.name, set: ref.set, size: compact() ? 20 : 18 }" />
+          </span>
+        } @else if (compact()) {
+          <span [class]="cx('preview', { placeholder: true })" [pBind]="ptm('preview')"><svg data-p-icon="plus" aria-hidden="true"></svg></span>
+        }
         @if (!compact()) {
           <span [class]="cx('name', { empty: !current() })" [pBind]="ptm('name')">{{ current()?.name ?? texts().choose }}</span>
         }
       </button>
       @if (!compact()) {
-        <i [class]="cx('chevron') + ' pi pi-chevron-down'" aria-hidden="true"></i>
-      }
-      @if (current() && !$disabled() && !compact()) {
-        <button type="button" [class]="cx('clear')" [pBind]="ptm('clear')" [attr.aria-label]="texts().clear" [attr.title]="texts().clear" (click)="clear($event)">
-          <i class="pi pi-times" aria-hidden="true"></i>
-        </button>
+        @if (current() && !$disabled()) {
+          <button type="button" [class]="cx('clear')" [pBind]="ptm('clear')" [attr.aria-label]="texts().clear" [attr.title]="texts().clear" (click)="clear($event)">
+            <svg data-p-icon="times" aria-hidden="true"></svg>
+          </button>
+        }
+        <span [class]="cx('chevron')" [pBind]="ptm('chevron')" aria-hidden="true"><svg data-p-icon="chevron-down"></svg></span>
       }
     </div>
 
-    <p-popover #popover appendTo="body" [ariaLabel]="texts().search" (onShow)="opened()" (onHide)="closed()">
+    <p-popover #popover appendTo="body" [ariaLabel]="texts().choose" (onShow)="opened()" (onHide)="closed()">
       <div #panel [class]="cx('panel')" [pBind]="ptm('panel')">
         @if (sets().length > 1) {
           <div [class]="cx('sets')" [pBind]="ptm('sets')">
@@ -206,49 +238,50 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
             />
           </div>
         }
-        <input
-          pInputText
-          type="text"
-          [attr.placeholder]="texts().searchPlaceholder"
-          [attr.aria-label]="texts().search"
-          [attr.aria-controls]="gridId"
-          [attr.aria-activedescendant]="activeId()"
-          [value]="query()"
-          (input)="onQuery($event)"
-          (keydown)="onKey($event)"
-        />
-        <p [class]="cx('hint')" [pBind]="ptm('hint')" aria-live="polite">{{ hint() }}</p>
-        <div [class]="cx('grid')" [pBind]="ptm('grid')" [id]="gridId" role="listbox" [attr.aria-label]="texts().search" (scroll)="onScroll($event)">
-          @for (name of shown(); track $index; let index = $index) {
-            @let tile = valueFor(set(), name);
-            <button
-              type="button"
-              role="option"
-              tabindex="-1"
-              [class]="cx('tile', { selected: tile === current()?.value, active: index === active() })"
-              [pBind]="ptm('tile')"
-              [attr.id]="tileId(index)"
-              [attr.aria-selected]="tile === current()?.value"
-              [attr.aria-label]="name"
-              (mouseenter)="active.set(index)"
-              (click)="choose(tile, $event)"
-            >
-              <ng-container [ngTemplateOutlet]="draw" [ngTemplateOutletContext]="{ name, set: set(), size: set().tileSize ?? 20 }" />
-            </button>
+        <p-iconfield>
+          <p-inputicon><svg data-p-icon="search" aria-hidden="true"></svg></p-inputicon>
+          <input
+            pInputText
+            type="text"
+            role="combobox"
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            [class]="cx('search')"
+            [pBind]="ptm('search')"
+            [attr.placeholder]="texts().searchPlaceholder"
+            [attr.aria-label]="texts().search"
+            [attr.aria-controls]="gridId"
+            [attr.aria-activedescendant]="activeId()"
+            [value]="query()"
+            (input)="onQuery($event)"
+            (keydown)="onKey($event)"
+          />
+        </p-iconfield>
+        <div [class]="cx('scroll')" [pBind]="ptm('scroll')" [id]="gridId" role="listbox" [attr.aria-label]="texts().search" (scroll)="onScroll($event)">
+          @for (group of groups(); track group.start) {
+            <div [class]="cx('group')" [pBind]="ptm('group')" role="group" [attr.aria-label]="group.label">
+              @if (group.label) {
+                <span [class]="cx('groupLabel')" [pBind]="ptm('groupLabel')" aria-hidden="true">{{ group.label }}</span>
+              }
+              <div [class]="cx('grid')" [pBind]="ptm('grid')" role="presentation">
+                @for (name of group.names; track $index) {
+                  <ng-container [ngTemplateOutlet]="tile" [ngTemplateOutletContext]="{ $implicit: name, index: group.start + $index }" />
+                }
+              </div>
+            </div>
           }
         </div>
-        <p [class]="cx('footer')" [pBind]="ptm('footer')">
-          @if (shown()[active()]; as name) {
-            <ng-container [ngTemplateOutlet]="draw" [ngTemplateOutletContext]="{ name, set: set(), size: 16 }" />
-            <span [class]="cx('footerName')">{{ name }}</span>
-          }
-          <!-- Compact: the field has no remove button of its own, so removing the icon is offered here. -->
-          @if (compact() && current() && !$disabled()) {
-            <button type="button" [class]="cx('remove')" [pBind]="ptm('remove')" (click)="clear($event); popover.hide()">
-              <i class="pi pi-times" aria-hidden="true"></i>{{ texts().clear }}
-            </button>
-          }
-        </p>
+        <p [class]="cx('hint', { shown: shown().length === 0 })" [pBind]="ptm('hint')" aria-live="polite">{{ hint() }}</p>
+        @if (shown().length > 0 || (compact() && current())) {
+          <div [class]="cx('footer')" [pBind]="ptm('footer')">
+            <span [class]="cx('footerName')" [pBind]="ptm('footerName')">{{ shown()[active()] }}</span>
+            <!-- Compact: the field has no remove button of its own, so removing the icon is offered here. -->
+            @if (compact() && current() && !$disabled()) {
+              <button type="button" [class]="cx('remove')" [pBind]="ptm('remove')" (click)="clear($event); popover.hide()">{{ texts().clear }}</button>
+            }
+          </div>
+        }
       </div>
     </p-popover>
   `,
@@ -315,10 +348,19 @@ export class OxIconPicker extends BaseEditableHolder<IconPickerPassThrough> {
   });
   protected readonly searching = computed(() => this.query().trim() !== '');
   protected readonly shown = computed(() => this.matches().slice(0, this.limit()));
+  /** How many of the tiles are the set's suggestions: a group of their own above the rest. */
+  private readonly split = computed(() => (this.searching() ? 0 : Math.min(this.set().suggestions?.length ?? 0, this.shown().length)));
+  protected readonly groups = computed<readonly { readonly label: string | null; readonly start: number; readonly names: readonly string[] }[]>(() => {
+    const shown = this.shown();
+    const split = this.split();
+    if (split === 0) return shown.length ? [{ label: null, start: 0, names: shown }] : [];
+    const suggested = { label: this.texts().suggested, start: 0, names: shown.slice(0, split) };
+    return split < shown.length ? [suggested, { label: this.texts().all, start: split, names: shown.slice(split) }] : [suggested];
+  });
   protected readonly total = computed(() => this.matches().length);
   protected readonly hint = computed(() => {
     const texts = this.texts();
-    if (this.names() === null) return this.searching() ? texts.loading : texts.suggested;
+    if (this.names() === null) return texts.loading;
     if (!this.searching()) return fill(texts.browse, { total: this.total() });
     return this.total() === 0 ? fill(texts.noResults, { query: this.query() }) : fill(texts.results, { total: this.total() });
   });
@@ -408,7 +450,7 @@ export class OxIconPicker extends BaseEditableHolder<IconPickerPassThrough> {
 
   /** From the search box: arrows move through the grid (a row at a time), Enter picks. */
   protected onKey(event: KeyboardEvent): void {
-    const next = iconGridTarget(this.active(), event.key, this.shown().length);
+    const next = iconGridTarget(this.active(), event.key, this.shown().length, this.split());
     if (next !== null) {
       event.preventDefault();
       if (next >= this.shown().length - ICON_PICKER_COLUMNS) this.more();

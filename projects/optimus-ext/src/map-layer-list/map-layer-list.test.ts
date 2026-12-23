@@ -76,6 +76,8 @@ describe('OxMapLayerList', () => {
     expect(element.querySelector('[data-layer="d"] [role="alert"]')?.textContent).toBe('Could not load');
     expect(element.querySelectorAll('.extra')).toHaveLength(4);
     expect(element.querySelector('[data-layer="b"]')?.classList.contains('ox-map-layer-list-row-off')).toBe(true);
+    // A failed layer gives its reason where its opacity would be.
+    expect(element.querySelector('[data-layer="d"] p-slider')).toBeNull();
     // Opacity only for visible layers.
     expect(element.querySelector('[data-layer="b"] p-slider')).toBeNull();
     expect(element.querySelector('[data-layer="a"] p-slider')).toBeTruthy();

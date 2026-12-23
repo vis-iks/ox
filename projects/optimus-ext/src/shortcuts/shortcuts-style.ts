@@ -11,7 +11,8 @@ const style = `
     gap: dt('oxshortcuts.panel.gap');
     min-width: dt('oxshortcuts.panel.minWidth');
     max-width: calc(100vw - 2rem);
-    max-height: calc(100vh - 6rem);
+    /* The room beside the button, less the popover's padding and arrow, and never too little to read. */
+    max-height: max(8rem, calc(var(--ox-shortcuts-room, 100vh) - 3rem));
     font-size: dt('oxshortcuts.panel.fontSize');
   }
   .ox-shortcuts-panel-long { width: min(dt('oxshortcuts.panel.longWidth'), calc(100vw - 2rem)); }

@@ -15,6 +15,7 @@ export interface MapToolBarPassThrough {
   card?: Record<string, unknown>;
   row?: Record<string, unknown>;
   icon?: Record<string, unknown>;
+  heading?: Record<string, unknown>;
   title?: Record<string, unknown>;
   options?: Record<string, unknown>;
   history?: Record<string, unknown>;
@@ -24,7 +25,8 @@ export interface MapToolBarPassThrough {
 }
 
 /**
- * The texts it shows, keys of Optimus's `translation`: the tooltips name the key (`doneHint` "Done (Esc)",
+ * The texts it shows, keys of Optimus's `translation`: the words on Cancel and Done
+ * (`cancel`, `done`) and the tooltips, which name the key (`doneHint` "Done (Esc)",
  * `finishHint` "Done (Enter)", `cancelHint`, `undoHint`, `redoHint`); under `translation.aria` are the
  * buttons' names (`undo`, `redo`, `cancel`, `done`).
  */
@@ -88,14 +90,14 @@ const MAP_TOOL_BAR_INSTANCE = new InjectionToken<OxMapToolBar>('MAP_TOOL_BAR_INS
 
 /**
  * The bar of the map tool in use, the way an editor shows its active tool: its name, its options
- * (whatever you put inside: a mode switch, snapping, a slider), undo and redo, Cancel and Done, and under
- * them one line of what to do next ("Click to add a point"). Show it while a tool is on and leave the tool
+ * (whatever you put inside: a mode switch, snapping, a slider), undo and redo, Cancel and Done, all on one
+ * line. `hint` adds a line under the name for a tool that does not explain itself. Show it while a tool is on and leave the tool
  * on `onDone`. With `keys` on it answers Esc (cancel what is drawn, else done), Enter (finish what is
  * drawn) and Ctrl or Cmd+Z (undo, with Shift redo), never while the viewer types or a dialog is open.
  * Groups of options are divided by `<span class="ox-map-tool-bar-separator"></span>`.
  *
  * ```html
- * <ox-map-tool-bar oxCorner="top" title="Measure" icon="pi-ruler" hint="Click points, double-click to finish"
+ * <ox-map-tool-bar oxCorner="top" title="Measure" icon="pi-arrows-h"
  *     [history]="true" [canUndo]="points().length > 0" (onUndo)="undo()" (onDone)="tool.set(null)">
  *   <p-selectbutton [options]="modes" [(ngModel)]="mode" size="small" />
  * </ox-map-tool-bar>
@@ -107,37 +109,39 @@ const MAP_TOOL_BAR_INSTANCE = new InjectionToken<OxMapToolBar>('MAP_TOOL_BAR_INS
   template: `
     <div [class]="cx('card')" [pBind]="ptm('card')" role="toolbar" [attr.aria-label]="title()">
       <div [class]="cx('row')" [pBind]="ptm('row')">
-        @if (ownTitle(); as own) {
-          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: { title: title(), icon: icon() } }" />
-        } @else {
-          @if (icon(); as name) {
-            <i [class]="cx('icon') + ' pi ' + name" [pBind]="ptm('icon')" aria-hidden="true"></i>
-          }
-          <strong [class]="cx('title')" [pBind]="ptm('title')">{{ title() }}</strong>
+        @if (!ownTitle() && icon(); as name) {
+          <i [class]="cx('icon') + ' pi ' + name" [pBind]="ptm('icon')" aria-hidden="true"></i>
         }
+        <div [class]="cx('heading')" [pBind]="ptm('heading')">
+          @if (ownTitle(); as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: { title: title(), icon: icon() } }" />
+          } @else {
+            <strong [class]="cx('title')" [pBind]="ptm('title')">{{ title() }}</strong>
+          }
+          @if (hint(); as text) {
+            <p [class]="cx('hint')" [pBind]="ptm('hint')" aria-live="polite">
+              @if (ownHint(); as own) {
+                <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: text }" />
+              } @else {
+                {{ text }}
+              }
+            </p>
+          }
+        </div>
         @if (history()) {
           <div [class]="cx('history')" [pBind]="ptm('history')">
-            <p-button type="button" icon="pi pi-undo" severity="secondary" [text]="true" [styleClass]="cx('button')" [pt]="{ root: ptm('button') }" [ariaLabel]="texts().undo" [pTooltip]="texts().undoHint" [disabled]="!canUndo()" data-action="undo" (onClick)="act('undo')" />
-            <p-button type="button" icon="pi pi-refresh" severity="secondary" [text]="true" [styleClass]="cx('button')" [pt]="{ root: ptm('button') }" [ariaLabel]="texts().redo" [pTooltip]="texts().redoHint" [disabled]="!canRedo()" data-action="redo" (onClick)="act('redo')" />
+            <p-button type="button" size="small" icon="pi pi-undo" severity="secondary" [text]="true" [styleClass]="cx('button')" [pt]="{ root: ptm('button') }" [ariaLabel]="texts().undo" [pTooltip]="texts().undoHint" [disabled]="!canUndo()" data-action="undo" (onClick)="act('undo')" />
+            <p-button type="button" size="small" icon="pi pi-refresh" severity="secondary" [text]="true" [styleClass]="cx('button')" [pt]="{ root: ptm('button') }" [ariaLabel]="texts().redo" [pTooltip]="texts().redoHint" [disabled]="!canRedo()" data-action="redo" (onClick)="act('redo')" />
           </div>
         }
         <div [class]="cx('options')" [pBind]="ptm('options')"><ng-content /></div>
         <div [class]="cx('actions')" [pBind]="ptm('actions')">
           @if (cancelable()) {
-            <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [styleClass]="cx('button')" [pt]="{ root: ptm('button') }" [ariaLabel]="texts().cancel" [pTooltip]="texts().cancelHint" data-action="cancel" (onClick)="act('cancel')" />
+            <p-button type="button" size="small" severity="secondary" [text]="true" [label]="texts().cancel" [styleClass]="cx('button')" [pt]="{ root: ptm('button') }" [pTooltip]="texts().cancelHint" data-action="cancel" (onClick)="act('cancel')" />
           }
-          <p-button type="button" icon="pi pi-check" [styleClass]="cx('button')" [pt]="{ root: ptm('button') }" [ariaLabel]="texts().done" [pTooltip]="cancelable() ? texts().finishHint : texts().doneHint" data-action="done" (onClick)="act('done')" />
+          <p-button type="button" size="small" [label]="texts().done" [styleClass]="cx('button')" [pt]="{ root: ptm('button') }" [pTooltip]="cancelable() ? texts().finishHint : texts().doneHint" data-action="done" (onClick)="act('done')" />
         </div>
       </div>
-      @if (hint(); as text) {
-        <p [class]="cx('hint')" [pBind]="ptm('hint')" aria-live="polite">
-          @if (ownHint(); as own) {
-            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: text }" />
-          } @else {
-            {{ text }}
-          }
-        </p>
-      }
     </div>
   `,
   providers: [MapToolBarStyle, { provide: MAP_TOOL_BAR_INSTANCE, useExisting: OxMapToolBar }, { provide: PARENT_INSTANCE, useExisting: OxMapToolBar }],

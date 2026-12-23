@@ -19,9 +19,7 @@ const style = `
     font: inherit;
     font-size: dt('oxinspectorsection.heading.fontSize');
     font-weight: dt('oxinspectorsection.heading.fontWeight');
-    letter-spacing: 0.04em;
     text-align: left;
-    text-transform: uppercase;
     cursor: pointer;
   }
   .ox-inspector-section-toggle:hover { color: dt('oxinspectorsection.heading.hoverColor'); }
