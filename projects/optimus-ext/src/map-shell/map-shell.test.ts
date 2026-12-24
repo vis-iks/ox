@@ -23,6 +23,7 @@ const ITEMS: readonly ShellRailItem[] = [
         [phone]="phone()"
         [railLabels]="labels()"
         sidebarTitle="Side"
+        [sidebarView]="view()"
         (onItemPress)="pressed.push($event.id)"
         (onSheetHeight)="height = $event"
       >
@@ -48,6 +49,7 @@ class Host {
   readonly inspector = signal(false);
   readonly phone = signal<boolean | null>(false);
   readonly labels = signal(false);
+  readonly view = signal<string | null>(null);
   readonly ownHead = signal(false);
   custom = false;
   pressed: string[] = [];
@@ -179,6 +181,22 @@ describe('OxMapShell', () => {
     inside.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     fixture.detectChanges();
     expect(fixture.componentInstance.inspector()).toBe(false);
+  });
+
+  it('puts the focus back on what opened a detail, when your own Back button closes it', async () => {
+    const shell = fixture.debugElement.query((e) => e.componentInstance instanceof OxMapShell).componentInstance as OxMapShell;
+    const opener = host.querySelector('input[oxShellSidebar]') as HTMLElement;
+    fixture.componentInstance.panel.set('explore');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    opener.focus();
+    fixture.componentInstance.view.set('place-1');
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(document.activeElement).not.toBe(opener));
+    shell.returnFocus();
+    fixture.componentInstance.view.set(null);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener));
   });
 
   it('tells how much of the map something over it covers', () => {

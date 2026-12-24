@@ -4,17 +4,13 @@ import { loadDemos } from './data/demos';
 import { RECIPES } from './recipes';
 
 describe('the showcase', () => {
-  it('finds every recipe and renders it', async () => {
-    for (const recipe of RECIPES) {
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({ providers: appConfig.providers });
-      const page = await recipe.load();
-      expect(page, recipe.id).toBeDefined();
-      const fixture = TestBed.createComponent(page!);
-      await fixture.whenStable();
-      expect((fixture.nativeElement as HTMLElement).childElementCount, recipe.id).toBeGreaterThan(0);
-      fixture.destroy();
-    }
+  it.each(RECIPES.map((recipe) => [recipe.id, recipe] as const))('finds and renders the recipe %s', async (_, recipe) => {
+    TestBed.configureTestingModule({ providers: appConfig.providers });
+    const page = await recipe.load();
+    expect(page).toBeDefined();
+    const fixture = TestBed.createComponent(page!);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).childElementCount).toBeGreaterThan(0);
   });
 
   it('names demos the way the docs do', async () => {

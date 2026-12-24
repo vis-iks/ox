@@ -6,18 +6,29 @@ import { lineCents, vatPerRate } from '../templates/ledger';
 import { LogsPage } from '../templates/logs';
 import { OrdersPage, totalOf } from '../templates/orders';
 import { PermissionsPage, keyOf } from '../templates/permissions';
+import { provideTestMap } from '../testing/map';
 
 const TEMPLATES = {
   agenda: async () => (await import('../templates/agenda')).AgendaPage,
   'build-log': async () => (await import('../templates/build-log')).BuildLogPage,
+  'code-host': async () => (await import('../templates/code-host')).CodeHostPage,
   'code-review': async () => (await import('../templates/code-review')).CodeReviewPage,
+  'community-feed': async () => (await import('../templates/community-feed')).CommunityFeedPage,
   conversation: async () => (await import('../templates/conversation')).ConversationPage,
+  explore: async () => (await import('../templates/explore')).ExplorePage,
+  fleet: async () => (await import('../templates/fleet')).FleetPage,
+  forum: async () => (await import('../templates/forum')).ForumPage,
+  inbox: async () => (await import('../templates/inbox')).InboxPage,
   ledger: async () => (await import('../templates/ledger')).LedgerPage,
+  'live-stream': async () => (await import('../templates/live-stream')).LiveStreamPage,
   logs: async () => (await import('../templates/logs')).LogsPage,
   'media-library': async () => (await import('../templates/media-library')).MediaLibraryPage,
   orders: async () => (await import('../templates/orders')).OrdersPage,
   permissions: async () => (await import('../templates/permissions')).PermissionsPage,
+  'photo-feed': async () => (await import('../templates/photo-feed')).PhotoFeedPage,
+  ride: async () => (await import('../templates/ride')).RidePage,
   'story-player': async () => (await import('../templates/story-player')).StoryPlayerPage,
+  'team-chat': async () => (await import('../templates/team-chat')).TeamChatPage,
   transit: async () => (await import('../templates/transit')).TransitPage,
 };
 
@@ -25,8 +36,11 @@ const TEMPLATES = {
 describe('templates', () => {
   for (const [name, load] of Object.entries(TEMPLATES)) {
     it(`${name} renders`, async () => {
-      TestBed.configureTestingModule({ providers: [provideOptimus({})] });
+      TestBed.configureTestingModule({ providers: [provideOptimus({}), provideTestMap()] });
       const fixture = TestBed.createComponent<unknown>(await load());
+      // Without the tiles from the internet.
+      const page = fixture.componentInstance as { basemap?: unknown };
+      if (page.basemap) page.basemap = null;
       await fixture.whenStable();
       expect((fixture.nativeElement as HTMLElement).textContent?.trim()).not.toBe('');
       fixture.destroy();

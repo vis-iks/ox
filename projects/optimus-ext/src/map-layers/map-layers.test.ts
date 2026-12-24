@@ -5,6 +5,7 @@ import { OxMap } from 'optimus-ext/map';
 import type { Map as MapLibreMap, RasterTileSource } from 'maplibre-gl';
 import { provideTestMap } from '../../testing/map';
 import { OxMapGeojson, OxMapHeatmap, OxMapLayer, OxMapTiles } from './map-layers';
+import { tokenColors } from './map-layers-model';
 
 const AREA: Feature = { type: 'Feature', id: 7, properties: {}, geometry: { type: 'Polygon', coordinates: [[[4, 51], [6, 51], [6, 53], [4, 53], [4, 51]]] } };
 const TILE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#{z}/{x}/{y}';
@@ -30,6 +31,19 @@ class Host {
   map: MapLibreMap | null = null;
   clicked: unknown = null;
 }
+
+describe('tokenColors', () => {
+  it('puts the colour in place of a token, once per token, and leaves other data alone', () => {
+    const feature = (color?: string) => ({ type: 'Feature' as const, properties: { color, name: 'x' }, geometry: { type: 'Point' as const, coordinates: [0, 0] } });
+    const resolve = vi.fn(() => 'rgb(1, 2, 3)');
+    const plain = { type: 'FeatureCollection' as const, features: [feature('#fff'), feature()] };
+    expect(tokenColors(plain, resolve)).toBe(plain);
+    expect(tokenColors('https://example.com/a.json', resolve)).toBe('https://example.com/a.json');
+    const drawn = tokenColors({ type: 'FeatureCollection', features: [feature('var(--p-red-500)'), feature('#fff'), feature('var(--p-red-500)')] }, resolve) as typeof plain;
+    expect(drawn.features.map((own) => own.properties.color)).toEqual(['rgb(1, 2, 3)', '#fff', 'rgb(1, 2, 3)']);
+    expect(resolve).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('map layers', () => {
   const start = async () => {

@@ -37,6 +37,7 @@ import {
   markerSource,
   ringFilter,
   ringWidth,
+  selectedFilter,
 } from './map-markers-model';
 import { MapMarkersStyle } from './map-markers-style';
 
@@ -135,7 +136,7 @@ export class OxMapMarkers extends BaseComponent<MapMarkersPassThrough> {
   bindDirectiveInstance = inject(Bind, { self: true });
   _componentStyle = inject(MapMarkersStyle);
 
-  /** The id of the markers' source on the MapLibre map; its layers are `<id>-ring`, `-clusters` and `-points`. */
+  /** The id of the markers' source on the MapLibre map; its layers are `<id>-ring`, `-clusters`, `-points` and `-selected`. */
   readonly layerId = input(drawingId('markers'));
   /** The places. */
   readonly items = input<readonly MapMarkerItem[]>([]);
@@ -230,6 +231,7 @@ export class OxMapMarkers extends BaseComponent<MapMarkersPassThrough> {
       if (!map?.getLayer(ring)) return;
       map.setFilter(ring, ringFilter(selected, ringed));
       map.setPaintProperty(ring, 'circle-stroke-width', ringWidth(selected));
+      map.setFilter(`${this.layerId()}-selected`, selectedFilter(selected));
     });
 
     effect((onCleanup) => {

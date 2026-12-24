@@ -8,12 +8,13 @@ import {
   injectThemeVersion,
   rasterStyle,
   removeDrawing,
+  resolveCssColor,
   resolvePaint,
   syncLayer,
   syncSource,
 } from 'optimus-ext/maplibre';
 import type { LayerSpecification, MapGeoJSONFeature, MapLayerMouseEvent, MapMouseEvent, SourceSpecification } from 'maplibre-gl';
-import { type MapData, NO_FEATURES, heatRamp, shapeLayers } from './map-layers-model';
+import { type MapData, NO_FEATURES, heatRamp, shapeLayers, tokenColors } from './map-layers-model';
 
 /** A feature of a layer under the pointer. */
 export interface MapFeaturePick {
@@ -127,7 +128,7 @@ export class OxMapGeojson {
         const style = { color: this.color(), fillOpacity: this.fillOpacity(), width: this.width(), dash: this.dash(), radius: this.radius(), opacity: this.opacity() };
         const selected = this.selectedId();
         drawn = id;
-        syncSource(map, id, { type: 'geojson', data: this.data() ?? NO_FEATURES, ...(idProperty ? { promoteId: idProperty } : {}) });
+        syncSource(map, id, { type: 'geojson', data: tokenColors(this.data() ?? NO_FEATURES, (color) => resolveCssColor(this.host, color)), ...(idProperty ? { promoteId: idProperty } : {}) });
         shapeLayers(id, style).forEach((layer, i) => syncLayer(map, resolvePaint(this.host, layer), this.slot(), (this.rank() ?? 100) + i / 100));
         map.removeFeatureState({ source: id });
         if (selected !== null) map.setFeatureState({ source: id, id: selected }, { selected: true });

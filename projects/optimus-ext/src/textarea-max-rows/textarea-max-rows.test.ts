@@ -70,4 +70,15 @@ describe('OxMaxRows', () => {
     expect(el.style.maxHeight).toBe('');
     expect(el.offsetHeight).toBe(5 * 20 + 8 + 2);
   });
+
+  it('gets its height when it was made while hidden', async () => {
+    const fixture = TestBed.createComponent(Host);
+    const host = fixture.nativeElement as HTMLElement;
+    host.style.display = 'none';
+    fixture.detectChanges();
+    await fixture.whenStable();
+    host.style.display = '';
+    const el = host.querySelector('textarea')!;
+    await vi.waitFor(() => expect(el.offsetHeight).toBeGreaterThanOrEqual(28));
+  });
 });

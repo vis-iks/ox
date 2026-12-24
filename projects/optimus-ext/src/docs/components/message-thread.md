@@ -231,6 +231,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxMessageThreadLoadingOlder` | Loading older messages… |
 | `oxMessageThreadToday` | Today |
 | `oxMessageThreadUnread` | {count} new messages |
+| `oxMessageThreadUnreadOne` | 1 new message |
 | `oxMessageThreadYesterday` | Yesterday |
 
 ## Pass Through Options

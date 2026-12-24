@@ -104,12 +104,17 @@ export function ringFilter(selected: string | null, hovered: string | null): Fil
   return ['in', ['get', 'id'], ['literal', ids]] as unknown as FilterSpecification;
 }
 
+/** The selected marker, for the layer that draws it once more over its neighbours. */
+export function selectedFilter(selected: string | null): FilterSpecification {
+  return ['==', ['get', 'id'], selected ?? ''] as unknown as FilterSpecification;
+}
+
 /** The ring's width: the selected marker's is the strongest. */
 export function ringWidth(selected: string | null): ExpressionSpecification {
   return ['case', ['==', ['get', 'id'], selected ?? ''], 3, 2] as unknown as ExpressionSpecification;
 }
 
-/** The layers of the markers: a ring under the selected and hovered one, the clusters, the markers with their names. */
+/** The layers of the markers: a ring under the selected and hovered one, the clusters, the markers with their names, and the selected one again on top. */
 export function markerLayers(id: string, options: MarkerLayerOptions): readonly LayerSpecification[] {
   const pin = options.shape === 'pin';
   const clusterImage = ['concat', 'ox-marker|cluster||', ['to-string', ['get', 'point_count']], `|${options.fill}|${options.stroke}|${options.ink}|`] as unknown as ExpressionSpecification;
@@ -138,7 +143,7 @@ export function markerLayers(id: string, options: MarkerLayerOptions): readonly 
       layout: { 'icon-image': clusterImage, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
     });
   }
-  layers.push({
+  const points: LayerSpecification = {
     id: `${id}-points`,
     type: 'symbol',
     source: id,
@@ -151,11 +156,12 @@ export function markerLayers(id: string, options: MarkerLayerOptions): readonly 
       ...(options.label?.layout ?? { 'text-field': '' }),
     } as never,
     paint: (options.label?.paint ?? {}) as never,
-  });
+  };
+  layers.push(points, { ...points, id: `${id}-selected`, filter: selectedFilter(options.selected) });
   return layers;
 }
 
 /** The ids of the layers `markerLayers` makes. */
 export function markerLayerIds(id: string): readonly string[] {
-  return [`${id}-ring`, `${id}-clusters`, `${id}-points`];
+  return [`${id}-ring`, `${id}-clusters`, `${id}-points`, `${id}-selected`];
 }

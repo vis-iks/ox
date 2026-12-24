@@ -98,7 +98,7 @@ describe('OxMessageThread', () => {
   it('keeps the label of a day inside its own day, so two never stick on top of each other', async () => {
     const { fixture, host } = await render((page) => page.unread.set(1));
     const groups = [...host.querySelectorAll('.ox-message-thread-day-group')];
-    expect(groups.map((group) => [...group.querySelectorAll('[role="separator"]')].map((e) => e.textContent?.trim()))).toEqual([['Yesterday'], ['Today', '1 new messages']]);
+    expect(groups.map((group) => [...group.querySelectorAll('[role="separator"]')].map((e) => e.textContent?.trim()))).toEqual([['Yesterday'], ['Today', '1 new message']]);
     expect(groups.every((group) => group.querySelector('article'))).toBe(true);
     fixture.destroy();
   });

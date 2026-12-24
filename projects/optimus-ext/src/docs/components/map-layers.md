@@ -238,6 +238,7 @@ draw what the ready-made layers do not. Colours may be CSS (`var(--p-red-500)`) 
 |---|---|---|
 | `heatRamp` | `(colors: readonly string[]): ExpressionSpecification` | A heatmap's colour ramp from no density to the most: the first colour fades in from nothing. |
 | `shapeLayers` | `(id: string, style: ShapeStyle): readonly LayerSpecification[]` | The layers that draw any GeoJSON: areas, their outlines, lines and points. A selected feature (`selected`, feature state) is stronger. |
+| `tokenColors` | `(data: MapData, resolve: (color: string) => string): MapData` | Features whose own `color` is a token (`var(--p-red-500)`) with the colour itself in its place: MapLibre reads no CSS. Other data comes back as it is. |
 
 ### MapData
 

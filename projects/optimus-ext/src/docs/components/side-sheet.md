@@ -137,6 +137,7 @@ Close (`closable`, Escape inside it too) and the handle. Its title takes the foc
 | `phone` | `boolean` | `false` | A bottom sheet over its frame instead of a panel beside it. |
 | `pt` | `SideSheetPassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
+| `showing` | `string \| null` | - | The id of what the panel shows. Something new starts at its top; going back to an earlier one finds it where you left it. |
 | `side` | `"start" \| "end"` | `'start'` | `start` is a panel on the left; `end` the one on the right (no fold button, a little wider). |
 | `title` | `string` | `''` | The title, already translated: the heading and the region's name. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |

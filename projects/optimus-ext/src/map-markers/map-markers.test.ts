@@ -37,9 +37,9 @@ describe('marker model', () => {
 
   it('leaves the cluster layer out when clustering is off and the names out without a font', () => {
     const options = { shape: 'disc', fill: 'red', stroke: '#fff', ink: '#fff', ring: 'blue', label: null, cluster: false, selected: null, hovered: null } as const;
-    expect(markerLayers('m', options).map((layer) => layer.id)).toEqual(['m-ring', 'm-points']);
+    expect(markerLayers('m', options).map((layer) => layer.id)).toEqual(['m-ring', 'm-points', 'm-selected']);
     const layers = markerLayers('m', { ...options, cluster: true });
-    expect(layers.map((layer) => layer.id)).toEqual(['m-ring', 'm-clusters', 'm-points']);
+    expect(layers.map((layer) => layer.id)).toEqual(['m-ring', 'm-clusters', 'm-points', 'm-selected']);
     expect((layers[2] as { layout: Record<string, unknown> }).layout['text-field']).toBe('');
   });
 
@@ -88,7 +88,7 @@ describe('map markers', () => {
     expect(map.getLayer('pts-ring')).toBeTruthy();
     expect(map.getLayoutProperty('pts-points', 'text-field')).toBe('');
     const order = map.getStyle().layers.map((layer) => layer.id).filter((id) => id.startsWith('pts'));
-    expect(order).toEqual(['pts-ring', 'pts-clusters', 'pts-points']);
+    expect(order).toEqual(['pts-ring', 'pts-clusters', 'pts-points', 'pts-selected']);
     await vi.waitFor(() => expect(map.queryRenderedFeatures(undefined, { layers: ['pts-clusters'] }).length).toBeGreaterThan(0), 8000);
     fixture.destroy();
   });

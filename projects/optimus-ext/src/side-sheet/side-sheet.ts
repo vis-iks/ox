@@ -6,8 +6,10 @@ import {
   Directive,
   ElementRef,
   InjectionToken,
+  Injector,
   TemplateRef,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
   contentChild,
@@ -17,6 +19,7 @@ import {
   model,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
@@ -121,7 +124,7 @@ const SIDE_SHEET_INSTANCE = new InjectionToken<OxSideSheet>('SIDE_SHEET_INSTANCE
         }
       </span>
     </header>
-    <div [class]="cx('body')" [pBind]="ptm('body')" [attr.inert]="phone() && folded() ? '' : null">
+    <div #body [class]="cx('body')" [pBind]="ptm('body')" (scroll)="keepScroll(body.scrollTop)" [attr.inert]="phone() && folded() ? '' : null">
       <ng-content />
     </div>
   `,
@@ -161,6 +164,8 @@ export class OxSideSheet extends BaseComponent<SideSheetPassThrough> {
   readonly foldable = input(true, { transform: booleanAttribute });
   /** The height the phone snaps are shares of, px; by default the height of the element it sits in. */
   readonly frameHeight = input(0);
+  /** The id of what the panel shows. Something new starts at its top; going back to an earlier one finds it where you left it. */
+  readonly showing = input<string | null>(null);
   /** `oxSideSheetHead` as an input, for a wrapper that passes its own content on. */
   readonly headTemplate = input<TemplateRef<SideSheetHeadContext> | null>(null);
 
@@ -182,6 +187,9 @@ export class OxSideSheet extends BaseComponent<SideSheetPassThrough> {
   readonly snap = computed<SheetSnap>(() => (this.folded() ? 'peek' : this.open()));
   /** The phone sheet's height, px. */
   protected readonly height = computed(() => this.dragged() ?? snapHeight(this.snap(), this.frame()));
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+  /** What the panel showed on the way to now, each with how far it was scrolled. */
+  private readonly trail: { readonly showing: string | null; top: number }[] = [];
   private drag: { readonly id: number; readonly y: number; readonly height: number; moved: boolean } | null = null;
 
   constructor() {
@@ -195,6 +203,14 @@ export class OxSideSheet extends BaseComponent<SideSheetPassThrough> {
       this.parentHeight.set(parent.clientHeight);
       onCleanup(() => watch.disconnect());
     });
+    const injector = inject(Injector);
+    effect(() => {
+      const showing = this.showing();
+      const before = this.trail.findIndex((own) => own.showing === showing);
+      if (before >= 0) this.trail.length = before + 1;
+      else this.trail.push({ showing, top: 0 });
+      if (this.trail.length > 1 || before >= 0) afterNextRender(() => (this.body().nativeElement.scrollTop = this.trail.at(-1)!.top), { injector });
+    });
     inject(DestroyRef).onDestroy(() => (this.drag = null));
   }
 
@@ -205,6 +221,10 @@ export class OxSideSheet extends BaseComponent<SideSheetPassThrough> {
   /** Moves the focus to the title (a panel that was just opened), or to the panel itself under a head of your own. */
   focusTitle(): void {
     (this.host.querySelector<HTMLElement>('.ox-side-sheet-title') ?? this.host).focus();
+  }
+
+  protected keepScroll(top: number): void {
+    this.trail.at(-1)!.top = top;
   }
 
   protected onKey(event: KeyboardEvent): void {

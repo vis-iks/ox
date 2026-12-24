@@ -7,7 +7,7 @@ A trip planner's panel: from, stops on the way (add, remove, swap two neighbours
 ## Import
 
 ```typescript
-import { OxMapDirections, OxMapDirectionsStop, OxMapDirectionsDeparture } from 'optimus-ext/map-directions';
+import { OxMapDirections, OxTravelModeIcon, OxMapDirectionsStop, OxMapDirectionsDeparture } from 'optimus-ext/map-directions';
 ```
 
 ## Basic
@@ -237,6 +237,22 @@ Inside the element: `<ng-template oxMapDirectionsStop let-context>`.
 | `oxMapDirectionsStop` | `DirectionsStopContext` | Draws a stop's field in place of the text box and its buttons, for a geocoding search of your own. |
 | `oxMapDirectionsDeparture` | `DirectionsDepartureContext` | Draws the departure slot in place of "Leave now / Leave at / Arrive by" and its time field. |
 
+### OxTravelModeIcon
+
+Selector: `svg[data-p-icon="ox-travel-mode"]` · Component, standalone
+
+A way of travelling, drawn as Optimus draws its own SVG icons: in the colour of the text.
+
+#### Inputs
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
+| `mode` | `string` | - | `car`, `bike`, `foot` or `transit`. **Required.** |
+| `pt` | `any` | - | Used to pass attributes to DOM elements inside the component. |
+| `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
+| `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
+
 ### OxMapDirectionsStop
 
 Selector: `ng-template[oxMapDirectionsStop]` · Directive, standalone
@@ -356,6 +372,7 @@ A way of travelling.
 | `id` | `string` | - |
 | `label?` | `string \| undefined` | Already translated; the default modes use the translation. |
 | `icon?` | `string \| undefined` | An icon class. Without one, `car`, `bike`, `foot` and `transit` have a drawing of their own; another mode shows its label. |
+| `note?` | `string \| undefined` | A few words under the icon: how long it takes this way (`12 min`). |
 
 ## Translation
 
@@ -402,6 +419,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `root` | `Record<string, unknown>` | Used to pass attributes to the root's DOM element. |
 | `modes` | `Record<string, unknown>` | Used to pass attributes to the modes's DOM element. |
 | `mode` | `Record<string, unknown>` | Used to pass attributes to the mode's DOM element. |
+| `modeNote` | `Record<string, unknown>` | Used to pass attributes to the mode note's DOM element. |
 | `trip` | `Record<string, unknown>` | Used to pass attributes to the trip's DOM element. |
 | `stop` | `Record<string, unknown>` | Used to pass attributes to the stop's DOM element. |
 | `field` | `Record<string, unknown>` | Used to pass attributes to the field's DOM element. |
@@ -430,6 +448,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-map-directions` | Class name of the root element |
 | `ox-map-directions-modes` | Class name of the modes element |
 | `ox-map-directions-mode` | Class name of the mode element |
+| `ox-map-directions-mode-note` | Class name of the mode note element |
 | `ox-map-directions-trip` | Class name of the trip element |
 | `ox-map-directions-stop` | Class name of the stop element |
 | `ox-map-directions-field` | Class name of the field element |

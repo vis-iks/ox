@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Tag } from '@openng/optimus-ui/tag';
@@ -20,7 +20,7 @@ const link = (purpose: Purpose) => ({ id: purpose.id, name: purpose.name, icon: 
 
 /** What is not a component. */
 const PAGES = [
-  { id: 'recipes', name: 'Recipes', icon: 'pi pi-book' },
+  { id: 'recipes', name: 'Recipes', icon: 'pi pi-th-large' },
   { id: 'foundations', name: 'Foundations', icon: 'pi pi-wrench' },
 ];
 
@@ -34,10 +34,19 @@ const PAGES = [
           <sc-logo />
           <span class="ox-nav-rail-hide name"><b>OX</b><small>Optimus UI extensions</small></span>
         </a>
-        @for (part of nav; track part.name) {
-          <span class="part ox-nav-rail-hide">{{ part.name }}</span>
-          @for (item of part.items; track item.id) {
-          <a oxNavItem [routerLink]="['/', item.id]" [icon]="item.icon" [label]="item.name" [active]="current() === item.id" (click)="navOpen.set(false)"></a>
+        @for (item of pages; track item.id) {
+          <a oxNavItem [routerLink]="['/', item.id]" [icon]="item.icon" [label]="item.name" [active]="current() === item.id"></a>
+        }
+        <span class="part ox-nav-rail-hide">Components</span>
+        @for (item of purposes; track item.id) {
+          <a oxNavItem [routerLink]="['/', item.id]" [icon]="item.icon" [label]="item.name" [active]="current() === item.id"></a>
+        }
+        <button type="button" class="part fold" aria-label="Optimus UI" title="Optimus UI's own components" [attr.aria-expanded]="optimusOpen()" (click)="optimusOpen.set(!optimusOpen())">
+          <span class="ox-nav-rail-hide">Optimus UI</span><i class="pi pi-chevron-down" aria-hidden="true"></i>
+        </button>
+        @if (optimusOpen()) {
+          @for (item of optimus; track item.id) {
+            <a oxNavItem [routerLink]="['/', item.id]" [icon]="item.icon" [label]="item.name" [active]="current() === item.id"></a>
           }
         }
       </ox-nav-rail>
@@ -64,6 +73,12 @@ const PAGES = [
     .name { line-height: 1.2; }
     b { font: 700 1.125rem/1.2 'Unbounded Variable', system-ui, sans-serif; }
     .part { padding: 0.75rem 0.75rem 0.25rem; color: var(--p-text-muted-color); font-size: 0.75rem; font-weight: 600; }
+    .fold { display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem; padding-block: 0.5rem; border: 0; border-radius: var(--p-content-border-radius); background: none; font-family: inherit; text-align: start; cursor: pointer; }
+    .fold:hover { background: var(--p-content-hover-background); color: var(--p-content-hover-color); }
+    .fold:focus-visible { outline: 2px solid var(--p-primary-color); outline-offset: -2px; }
+    .fold i { margin-inline: auto 0; font-size: 0.75rem; transition: transform 0.2s; }
+    .fold[aria-expanded='false'] i { transform: rotate(-90deg); }
+    @media (prefers-reduced-motion: reduce) { .fold i { transition: none; } }
     small { display: block; color: var(--p-text-muted-color); font-size: 0.75rem; font-weight: 400; white-space: nowrap; }
     .up { color: var(--p-text-muted-color); text-decoration: none; white-space: nowrap; }
     .up:hover { color: var(--p-primary-color); }
@@ -80,11 +95,9 @@ export class Shell {
   protected readonly search = signal(false);
   protected readonly collapsed = signal(false);
   protected readonly navOpen = signal(false);
-  protected readonly nav = [
-    { name: 'Extensions', items: PURPOSES.map(link) },
-    { name: 'Optimus UI', items: OPTIMUS.map(link) },
-    { name: 'More', items: PAGES },
-  ];
+  protected readonly pages = PAGES;
+  protected readonly purposes = PURPOSES.map(link);
+  protected readonly optimus = OPTIMUS.map(link);
 
   private readonly path = toSignal(
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd), map((event) => event.urlAfterRedirects)),
@@ -94,6 +107,11 @@ export class Shell {
   protected readonly current = computed(() => {
     const [first, name = ''] = this.segments();
     return first === 'component' ? purposeOf(name)?.id : first;
+  });
+  /** Optimus UI's own groups: folded, until you are in one of them. */
+  protected readonly optimusOpen = linkedSignal<boolean, boolean>({
+    source: () => OPTIMUS.some((group) => group.id === this.current()),
+    computation: (inside, previous) => inside || (previous?.value ?? false),
   });
   /** The page an open component or recipe belongs to. */
   protected readonly parent = computed(() => (this.segments().length > 1 ? [...GROUPS, ...PAGES].find((item) => item.id === this.current()) : undefined));

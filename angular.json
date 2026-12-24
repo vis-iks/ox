@@ -44,7 +44,7 @@
                 "output": "llms"
               },
               {
-                "glob": "*.ts",
+                "glob": "**/*.ts",
                 "input": "projects/optimus-ext/templates",
                 "output": "templates"
               },

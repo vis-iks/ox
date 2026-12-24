@@ -44,6 +44,8 @@ const style = `
   .ox-map-directions-mode:focus-visible { outline: 2px solid dt('oxmapdirections.row.accentColor'); outline-offset: 2px; }
   .ox-map-directions-mode > .p-icon { width: dt('oxmapdirections.mode.iconSize'); height: dt('oxmapdirections.mode.iconSize'); }
   .ox-map-directions-mode > i { font-size: 1.125rem; }
+  .ox-map-directions-mode:has(> .ox-map-directions-mode-note) { flex-direction: column; gap: 0.125rem; height: auto; padding: 0.375rem 0.625rem; border-radius: dt('content.border.radius'); }
+  .ox-map-directions-mode-note { font-size: 0.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) {
     .ox-map-directions-mode { transition: none; }
   }
@@ -88,7 +90,7 @@ const style = `
   .ox-map-directions-route[aria-pressed='true'], .ox-map-directions-route[aria-pressed='true'] .ox-map-directions-meta { color: dt('oxmapdirections.row.selectedColor'); }
   .ox-map-directions-route:focus-visible,
   .ox-map-directions-step:focus-visible { outline: 2px solid dt('oxmapdirections.row.accentColor'); outline-offset: -2px; }
-  .ox-map-directions-time { font-size: dt('oxmapdirections.time.fontSize'); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ox-map-directions-time { flex: none; white-space: nowrap; font-size: dt('oxmapdirections.time.fontSize'); font-weight: 600; font-variant-numeric: tabular-nums; }
   .ox-map-directions-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; line-height: 1.3; }
   .ox-map-directions-meta { color: dt('oxmapdirections.meta.color'); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
   .ox-map-directions-tag { padding: 0.0625rem 0.5rem; border-radius: 1rem; background: dt('oxmapdirections.row.selectedBackground'); color: dt('oxmapdirections.row.selectedColor'); font-size: 0.75rem; }
@@ -117,6 +119,7 @@ const classes = {
   root: 'ox-map-directions p-component',
   modes: 'ox-map-directions-modes',
   mode: 'ox-map-directions-mode',
+  modeNote: 'ox-map-directions-mode-note',
   trip: 'ox-map-directions-trip',
   stop: 'ox-map-directions-stop',
   field: 'ox-map-directions-field',
@@ -151,6 +154,7 @@ export enum MapDirectionsClasses {
   root = 'ox-map-directions',
   modes = 'ox-map-directions-modes',
   mode = 'ox-map-directions-mode',
+  modeNote = 'ox-map-directions-mode-note',
   trip = 'ox-map-directions-trip',
   stop = 'ox-map-directions-stop',
   field = 'ox-map-directions-field',

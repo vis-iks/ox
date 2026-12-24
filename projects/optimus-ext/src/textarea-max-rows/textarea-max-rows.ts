@@ -1,4 +1,4 @@
-import { Directive, effect, inject, input, numberAttribute } from '@angular/core';
+import { DestroyRef, Directive, afterNextRender, effect, inject, input, numberAttribute } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Textarea } from '@openng/optimus-ui/textarea';
 
@@ -40,6 +40,26 @@ export class OxMaxRows {
     });
 
     this.textarea.onResize.pipe(takeUntilDestroyed()).subscribe(() => this.correct(el));
+
+    // A field that is made while it is hidden measures nothing: measure again when it gets a width, or another one.
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      let width = el.offsetWidth;
+      let frame = 0;
+      const observer = new ResizeObserver(() => {
+        if (el.offsetWidth === width) return;
+        width = el.offsetWidth;
+        cancelAnimationFrame(frame);
+        // In the next frame: a field that resizes itself inside its own observer is reported as a loop.
+        frame = requestAnimationFrame(() => width && this.textarea.autoResize && this.textarea.resize());
+      });
+      observer.observe(el);
+      destroyRef.onDestroy(() => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+      });
+    });
   }
 
   /** The height of `rows` lines in the field's own box model. */

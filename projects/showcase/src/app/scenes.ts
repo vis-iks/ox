@@ -22,7 +22,6 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   ...BASICS,
   sparkline: { width: 440, height: 172, load: async () => (await import('./scenes/sparkline')).SparklineScene },
   'progress-ring': { width: 300, height: 172, load: async () => (await import('./scenes/progress-ring')).ProgressRingScene },
-  'level-meter': { width: 240, height: 120, load: async () => (await import('./scenes/level-meter')).LevelMeterScene },
   'bullet-meter': { width: 300, height: 140, load: async () => (await import('./scenes/bullet-meter')).BulletMeterScene },
   'name-color': { width: 240, height: 160, load: async () => (await import('./scenes/name-color')).NameColorScene },
   'qr-code': { width: 330, height: 130, load: async () => (await import('./scenes/qr-code')).QrCodeScene },

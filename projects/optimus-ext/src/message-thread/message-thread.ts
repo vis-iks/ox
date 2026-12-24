@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, InjectionToken, Injector, TemplateRef, ViewEncapsulation, afterNextRender, booleanAttribute, computed, contentChild, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, InjectionToken, Injector, TemplateRef, ViewEncapsulation, afterNextRender, booleanAttribute, computed, contentChild, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
@@ -28,7 +28,7 @@ export interface MessageThreadPassThrough {
 
 /**
  * The texts it shows, keys of Optimus's `translation`: `loadingOlder`, `today`, `yesterday`,
- * `unread` (`{count}` new messages), `empty` and `latest`. The stream's name, `label`, is under
+ * `unread` (`{count}` new messages), `unreadOne`, `empty` and `latest`. The stream's name, `label`, is under
  * `translation.aria`.
  */
 export const MESSAGE_THREAD_TRANSLATION_KEYS = {
@@ -36,6 +36,7 @@ export const MESSAGE_THREAD_TRANSLATION_KEYS = {
   today: 'oxMessageThreadToday',
   yesterday: 'oxMessageThreadYesterday',
   unread: 'oxMessageThreadUnread',
+  unreadOne: 'oxMessageThreadUnreadOne',
   empty: 'oxMessageThreadEmpty',
   latest: 'oxMessageThreadLatest',
   label: 'oxMessageThreadLabel',
@@ -49,6 +50,7 @@ const DEFAULT_TEXTS: Readonly<Record<TextKey, string>> = {
   today: 'Today',
   yesterday: 'Yesterday',
   unread: '{count} new messages',
+  unreadOne: '1 new message',
   empty: 'No messages yet.',
   latest: 'Latest',
   label: 'Messages',
@@ -133,7 +135,7 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
               }
               @case ('unread') {
                 <div [class]="cx('unread')" [pBind]="ptm('unread')" role="separator">
-                  <span [class]="cx('unreadText')" [pBind]="ptm('unreadText')">{{ fill('unread', { count: item.count }) }}</span>
+                  <span [class]="cx('unreadText')" [pBind]="ptm('unreadText')">{{ fill(item.count === 1 ? 'unreadOne' : 'unread', { count: item.count }) }}</span>
                 </div>
               }
               @case ('system') {
@@ -175,6 +177,7 @@ export class OxMessageThread<T extends ThreadMessage = ThreadMessage> extends Ba
   bindDirectiveInstance = inject(Bind, { self: true });
   _componentStyle = inject(MessageThreadStyle);
   private readonly scope = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** The messages in time order, oldest first. */
   readonly messages = input<readonly T[]>([]);
@@ -234,6 +237,7 @@ export class OxMessageThread<T extends ThreadMessage = ThreadMessage> extends Ba
 
   constructor() {
     super();
+    afterNextRender(() => this.followSize());
     // After the messages render: stay at the end if the reader was there; keep the place when older ones arrive.
     effect(() => {
       this.items();
@@ -274,6 +278,17 @@ export class OxMessageThread<T extends ThreadMessage = ThreadMessage> extends Ba
         ),
       );
     });
+  }
+
+  /** A field that grows under it, or a hidden part that shows again, keeps the reader at the end. */
+  private followSize(): void {
+    const element = this.scroller()?.nativeElement;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (this.stickToBottom && this.keepFromBottom === null) this.scrollToEnd();
+    });
+    observer.observe(element);
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 
   /** Jumps to the newest message. */

@@ -3,3 +3,4 @@ export * from './map-directions-model';
 export * from './map-directions';
 export * from './map-directions-style';
 export { mapDirectionsTokens } from './map-directions-tokens';
+export { OxTravelModeIcon } from './map-directions-icons';

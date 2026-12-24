@@ -33,6 +33,7 @@ export const DRAWN_MODES: readonly string[] = ['car', 'bike', 'foot', 'transit']
   encapsulation: ViewEncapsulation.None,
   host: { viewBox: '0 0 24 24', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
 })
-export class TravelModeIcon extends BaseIcon {
+export class OxTravelModeIcon extends BaseIcon {
+  /** `car`, `bike`, `foot` or `transit`. */
   readonly mode = input.required<string>();
 }

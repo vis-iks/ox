@@ -34,15 +34,22 @@ const ALLOWED = [
 /** The map's library, for the entries that are about a map only: `maplibre` and `map…`, as Optimus's own Chart imports `chart.js`. */
 const MAP_LIBRARY = /^(maplibre-gl|geojson)$/;
 const MAP_ENTRY = /^projects\/optimus-ext\/(src\/(maplibre|map|map-[a-z-]+)\/|demos\/map[a-z-]*\.ts$)/;
+/** The editor's library, for the rich text field only. */
+const EDITOR_LIBRARY = /^@tiptap\//;
+const EDITOR_ENTRY = /^projects\/optimus-ext\/src\/rich-text\//;
 /** A test may also import its runner and Angular's testing helpers. */
 const ALLOWED_IN_TESTS = [/^vitest$/, /^@angular\/[a-z-]+\/testing$/];
 /** What the package may list as a peer dependency. */
 const PEERS = ['@angular/cdk', '@angular/common', '@angular/core', '@angular/forms', '@angular/platform-browser', '@openng/optimus-ui', '@openng/optimus-ui-themes', 'maplibre-gl', 'rxjs'];
+const OPTIONAL_PEERS = /^(maplibre-gl|@tiptap\/[a-z-]+|@floating-ui\/dom)$/;
 
-const SPECIFIERS = /(?:\bfrom\s+|\bimport\s*\(\s*|^import\s+)['"]([^'"]+)['"]/gm;
+/** The imports and re-exports of a file, and what it loads later with `import()`. */
+const SPECIFIERS = /(?:^(?:import|export)\s(?:[^;'"`]*?\bfrom\s+)?|\bimport\s*\(\s*)['"]([^'"]+)['"]/gm;
+/** Code in a Markdown text (the example repository's README): shown, never run. */
+const FENCED = /(?:\\`){3}[\s\S]*?(?:\\`){3}/g;
 
 function specifiersOf(source: string): readonly string[] {
-  return [...source.matchAll(SPECIFIERS)].map((match) => match[1]);
+  return [...source.replace(FENCED, '').matchAll(SPECIFIERS)].map((match) => match[1]);
 }
 
 /** `a/b/../c` → `a/c`, as segments from the frontend root. */
@@ -68,7 +75,7 @@ describe('the extension kit boundary (R-ext-boundary)', () => {
     expect(Object.keys(extSources).some((key) => key.endsWith('/optimus-ext/src/public-api.ts'))).toBe(true);
   });
 
-  it('imports only Angular, the CDK, RxJS and Optimus UI', () => {
+  it('imports only Angular, the CDK, RxJS and Optimus UI, and a map or editor library where it is about that', () => {
     const offenders: string[] = [];
     for (const [key, source] of Object.entries(extSources)) {
       const file = fromRoot(key);
@@ -78,6 +85,8 @@ describe('the extension kit boundary (R-ext-boundary)', () => {
           const target = normalize([...file.slice(0, -1), ...specifier.split('/')]);
           if (!insideExtension(target)) offenders.push(`${file.join('/')}: ${specifier} (outside the extension kit)`);
         } else if (MAP_LIBRARY.test(specifier) && MAP_ENTRY.test(file.join('/'))) {
+          continue;
+        } else if (EDITOR_LIBRARY.test(specifier) && EDITOR_ENTRY.test(file.join('/'))) {
           continue;
         } else if (!allowed.some((pattern) => pattern.test(specifier))) {
           offenders.push(`${file.join('/')}: ${specifier}`);
@@ -92,10 +101,11 @@ describe('the extension kit boundary (R-ext-boundary)', () => {
   });
 
   it('its package lists only those as peer dependencies', () => {
-    const extra = Object.keys(manifest.peerDependencies ?? {}).filter((name) => !PEERS.includes(name));
+    const extra = Object.keys(manifest.peerDependencies ?? {}).filter((name) => !PEERS.includes(name) && !OPTIONAL_PEERS.test(name));
     const deps = Object.keys(manifest.dependencies ?? {}).filter((name) => name !== 'tslib');
     expect([...extra, ...deps], 'R-ext-boundary: a dependency Optimus does not have makes the component unfit for a feature request').toEqual([]);
-    expect(manifest.peerDependenciesMeta?.['maplibre-gl']?.optional, 'R-ext-boundary: only an app with a map installs maplibre-gl').toBe(true);
+    const forced = Object.keys(manifest.peerDependencies ?? {}).filter((name) => OPTIONAL_PEERS.test(name) && !manifest.peerDependenciesMeta?.[name]?.optional);
+    expect(forced, 'R-ext-boundary: only an app with a map installs maplibre-gl, and only one with a rich text field Tiptap').toEqual([]);
   });
 
   it('a component never imports its optional parts', () => {

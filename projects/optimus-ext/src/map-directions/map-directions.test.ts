@@ -8,6 +8,7 @@ import {
   type DirectionsState,
   type DirectionsStep,
   type DirectionsStop,
+  type TravelModeOption,
   addStop,
   canRequest,
   localDateTime,
@@ -68,12 +69,13 @@ const ROUTES: readonly DirectionsRoute[] = [
 @Component({
   imports: [OxMapDirections],
   template: `
-    <ox-map-directions [(stops)]="stops" [(mode)]="mode" [(selectedId)]="selected" [routes]="routes()" [state]="state()" (onRequest)="requests.push($event)" (onStepSelect)="steps.push($event)" />
+    <ox-map-directions [(stops)]="stops" [(mode)]="mode" [modes]="modes" [(selectedId)]="selected" [routes]="routes()" [state]="state()" (onRequest)="requests.push($event)" (onStepSelect)="steps.push($event)" />
   `,
 })
 class Host {
   readonly stops = signal<readonly DirectionsStop[]>([A, C]);
   readonly mode = signal('car');
+  readonly modes: readonly TravelModeOption[] = [{ id: 'car', label: 'Car', note: '40 min' }, { id: 'bike', label: 'Bike' }];
   readonly selected = signal<string | null>(null);
   readonly routes = signal<readonly DirectionsRoute[]>([]);
   readonly state = signal<DirectionsState>('idle');
@@ -95,6 +97,7 @@ describe('ox-map-directions', () => {
     await fixture.whenStable();
     await vi.waitFor(() => expect(host.requests).toHaveLength(1));
     expect(host.requests[0].mode).toBe('car');
+    expect([...el.querySelectorAll('.ox-map-directions-mode-note')].map((own) => own.textContent?.trim())).toEqual(['40 min']);
     // Another mode: a new question.
     const bike = el.querySelector('button[aria-label="Bike"]') as HTMLElement;
     bike.click();

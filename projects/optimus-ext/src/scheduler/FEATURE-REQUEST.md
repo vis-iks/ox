@@ -1,8 +1,8 @@
 # Feature request: Scheduler (the model every view shares)
 
 Draft for an issue in `openng-org/optimus-ui`, with `scheduler-month`, `scheduler-time-grid`,
-`scheduler-timeline`, `scheduler-year` and `scheduler-agenda`. Checked against Optimus UI 2.0.2.
-This entry has no component: it is what the five views share, so one can be used without the others.
+`scheduler-timeline` and `scheduler-agenda`. Checked against Optimus UI 2.0.2.
+This entry has no component: it is what the four views share, so one can be used without the others.
 
 ## The gap
 

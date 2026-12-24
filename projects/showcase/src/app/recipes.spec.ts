@@ -3,9 +3,17 @@ import { appConfig } from './app.config';
 import { FramePage } from './frame-page';
 import { RECIPES } from './recipes';
 
+const MAPS = ['map-app', 'explore', 'fleet', 'ride'];
+const files = Object.keys(import.meta.glob('../../../optimus-ext/templates/**/*.ts')).map((path) => path.split('/templates/')[1].replace(/\.ts$/, ''));
+
 describe('the recipes', () => {
+  it('has every file of templates/, and shows them all as code', () => {
+    const shown = RECIPES.flatMap(({ source }) => (source && 'template' in source ? [source.template, ...(source.files ?? []).map((file) => `${source.template}/${file}`)] : []));
+    expect(shown.sort()).toEqual(files.sort());
+  });
+
   // The map needs WebGL and tiles from the internet.
-  it.each(RECIPES.filter(({ id }) => id !== 'map-app'))('gives $id the height of its frame', async ({ id }) => {
+  it.each(RECIPES.filter(({ id }) => !MAPS.includes(id)))('gives $id the height of its frame', async ({ id }) => {
     TestBed.configureTestingModule({ providers: appConfig.providers });
     const fixture = TestBed.createComponent(FramePage);
     fixture.componentRef.setInput('name', `recipe-${id}`);

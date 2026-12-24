@@ -60,3 +60,20 @@ export function heatRamp(colors: readonly string[]): ExpressionSpecification {
   const stops = colors.flatMap((color, i) => [(i + 1) / colors.length, color]);
   return ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0, 0, 0, 0)', ...stops] as unknown as ExpressionSpecification;
 }
+
+/** Features whose own `color` is a token (`var(--p-red-500)`) with the colour itself in its place: MapLibre reads no CSS. Other data comes back as it is. */
+export function tokenColors(data: MapData, resolve: (color: string) => string): MapData {
+  if (typeof data === 'string' || data.type !== 'FeatureCollection') return data;
+  const known = new Map<string, string>();
+  const isToken = (color: unknown): color is string => typeof color === 'string' && color.includes('var(');
+  if (!data.features.some((feature) => isToken(feature.properties?.['color']))) return data;
+  return {
+    ...data,
+    features: data.features.map((feature) => {
+      const color: unknown = feature.properties?.['color'];
+      if (!isToken(color)) return feature;
+      if (!known.has(color)) known.set(color, resolve(color));
+      return { ...feature, properties: { ...feature.properties, color: known.get(color) } };
+    }),
+  };
+}

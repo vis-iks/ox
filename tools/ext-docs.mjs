@@ -244,7 +244,9 @@ function describeClass(entry, symbol, declaration, decorator, interfaces) {
       else inputs.set(property, { property, signal: true, ...found });
     }
   }
-  const described = [...inputs.values()].map((input) => {
+  // What an Optimus class brings without a word about it (`spin` of its icons) is for Optimus to document.
+  const inherited = (input) => !input.signal && !docsOf(checker.getPropertyOfType(instance, input.property)).description;
+  const described = [...inputs.values()].filter((input) => !inherited(input)).map((input) => {
     const property = checker.getPropertyOfType(instance, input.property);
     const type = inputType(property);
     const docs = docsOf(property);

@@ -9,11 +9,11 @@
 // classes, CSS classes and token set get the prefix, so the copy and the original can be on one page.
 // Its translation keys stay the same: the words are already translated.
 //
-// An example page (`projects/optimus-ext/templates/`) is copied as the one file it is:
+// An example page (`projects/optimus-ext/templates/`) is copied with the folder of its name, if it has one:
 //
 //   npm run ext:eject -- code-review-page src/app/features/reviews
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,7 +60,11 @@ function main() {
   if (name.endsWith('-page') && existsSync(page)) {
     const copy = join(resolve(root, target), `${name}.ts`);
     if (existsSync(copy)) stop(`${relative(root, copy)} is already there; nothing was written.`);
+    const parts = page.replace(/\.ts$/, '');
+    const folder = join(dirname(copy), basename(parts));
+    if (existsSync(parts) && existsSync(folder)) stop(`${relative(root, folder)} is already there; nothing was written.`);
     mkdirSync(dirname(copy), { recursive: true });
+    if (existsSync(parts)) cpSync(parts, folder, { recursive: true });
     writeFileSync(copy, readFileSync(page, 'utf8').replaceAll(`ox-${name}`, `${prefix}-${name}`));
     console.log(`[ext:eject] ${relative(root, copy)}: use <${prefix}-${name}>, and put your own data in.`);
     return;

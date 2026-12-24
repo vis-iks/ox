@@ -234,7 +234,7 @@ keyboard and screen readers (`listLimit`). For one place with content of your ow
 | `items` | `readonly MapMarkerItem<unknown>[]` | `[]` | The places. |
 | `itemTemplate` | `TemplateRef<MapMarkerItemContext> \| null` | - | `oxMapMarkersItem` as an input, for a wrapper that passes its own content on. |
 | `labels` | `boolean` | `true` | The names under the markers; they need a basemap with `glyphs`. |
-| `layerId` | `string` | `drawingId('markers')` | The id of the markers' source on the MapLibre map; its layers are `<id>-ring`, `-clusters` and `-points`. |
+| `layerId` | `string` | `drawingId('markers')` | The id of the markers' source on the MapLibre map; its layers are `<id>-ring`, `-clusters`, `-points` and `-selected`. |
 | `listLimit` | `number` | `100` | The most places the page lists for the keyboard and screen readers; `0` leaves the list out. |
 | `pt` | `MapMarkersPassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
@@ -320,11 +320,12 @@ Draws what is on the map at the marker's position, in place of the default dot.
 | `markerColorOf` | `(item: Pick<MapMarkerItem<unknown>, "severity" \| "color">, severityColors?: Readonly<Partial<Record<MapSeverity, string>>>): string` | An item's colour as CSS: its own, its severity's, else the default. |
 | `markerFeatures` | `(items: readonly MapMarkerItem<unknown>[], look: MarkerLook): FeatureCollection<Point, { id: string; name: string; image: string; }>` | The GeoJSON the markers are drawn from: each point carries its `id`, its `name` and the `image` it asks the map for. |
 | `markerLayerIds` | `(id: string): readonly string[]` | The ids of the layers `markerLayers` makes. |
-| `markerLayers` | `(id: string, options: MarkerLayerOptions): readonly LayerSpecification[]` | The layers of the markers: a ring under the selected and hovered one, the clusters, the markers with their names. |
+| `markerLayers` | `(id: string, options: MarkerLayerOptions): readonly LayerSpecification[]` | The layers of the markers: a ring under the selected and hovered one, the clusters, the markers with their names, and the selected one again on top. |
 | `markerSource` | `(data: FeatureCollection<Geometry, GeoJsonProperties>, options: { readonly cluster: boolean; readonly radius: number; readonly maxZoom: number; }): GeoJSONSourceSpecification` | The source: clustered or not. A cluster is a bubble of the points closer than `radius` pixels, up to `maxZoom`. |
 | `markerSpecOf` | `(item: MapMarkerItem<unknown>, look: MarkerLook): MarkerImageSpec` | The image an item is drawn with. |
 | `ringFilter` | `(selected: string \| null, hovered: string \| null): FilterSpecification` | The marker whose id `selected` is, as a filter: nothing for `null`. |
 | `ringWidth` | `(selected: string \| null): ExpressionSpecification` | The ring's width: the selected marker's is the strongest. |
+| `selectedFilter` | `(selected: string \| null): FilterSpecification` | The selected marker, for the layer that draws it once more over its neighbours. |
 
 ### MapMarkerContext
 

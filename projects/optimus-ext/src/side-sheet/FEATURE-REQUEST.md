@@ -28,6 +28,7 @@ The template's map page (`ox-map-shell` uses it twice, left and right) and Maps.
 | `open` | `'half' \| 'full'` | `'half'` | Two-way. How far up an unfolded phone sheet reaches |
 | `side` | `'start' \| 'end'` | `'start'` | `end` is the right-hand panel: no fold button, a little wider |
 | `closable` | `boolean` | `false` | Offers Close, for a detail view that goes back; Escape inside the panel closes it too |
+| `showing` | `string \| null` | `null` | The id of what it shows: something new starts at its top, going back finds the earlier one where you left it |
 | `frameHeight` | `number` | `0` | The height the snaps are shares of, px; the element's parent's by default |
 
 **Outputs:** `onClose`, `onHeight` (the phone sheet's height in px, `0` when it is not a sheet, so

@@ -9,8 +9,8 @@ import { PEEK_PX, closesSheet, dragHeight, nearestSnap, snapHeight, stepSnap } f
   imports: [OxSideSheet, OxSideSheetHead],
   template: `
     <div style="position: relative; height: 600px; width: 400px">
-      <ox-side-sheet [title]="'Places'" [phone]="phone()" [(folded)]="folded" [foldable]="foldable()" closable (onClose)="closed = closed + 1" (onHeight)="height = $event">
-        <p>{{ 'Body' }}</p>
+      <ox-side-sheet [title]="'Places'" [phone]="phone()" [(folded)]="folded" [foldable]="foldable()" [showing]="showing()" closable (onClose)="closed = closed + 1" (onHeight)="height = $event">
+        <p [style.min-height.px]="showing() ? 2000 : null">{{ 'Body' }}</p>
         @if (own()) {
           <ng-template oxSideSheetHead let-view><input [attr.aria-label]="'Search'" [value]="view.title" /></ng-template>
         }
@@ -23,6 +23,7 @@ class Host {
   readonly folded = signal(false);
   readonly own = signal(false);
   readonly foldable = signal(true);
+  readonly showing = signal<string | null>(null);
   closed = 0;
   height = -1;
 }
@@ -123,6 +124,21 @@ describe('OxSideSheet', () => {
     TestBed.inject(Optimus).setTranslation({ aria: { oxSideSheetClose: 'Sluiten' } } as never);
     TestBed.tick();
     expect(host.querySelector('button')?.getAttribute('aria-label')).toBe('Sluiten');
+  });
+
+  it('starts something new at its top, and goes back to where you were', async () => {
+    const show = async (id: string): Promise<number> => {
+      fixture.componentInstance.showing.set(id);
+      await fixture.whenStable();
+      return body.scrollTop;
+    };
+    const body = host.querySelector('.ox-side-sheet-body') as HTMLElement;
+    body.style.maxHeight = '200px';
+    await show('list');
+    body.scrollTop = 300;
+    body.dispatchEvent(new Event('scroll'));
+    expect(await show('detail')).toBe(0);
+    expect(await show('list')).toBe(300);
   });
 
   it('moves the focus to the title', () => {

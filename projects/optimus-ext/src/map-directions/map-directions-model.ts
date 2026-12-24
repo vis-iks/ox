@@ -14,6 +14,8 @@ export interface TravelModeOption {
   readonly label?: string;
   /** An icon class. Without one, `car`, `bike`, `foot` and `transit` have a drawing of their own; another mode shows its label. */
   readonly icon?: string;
+  /** A few words under the icon: how long it takes this way (`12 min`). */
+  readonly note?: string;
 }
 
 /** The modes offered when none are given. */

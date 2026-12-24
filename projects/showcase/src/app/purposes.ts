@@ -1,5 +1,5 @@
-import type { ComponentDoc } from './data/docs';
-import { BASICS } from './basics';
+import type { ComponentDoc } from'./data/docs';
+import { BASICS } from'./basics';
 
 // What each component of the kit is for, the way someone looking for one would say it.
 // `purposes.spec.ts` fails when a component is missing here or listed twice.
@@ -18,28 +18,28 @@ export const PURPOSES: readonly Purpose[] = [
     name: 'Show data',
     icon: 'pi pi-chart-line',
     components:
-      'sparkline progress-ring level-meter bullet-meter name-color qr-code kpi threshold-bars stop-list stage-progress status-matrix activity-calendar property-list json-tree pivot tree diff',
+      'sparkline progress-ring bullet-meter name-color qr-code kpi threshold-bars stop-list stage-progress status-checks live-status status-matrix activity-calendar property-list json-tree pivot tree diff',
   },
   {
     id: 'pick-and-enter',
     name: 'Pick and enter',
     icon: 'pi pi-pencil',
     components:
-      'inline-edit copy-field duration-input swatches vote facets-switch collapsible-selectbutton dense-togglebutton textarea-max-rows counter-popover icon-picker histogram-slider query-input saved-views facets filter-builder column-manager select-grid key-value-editor property-editor checklist reorder-list signature-pad match-pairs',
+      'inline-edit copy-field duration-input swatches vote facets-switch collapsible-selectbutton dense-togglebutton textarea-max-rows counter-popover icon-picker histogram-slider query-input saved-views item-picker facets filter-builder column-manager select-grid key-value-editor property-editor checklist reorder-list signature-pad',
   },
   {
     id: 'plan-time',
     name: 'Plan time',
     icon: 'pi pi-calendar',
     components:
-      'calendar scheduler scheduler-time-grid scheduler-month scheduler-agenda scheduler-timeline scheduler-year event-timeline kanban mini-month datetime-picker time-range period-brush recurrence-editor date-scrubber countdown',
+      'calendar scheduler scheduler-time-grid scheduler-month scheduler-agenda scheduler-timeline event-timeline kanban mini-month datetime-picker time-range period-brush recurrence-editor countdown',
   },
   {
     id: 'maps',
     name: 'Maps',
     icon: 'pi pi-map',
     components:
-      'map map-shell map-markers map-layers map-route map-directions map-draw map-measure map-search map-goto map-place-card map-place-list map-favourites map-filter map-layer-list map-legend map-controls map-tool-bar map-basemap-switch map-callout map-hints map-follow map-swipe map-vehicles',
+      'map map-shell map-markers map-layers map-route map-directions map-draw map-measure map-search map-goto map-place-card map-place-list map-favourites map-filter map-layer-list map-legend map-controls map-tool-bar map-basemap-switch map-callout map-hints map-follow map-vehicles',
   },
   {
     id: 'travel',
@@ -52,14 +52,14 @@ export const PURPOSES: readonly Purpose[] = [
     name: 'Media',
     icon: 'pi pi-image',
     components:
-      'video-player audio-clip waveform media-scrubber filmstrip lightbox justified-grid image-cropper story-paging pan-zoom pan-zoom-minimap',
+      'video-player media-card audio-clip waveform media-scrubber filmstrip lightbox justified-grid image-cropper story-paging pan-zoom pan-zoom-minimap',
   },
   {
     id: 'conversation',
     name: 'Conversation',
     icon: 'pi pi-comments',
     components:
-      'message-thread message-bubble reactions message-composer mention comment-tree transcript activity-feed notification-list announcement new-items-pill presence',
+      'message-thread message-bubble reactions link-preview reference-chip hover-card channel-list message-composer rich-text mention comment-tree transcript activity-feed notification-list announcement new-items-pill presence',
   },
   {
     id: 'navigate',

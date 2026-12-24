@@ -119,7 +119,8 @@ export function querySuggestions(text: string, fields: readonly QueryField<never
 export function queryChips(query: Query, fields: readonly QueryField<never>[]): readonly QueryChip[] {
   return query.children.map((node: QueryNode, index) => ({
     text: formatNode(node),
-    negated: node.kind === 'condition' && node.negate,
+    // `has:x` is kept as "x is not blank", but reads as something that is there.
+    negated: node.kind === 'condition' && node.negate && node.op !== 'blank',
     group: node.kind === 'group',
     unknown: unknownFields(node, fields),
     index,

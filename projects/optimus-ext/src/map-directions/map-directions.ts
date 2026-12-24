@@ -50,7 +50,7 @@ import {
   swapEnds,
   travelTimeParts,
 } from './map-directions-model';
-import { DRAWN_MODES, TravelModeIcon } from './map-directions-icons';
+import { DRAWN_MODES, OxTravelModeIcon } from './map-directions-icons';
 import { MapDirectionsStyle } from './map-directions-style';
 
 /** Attributes for each element, through `pt`, as every Optimus component takes them. */
@@ -59,6 +59,7 @@ export interface MapDirectionsPassThrough {
   root?: Record<string, unknown>;
   modes?: Record<string, unknown>;
   mode?: Record<string, unknown>;
+  modeNote?: Record<string, unknown>;
   trip?: Record<string, unknown>;
   stop?: Record<string, unknown>;
   field?: Record<string, unknown>;
@@ -223,18 +224,21 @@ let nextId = 0;
  */
 @Component({
   selector: 'ox-map-directions',
-  imports: [Bind, NgTemplateOutlet, FormsModule, ButtonModule, InputText, SelectButton, TooltipModule, OxEmptyState, OxStopList, TravelModeIcon],
+  imports: [Bind, NgTemplateOutlet, FormsModule, ButtonModule, InputText, SelectButton, TooltipModule, OxEmptyState, OxStopList, OxTravelModeIcon],
   template: `
     @let texts = texts$();
     <div [class]="cx('modes')" [pBind]="ptm('modes')" role="group" [attr.aria-label]="texts.modes">
       @for (option of modeButtons(); track option.id) {
-        <button type="button" [class]="cx('mode')" [pBind]="ptm('mode')" [attr.data-mode]="option.id" [attr.aria-pressed]="mode() === option.id" [attr.aria-label]="option.label" [pTooltip]="option.label" tooltipPosition="bottom" (click)="mode.set(option.id)">
+        <button type="button" [class]="cx('mode')" [pBind]="ptm('mode')" [attr.data-mode]="option.id" [attr.aria-pressed]="mode() === option.id" [attr.aria-label]="option.note ? option.label + ', ' + option.note : option.label" [pTooltip]="option.label" tooltipPosition="bottom" (click)="mode.set(option.id)">
           @if (option.icon) {
             <i [class]="option.icon" aria-hidden="true"></i>
           } @else if (option.drawn) {
             <svg data-p-icon="ox-travel-mode" [mode]="option.id" aria-hidden="true"></svg>
           } @else {
             {{ option.label }}
+          }
+          @if (option.note) {
+            <span [class]="cx('modeNote')" [pBind]="ptm('modeNote')">{{ option.note }}</span>
           }
         </button>
       }
@@ -422,6 +426,7 @@ export class OxMapDirections extends BaseComponent<MapDirectionsPassThrough> {
     return this.modes().map((option) => ({
       id: option.id,
       icon: option.icon,
+      note: option.note,
       drawn: DRAWN_MODES.includes(option.id),
       label: option.label ?? texts[`mode${option.id.charAt(0).toUpperCase()}${option.id.slice(1)}`] ?? option.id,
     }));

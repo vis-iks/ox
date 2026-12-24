@@ -38,7 +38,7 @@ not call a router: when a complete trip, mode or time changes it says `onRequest
 `name`, `set`, `remove`, `moveUp`, `moveDown`) and `oxMapDirectionsDeparture` (the time, `arriveBy`, `set`).
 **Pure, exported:** `addStop`, `removeStop`, `moveStop`, `swapEnds`, `setStop`, `canRequest`,
 `requestOf`, `requestKey`, `travelTimeParts`, `localDateTime`, `ensureEnds`.
-**Pass-through sections:** `host`, `root`, `modes`, `mode`, `trip`, `stop`, `field`, `add`, `when`, `heading`,
+**Pass-through sections:** `host`, `root`, `modes`, `mode`, `modeNote`, `trip`, `stop`, `field`, `add`, `when`, `heading`,
 `body`, `routes`, `route`, `time`, `text`, `meta`, `tag`, `steps`, `step`, `stepIcon`, `status`, `hidden`.
 **Tokens:** `oxmapdirections.*`: `root`, `row`, `mode`, `corner` (the panel in a corner of a map), `time`, `meta`.
 **Translation:** `oxMapDirections…`, visible ones top-level, spoken ones under `aria`.

@@ -159,6 +159,7 @@ const MAP_SHELL_INSTANCE = new InjectionToken<OxMapShell>('MAP_SHELL_INSTANCE');
           [closable]="sidebarClosable()"
           [foldable]="false"
           [headTemplate]="ownSidebarHead()"
+          [showing]="sidebarView() ?? panel()"
           [attr.data-ox-map-cover]="isPhone() ? 'bottom' : null"
           (onClose)="closeSidebar()"
           (onHeight)="sheetHeight.set($event)"
@@ -315,6 +316,11 @@ export class OxMapShell extends BaseComponent<MapShellPassThrough> {
     this.folded.set(false);
   }
 
+  /** Call it before you put a detail away with a button of your own (Back): focus then returns to what opened the detail, as it does with Close. */
+  returnFocus(): void {
+    this.focus.closing(this.sidebarView() ?? this.panel());
+  }
+
   protected badgeOf(item: ShellRailItem): string | null {
     return hasBadge(item.badge) ? String(item.badge) : null;
   }
@@ -328,7 +334,7 @@ export class OxMapShell extends BaseComponent<MapShellPassThrough> {
   }
 
   protected closeSidebar(): void {
-    this.focus.closing(this.sidebarView() ?? this.panel());
+    this.returnFocus();
     this.onSidebarClose.emit();
   }
 

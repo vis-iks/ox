@@ -1,0 +1,67 @@
+/**
+ * Design tokens of `ox-rich-text` (`components.oxrichtext` in a preset), from semantic tokens only. The
+ * frame is that of an Optimus input, the toolbar that of its Editor.
+ */
+export const richTextTokens = {
+  root: {
+    background: '{form.field.background}',
+    disabledBackground: '{form.field.disabled.background}',
+    color: '{form.field.color}',
+    borderColor: '{form.field.border.color}',
+    hoverBorderColor: '{form.field.hover.border.color}',
+    focusBorderColor: '{form.field.focus.border.color}',
+    invalidBorderColor: '{form.field.invalid.border.color}',
+    borderRadius: '{form.field.border.radius}',
+    transitionDuration: '{form.field.transition.duration}',
+  },
+  field: {
+    padding: '0.75rem',
+    minHeight: '6rem',
+    maxHeight: '24rem',
+    placeholderColor: '{form.field.placeholder.color}',
+  },
+  content: {
+    gap: '0.75rem',
+    lineHeight: '1.6',
+    linkColor: '{primary.color}',
+    quoteBorderColor: '{content.border.color}',
+    quoteColor: '{text.muted.color}',
+    codeBackground: '{content.hover.background}',
+    codeBorderRadius: '{border.radius.sm}',
+    codeFontSize: '0.875em',
+    ruleColor: '{content.border.color}',
+    imageBorderRadius: '{content.border.radius}',
+  },
+  mention: { color: '{primary.color}', background: 'color-mix(in srgb, {primary.color}, transparent 88%)', borderRadius: '{border.radius.sm}' },
+  task: { size: '1.125rem', borderColor: '{form.field.border.color}', checkedBackground: '{primary.color}', checkedColor: '{primary.contrast.color}', borderRadius: '{border.radius.sm}' },
+  toolbar: { padding: '0.25rem', gap: '0.125rem', borderColor: '{content.border.color}' },
+  toolbarItem: {
+    size: '2rem',
+    color: '{text.muted.color}',
+    hoverBackground: '{content.hover.background}',
+    hoverColor: '{text.color}',
+    activeBackground: '{highlight.background}',
+    activeColor: '{highlight.color}',
+    borderRadius: '{content.border.radius}',
+    focusRing: { width: '{focus.ring.width}', style: '{focus.ring.style}', color: '{focus.ring.color}', offset: '-1px', shadow: '{focus.ring.shadow}' },
+  },
+  overlay: {
+    background: '{overlay.select.background}',
+    borderColor: '{overlay.select.border.color}',
+    borderRadius: '{overlay.select.border.radius}',
+    color: '{overlay.select.color}',
+    shadow: '{overlay.select.shadow}',
+    width: '18rem',
+    maxHeight: '16rem',
+    padding: '{list.padding}',
+    gap: '{list.gap}',
+  },
+  option: {
+    padding: '{list.option.padding}',
+    borderRadius: '{list.option.border.radius}',
+    color: '{list.option.color}',
+    focusBackground: '{list.option.focus.background}',
+    focusColor: '{list.option.focus.color}',
+    descriptionColor: '{text.muted.color}',
+  },
+};

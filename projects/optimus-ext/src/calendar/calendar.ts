@@ -126,8 +126,8 @@ export interface CalendarViewContext {
  * name of its own says how many `days` it shows.
  *
  * ```html
- * <ng-template oxCalendarView="year" let-state>
- *   <ox-scheduler-year [date]="state.date" [events]="state.events" [today]="state.today" [locale]="state.locale" />
+ * <ng-template oxCalendarView="timeline" let-state>
+ *   <ox-scheduler-timeline [range]="state.range" [resources]="state.resources" [events]="state.events" [today]="state.today" [locale]="state.locale" />
  * </ng-template>
  * ```
  */

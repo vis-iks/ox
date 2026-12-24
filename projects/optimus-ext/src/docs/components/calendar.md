@@ -79,13 +79,13 @@ export class CalendarBasicDemo {
 
 ## More views
 
-`rooms` gives each room a column. `oxCalendarView` adds any view, here the year and one of three days, and only then is that view in your bundle. A template with the name of a built-in view replaces it.
+`rooms` gives each room a column. `oxCalendarView` adds any view, here the timeline and one of three days, and only then is that view in your bundle. A template with the name of a built-in view replaces it.
 
 ```typescript
 import { Component } from '@angular/core';
 import { OX_CALENDAR_IMPORTS, type NamedCalendar } from 'optimus-ext/calendar';
 import { type SchedulerEvent, type SchedulerResource } from 'optimus-ext/scheduler';
-import { OxSchedulerYear } from 'optimus-ext/scheduler-year';
+import { OxSchedulerTimeline } from 'optimus-ext/scheduler-timeline';
 
 const CALENDARS: readonly NamedCalendar[] = [
   { id: 'work', name: 'Work', hue: 'blue', icon: 'pi pi-briefcase' },
@@ -123,11 +123,11 @@ const EVENTS: readonly SchedulerEvent[] = [
 
 @Component({
   selector: 'ox-demo-calendar-views',
-  imports: [OX_CALENDAR_IMPORTS, OxSchedulerYear],
+  imports: [OX_CALENDAR_IMPORTS, OxSchedulerTimeline],
   template: `
-    <ox-calendar #calendar [events]="events" [calendars]="calendars" [resources]="rooms" [views]="['day', 'rooms', 'week', 'month']" view="rooms" date="2026-10-12" today="2026-10-14" style="height: 40rem">
-      <ng-template oxCalendarView="year" let-state>
-        <ox-scheduler-year [date]="state.date" [events]="state.events" [today]="state.today" [locale]="state.locale" [dayHref]="dayHref" (onDayClick)="calendar.jump($event, 'day')" />
+    <ox-calendar [events]="events" [calendars]="calendars" [resources]="rooms" [views]="['day', 'rooms', 'week', 'month']" view="rooms" date="2026-10-12" today="2026-10-14" style="height: 40rem">
+      <ng-template oxCalendarView="timeline" let-state>
+        <ox-scheduler-timeline [range]="state.range" [resources]="state.resources" [events]="state.events" [calendars]="state.calendars" [today]="state.today" [now]="state.now" [locale]="state.locale" />
       </ng-template>
       <ng-template oxCalendarView="three" label="3 days" [days]="3" let-state>
         <ul>
@@ -145,7 +145,6 @@ export class CalendarViewsDemo {
   readonly events = EVENTS;
   readonly calendars = CALENDARS;
   readonly rooms = ROOMS;
-  readonly dayHref = (day: string): string => `#${day}`;
 }
 ```
 
