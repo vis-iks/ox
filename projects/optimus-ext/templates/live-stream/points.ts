@@ -23,7 +23,7 @@ export class Points {
   readonly poll = computed(() => this.polls()[this.chat.channelId() ?? ''] ?? null);
   readonly prediction = computed(() => this.predictions()[this.chat.channelId() ?? ''] ?? null);
   private readonly started = new Set<string>();
-  private ticks = 0;
+  private readonly ticks = signal(0);
 
   constructor() {
     inject(Timers).every(1000, () => this.tick());
@@ -116,19 +116,19 @@ export class Points {
   private tick(): void {
     const id = this.chat.channelId();
     if (!id) return;
-    this.ticks++;
-    if (this.ticks % 20 === 0 && this.playback.playing() && id !== ME) this.earn(10);
-    if (this.ticks % 90 === 0) this.bonus.set(true);
+    this.ticks.update((own) => own + 1);
+    if (this.ticks() % 20 === 0 && this.playback.playing() && id !== ME) this.earn(10);
+    if (this.ticks() % 90 === 0) this.bonus.set(true);
     const live = this.channels.of(id).viewers;
     const poll = this.poll();
     if (poll?.left) {
-      this.changePoll((own) => ({ ...own, left: own.left - 1, options: own.options.map((option, i) => ({ ...option, votes: option.votes + (live && Math.random() > 0.5 ? (this.ticks + i) % 3 : 0) })) }));
+      this.changePoll((own) => ({ ...own, left: own.left - 1, options: own.options.map((option, i) => ({ ...option, votes: option.votes + (live && Math.random() > 0.5 ? (this.ticks() + i) % 3 : 0) })) }));
       if (poll.left === 1) this.told(id, poll);
     }
     const prediction = this.prediction();
-    if (prediction?.left) this.changePrediction((own) => ({ ...own, left: own.left - 1, outcomes: own.outcomes.map((it, i) => (live && (this.ticks + i) % 3 === 0 ? { ...it, points: it.points + 120 + i * 60, people: it.people + 1 } : it)) }));
+    if (prediction?.left) this.changePrediction((own) => ({ ...own, left: own.left - 1, outcomes: own.outcomes.map((it, i) => (live && (this.ticks() + i) % 3 === 0 ? { ...it, points: it.points + 120 + i * 60, people: it.people + 1 } : it)) }));
     // Where you are not the moderator, somebody else gives the answer after a while.
-    else if (prediction && prediction.winner === null && !this.channels.moderates(id) && this.ticks % 25 === 0) this.settle(this.ticks % 2);
+    else if (prediction && prediction.winner === null && !this.channels.moderates(id) && this.ticks() % 25 === 0) this.settle(this.ticks() % 2);
   }
 
   /** The chat hears how a poll ended. */

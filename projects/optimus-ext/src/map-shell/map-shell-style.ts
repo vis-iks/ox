@@ -115,7 +115,7 @@ const style = `
     font-size: dt('oxmapshell.status.fontSize');
     white-space: nowrap;
   }
-  .ox-map-shell-phone .ox-map-shell-body > ox-side-sheet { left: dt('oxmapshell.rail.width'); }
+  .ox-map-shell-phone .ox-map-shell-body:has(> .ox-map-shell-rail) > ox-side-sheet { left: dt('oxmapshell.rail.width'); }
 `;
 
 const classes = {

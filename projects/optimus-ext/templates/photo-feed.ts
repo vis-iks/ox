@@ -1,6 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, untracked } from '@angular/core';
 import { Badge } from '@openng/optimus-ui/badge';
 import { Button } from '@openng/optimus-ui/button';
+import { OxSnackbar } from 'optimus-ext/snackbar';
 import { PhotoCreate } from './photo-feed/create';
 import { PhotoDetail } from './photo-feed/detail';
 import { PhotoExplore, PhotoTopic } from './photo-feed/explore';
@@ -23,7 +24,7 @@ import type { Place } from './photo-feed/types';
  */
 @Component({
   selector: 'ox-photo-feed-page',
-  imports: [Badge, Button, PhotoCreate, PhotoDetail, PhotoExplore, PhotoFollow, PhotoMessages, PhotoNews, PhotoPerson, PhotoPlayer, PhotoPost, PhotoProfile, PhotoReels, PhotoShare, PhotoStories, PhotoTopic],
+  imports: [Badge, Button, OxSnackbar, PhotoCreate, PhotoDetail, PhotoExplore, PhotoFollow, PhotoMessages, PhotoNews, PhotoPerson, PhotoPlayer, PhotoPost, PhotoProfile, PhotoReels, PhotoShare, PhotoStories, PhotoTopic],
   providers: [PhotoStore],
   template: `
     <nav aria-label="Pages">
@@ -63,9 +64,7 @@ import type { Place } from './photo-feed/types';
     <ox-photo-player />
     <ox-photo-share />
     <ox-photo-create />
-    @if (store.notice(); as notice) {
-      <div class="notice" role="status">{{ notice.text }}@if (notice.undo) {<p-button size="small" [text]="true" label="Undo" (onClick)="notice.undo(); store.notice.set(null)" />}</div>
-    }
+    <ox-snackbar [(message)]="store.notice" />
   `,
   styles: `
     :host { position: relative; display: flex; height: 100%; min-height: 0; overflow: hidden; }
@@ -87,7 +86,6 @@ import type { Place } from './photo-feed/types';
     h2 { margin: 0.75rem 0 0; color: var(--p-text-muted-color); font-size: 0.875rem; font-weight: 600; }
     .end { margin: 1rem 0 2rem; color: var(--p-text-muted-color); text-align: center; }
     .end button { padding: 0; border: 0; background: none; color: var(--p-primary-color); font: inherit; cursor: pointer; }
-    .notice { position: absolute; z-index: 1200; bottom: 1.5rem; left: 50%; display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: 2.75rem; max-width: calc(100% - 2rem); padding: 0.25rem 1rem; border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius); background: var(--p-overlay-popover-background); box-shadow: var(--p-overlay-popover-shadow); transform: translateX(-50%); }
     @media (min-width: 70rem) { aside { display: grid; } }
     @media (max-width: 62rem) { nav { width: auto; } nav button > span:not(.icon), .brand span { display: none; } nav button { padding: 0.75rem; } }
     @media (max-width: 40rem) {
@@ -95,7 +93,7 @@ import type { Place } from './photo-feed/types';
       nav { flex-direction: row; justify-content: space-around; padding: 0.25rem; border: 0; border-top: 1px solid var(--p-content-border-color); }
       .brand { display: none; }
       .home { padding: 0.75rem 0; }
-      .notice { bottom: 4rem; width: max-content; }
+      ox-snackbar { inset-block-end: 4rem; }
     }
   `,
 })

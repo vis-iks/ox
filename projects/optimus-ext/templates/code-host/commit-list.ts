@@ -1,8 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { LOOK } from './look';
 import type { Commit } from './model';
-import { Ago, Face, Go, RunIcon } from './parts';
+import { Face, Go, RunIcon } from './parts';
 import { Repo } from './repo';
 import { Runs, statusOf } from './runs';
 import { copyText, dayOf } from './text-tools';
@@ -10,7 +11,7 @@ import { copyText, dayOf } from './text-tools';
 /** Commits under the day they were made. */
 @Component({
   selector: 'ox-code-host-commits',
-  imports: [Ago, Button, Face, Go, RunIcon],
+  imports: [Button, Face, Go, OxTimeAgo, RunIcon],
   template: `
     @for (day of days(); track day.name) {
       <section>
@@ -21,7 +22,7 @@ import { copyText, dayOf } from './text-tools';
               <ox-code-host-face [id]="commit.author" />
               <span class="grow">
                 <a class="link strong title" [oxGo]="{ tab: 'code', view: 'commit', sha: commit.sha }">{{ commit.message }}</a>
-                <span class="muted small line"><span class="cut">{{ repo.person(commit.author).name }}</span><ox-code-host-ago [at]="commit.at" />
+                <span class="muted small line"><span class="cut">{{ repo.person(commit.author).name }}</span><ox-time-ago [at]="commit.at" />
                   @if (runs.of(commit.sha); as run) { <a class="link state" [oxGo]="{ tab: 'runs', run: run.id }"><ox-code-host-run-icon [status]="status(run)" /></a> }
                 </span>
               </span>

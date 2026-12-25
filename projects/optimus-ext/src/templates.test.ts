@@ -1,8 +1,8 @@
+import { isWritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideOptimus } from '@openng/optimus-ui/config';
 import { draftOf, hourLater, spanOf } from '../templates/agenda';
 import { BuildLogPage, durationText } from '../templates/build-log';
-import { lineCents, vatPerRate } from '../templates/ledger';
 import { LogsPage } from '../templates/logs';
 import { OrdersPage, totalOf } from '../templates/orders';
 import { PermissionsPage, keyOf } from '../templates/permissions';
@@ -15,10 +15,13 @@ const TEMPLATES = {
   'code-review': async () => (await import('../templates/code-review')).CodeReviewPage,
   'community-feed': async () => (await import('../templates/community-feed')).CommunityFeedPage,
   conversation: async () => (await import('../templates/conversation')).ConversationPage,
+  crm: async () => (await import('../templates/crm')).CrmPage,
+  hrm: async () => (await import('../templates/hrm')).HrmPage,
   explore: async () => (await import('../templates/explore')).ExplorePage,
   fleet: async () => (await import('../templates/fleet')).FleetPage,
   forum: async () => (await import('../templates/forum')).ForumPage,
   inbox: async () => (await import('../templates/inbox')).InboxPage,
+  'issue-tracker': async () => (await import('../templates/issue-tracker')).IssueTrackerPage,
   ledger: async () => (await import('../templates/ledger')).LedgerPage,
   'live-stream': async () => (await import('../templates/live-stream')).LiveStreamPage,
   logs: async () => (await import('../templates/logs')).LogsPage,
@@ -30,6 +33,13 @@ const TEMPLATES = {
   'story-player': async () => (await import('../templates/story-player')).StoryPlayerPage,
   'team-chat': async () => (await import('../templates/team-chat')).TeamChatPage,
   transit: async () => (await import('../templates/transit')).TransitPage,
+  notes: async () => (await import('../templates/notes')).NotesPage,
+  monitoring: async () => (await import('../templates/monitoring')).MonitoringPage,
+  photos: async () => (await import('../templates/photos')).PhotosPage,
+  trips: async () => (await import('../templates/trips')).TripsPage,
+  passwords: async () => (await import('../templates/passwords')).PasswordsPage,
+  wiki: async () => (await import('../templates/wiki')).WikiPage,
+  'feedback-button': async () => (await import('../templates/feedback-button')).FeedbackPage,
 };
 
 /** The example pages (`templates/`) are copied as they are: each renders, without an error. */
@@ -40,7 +50,8 @@ describe('templates', () => {
       const fixture = TestBed.createComponent<unknown>(await load());
       // Without the tiles from the internet.
       const page = fixture.componentInstance as { basemap?: unknown };
-      if (page.basemap) page.basemap = null;
+      if (isWritableSignal(page.basemap)) page.basemap.set(null);
+      else if (page.basemap) page.basemap = null;
       await fixture.whenStable();
       expect((fixture.nativeElement as HTMLElement).textContent?.trim()).not.toBe('');
       fixture.destroy();
@@ -112,12 +123,6 @@ describe('templates', () => {
     page.save();
     expect(page.changed()).toBe(false);
     fixture.destroy();
-  });
-
-  it('adds up the ledger in cents, the VAT per rate', () => {
-    const line = (quantity: number, price: number, vat: number) => ({ id: 0, text: 'x', account: '1', quantity, price, vat });
-    expect(lineCents(line(3, 0.1, 21))).toBe(30);
-    expect(vatPerRate([line(1, 0.03, 21), line(1, 0.03, 21), line(1, 10, 9)])).toEqual([{ rate: 21, base: 6, vat: 1 }, { rate: 9, base: 1000, vat: 90 }]);
   });
 
   it('keeps the last day of an all-day event through the agenda editor', () => {

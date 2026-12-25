@@ -28,7 +28,7 @@ const FORM = `
   selector: 'ox-community-feed-ask',
   imports: [Button, Dialog, FormsModule, InputText, RadioButton],
   template: `
-    <p-dialog [visible]="!!feed.asking()" (visibleChange)="$event || feed.asking.set(null)" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [header]="removing() ? 'Why do you remove it?' : 'What is wrong with it?'" [style]="size" [breakpoints]="narrow">
+    <p-dialog closeAriaLabel="Close" [visible]="!!feed.asking()" (visibleChange)="$event || feed.asking.set(null)" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [header]="removing() ? 'Why do you remove it?' : 'What is wrong with it?'" [style]="size" [breakpoints]="narrow">
       <form (ngSubmit)="done()">
         <p class="muted">{{ removing() ? 'The writer gets the reason you pick.' : 'The writer does not see who reported it.' }}</p>
         @for (own of reasons(); track own) { <label class="choice"><p-radiobutton name="reason" [value]="own" [ngModel]="reason()" (ngModelChange)="reason.set($event)" /><span>{{ own }}</span></label> }
@@ -65,7 +65,7 @@ export class AskDialog {
   selector: 'ox-community-feed-new-community',
   imports: [Button, Dialog, FormsModule, InputText, Textarea, ToggleSwitch],
   template: `
-    <p-dialog [(visible)]="visible" [modal]="true" [draggable]="false" [resizable]="false" header="New community" [style]="size" [breakpoints]="narrow">
+    <p-dialog closeAriaLabel="Close" [(visible)]="visible" [modal]="true" [draggable]="false" [resizable]="false" header="New community" [style]="size" [breakpoints]="narrow">
       <form (ngSubmit)="done()">
         <label for="community-name">Name</label>
         <input pInputText id="community-name" name="name" autocomplete="off" maxlength="32" placeholder="Paper planes" [invalid]="taken()" [ngModel]="name()" (ngModelChange)="name.set($event)" />
@@ -108,7 +108,7 @@ export class NewCommunity {
   selector: 'ox-community-feed-custom',
   imports: [Button, Checkbox, Dialog, FormsModule, InputText, Mark],
   template: `
-    <p-dialog [visible]="id() !== null" (visibleChange)="$event || id.set(null)" [modal]="true" [draggable]="false" [resizable]="false" [header]="own() ? 'Edit feed' : 'New feed'" [style]="size" [breakpoints]="narrow">
+    <p-dialog closeAriaLabel="Close" [visible]="id() !== null" (visibleChange)="$event || id.set(null)" [modal]="true" [draggable]="false" [resizable]="false" [header]="own() ? 'Edit feed' : 'New feed'" [style]="size" [breakpoints]="narrow">
       <form (ngSubmit)="done()">
         <label for="feed-name">Name</label>
         <input pInputText id="feed-name" name="name" autocomplete="off" maxlength="24" placeholder="Outside" [ngModel]="name()" (ngModelChange)="name.set($event)" />

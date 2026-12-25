@@ -2,6 +2,7 @@ import { Component, computed, inject, output, signal, viewChild } from '@angular
 import { FormsModule } from '@angular/forms';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { Channels } from './channels';
 import { Chat } from './chat';
 import { Tool } from './parts';
@@ -11,7 +12,7 @@ import { View } from './view';
 /** The emotes behind one button: for everybody, and the ones for subscribers. */
 @Component({
   selector: 'ox-live-stream-emotes',
-  imports: [FormsModule, InputText, Popover, Tool],
+  imports: [FormsModule, InputText, OxFocusBack, Popover, Tool],
   template: `
     <ox-live-stream-tool icon="pi pi-face-smile" label="Emotes" (click)="popover().toggle($event)" />
     <p-popover #panel ariaLabel="Emotes" (onHide)="words.set('')">

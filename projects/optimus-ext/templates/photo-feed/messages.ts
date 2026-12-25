@@ -1,18 +1,17 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
-import { AvatarGroup } from '@openng/optimus-ui/avatargroup';
 import { Badge } from '@openng/optimus-ui/badge';
 import { Button } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
+import { OxAvatarStack } from 'optimus-ext/avatar-stack';
 import { OxEmptyState } from 'optimus-ext/empty-state';
 import { OxItemPicker } from 'optimus-ext/item-picker';
 import { OxMessageBubble } from 'optimus-ext/message-bubble';
 import { type OxComposerSubmit, OxComposerField, OxMessageComposer } from 'optimus-ext/message-composer';
 import { OxMessage, OxMessageThread } from 'optimus-ext/message-thread';
-import { OxNameColor } from 'optimus-ext/name-color';
 import { OX_PAGE_LAYOUT_IMPORTS } from 'optimus-ext/page-layout';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxRichText, OxRichTextView, richTextToPlain } from 'optimus-ext/rich-text';
 import { OX_ROW_LIST_IMPORTS } from 'optimus-ext/row-list';
 import { PhotoStore } from './store';
@@ -21,7 +20,7 @@ import { type Chat, type ChatMessage, since } from './types';
 /** Conversations: a photo that was sent along opens, a double click likes, and what you typed stays with its conversation. */
 @Component({
   selector: 'ox-photo-messages',
-  imports: [Avatar, AvatarGroup, Badge, Button, DatePipe, FormsModule, InputText, OX_PAGE_LAYOUT_IMPORTS, OX_ROW_LIST_IMPORTS, OxComposerField, OxEmptyState, OxItemPicker, OxMessage, OxMessageBubble, OxMessageComposer, OxMessageThread, OxNameColor, OxRichText, OxRichTextView],
+  imports: [Badge, Button, DatePipe, FormsModule, InputText, OX_PAGE_LAYOUT_IMPORTS, OX_ROW_LIST_IMPORTS, OxAvatarStack, OxComposerField, OxEmptyState, OxItemPicker, OxMessage, OxMessageBubble, OxMessageComposer, OxMessageThread, OxPersonAvatar, OxRichText, OxRichTextView],
   template: `
     <ox-page-layout narrow="one" [(view)]="view">
       <nav oxPageSide aria-label="Conversations">
@@ -35,9 +34,9 @@ import { type Chat, type ChatMessage, since } from './types';
             <li>
               <button type="button" oxRow [name]="store.nameOf(chat)" [meta]="store.typing() === chat.id ? 'Writes…' : lastLine(chat)" [selected]="chat.id === store.chatId()" (click)="open(chat.id)">
                 @if (chat.people.length > 1) {
-                  <p-avatar-group oxRowStart aria-hidden="true">@for (id of chat.people.slice(0, 2); track id) {<p-avatar shape="circle" [label]="store.person(id).name.charAt(0)" [oxNameColor]="store.person(id).name" />}</p-avatar-group>
+                  <ox-avatar-stack oxRowStart decorative [people]="groups().get(chat.id)!" />
                 } @else {
-                  <p-avatar oxRowStart shape="circle" [label]="store.nameOf(chat).charAt(0)" [oxNameColor]="store.nameOf(chat)" aria-hidden="true" />
+                  <ox-person-avatar oxRowStart decorative [name]="store.nameOf(chat)" />
                 }
                 @if (chat.unread) {<p-badge [value]="chat.unread" [attr.aria-label]="chat.unread + ' unread'" />} @else if (chat.muted) {<i class="pi pi-bell-slash muted" role="img" aria-label="Muted"></i>}
               </button>
@@ -56,7 +55,7 @@ import { type Chat, type ChatMessage, since } from './types';
           <ox-message-thread [messages]="chat.messages" [me]="store.me" ariaLabel="Messages">
             <ng-template [oxMessage]="chat.messages" let-message let-mine="mine" let-first="first" let-last="last">
               <ox-message-bubble [mine]="mine" [first]="first" [last]="last" [author]="chat.people.length > 1 && !mine ? store.person(message.authorId).name : ''" [meta]="(message.sentAt | date: 'HH:mm') ?? ''" (dblclick)="store.likeMessage(chat, message)">
-                @if (!mine) {<p-avatar oxBubbleAvatar shape="circle" [label]="store.person(message.authorId).name.charAt(0)" [oxNameColor]="store.person(message.authorId).name" aria-hidden="true" />}
+                @if (!mine) {<ox-person-avatar oxBubbleAvatar decorative [name]="store.person(message.authorId).name" />}
                 @if (message.quote) {<span class="quote">{{ message.quote }}</span>}
                 @if (message.picture) {<img class="picture" [src]="message.picture" alt="The story" />}
                 @if (postOf(message); as post) {
@@ -117,6 +116,8 @@ export class PhotoMessages {
   protected readonly draft = computed(() => this.drafts()[this.store.chatId() ?? ''] ?? '');
   protected readonly people = computed(() => this.store.people().filter((person) => person.id !== this.store.me && !this.store.blocked().includes(person.id)).map((person) => ({ id: person.id, label: person.name, detail: person.handle })));
   protected readonly chats = computed(() => this.store.chats().filter((chat) => this.store.nameOf(chat).toLowerCase().includes(this.text().trim().toLowerCase())));
+  /** The first two of a chat with more people. */
+  protected readonly groups = computed(() => new Map(this.store.chats().map((chat) => [chat.id, chat.people.slice(0, 2).map((id) => this.store.person(id))])));
   protected readonly answered = computed(() => {
     const message = this.reply();
     return message && { id: message.id, author: message.authorId === this.store.me ? 'yourself' : this.store.person(message.authorId).name, text: richTextToPlain(message.html) || 'A photo' };

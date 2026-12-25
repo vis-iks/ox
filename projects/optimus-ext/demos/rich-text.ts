@@ -1,8 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from '@openng/optimus-ui/button';
 import { type OxComposerSubmit, OxComposerField, OxMessageComposer } from 'optimus-ext/message-composer';
-import { OxRichText, OxRichTextToolbar, OxRichTextView, RICH_TEXT_CHAT_TOOLS, type RichTextTrigger } from 'optimus-ext/rich-text';
+import { OxRichText, OxRichTextToolbar, OxRichTextView, RICH_TEXT_CHAT_TOOLS, type RichTextTrigger, richTextTasks } from 'optimus-ext/rich-text';
 
 const PEOPLE = [
   { value: 'ada', label: 'Ada Vermeer', description: 'Design' },
@@ -93,4 +93,54 @@ export class RichTextComposerDemo {
   send({ text }: OxComposerSubmit): void {
     this.sent.update((list) => [...list, text]);
   }
+}
+
+/**
+ * Menu of blocks
+ * A trigger with `run` does what you like with what was picked: here `/` opens the blocks, with `icon` and `group`. More kinds of blocks, as a table, come in through `extensions`.
+ */
+@Component({
+  selector: 'ox-demo-rich-text-blocks',
+  imports: [FormsModule, OxRichText],
+  template: `<ox-rich-text [(ngModel)]="text" ariaLabel="Page" placeholder="Write, or type / for more" [triggers]="triggers" />`,
+})
+export class RichTextBlocksDemo {
+  readonly text = signal('<h2>Open day</h2><p>Type a slash on the next line.</p><p></p>');
+  readonly triggers: readonly RichTextTrigger[] = [
+    {
+      char: '/',
+      limit: 20,
+      options: [
+        { value: 'heading', label: 'Heading', icon: 'pi pi-hashtag', group: 'Text' },
+        { value: 'quote', label: 'Quote', icon: 'pi pi-comment', group: 'Text' },
+        { value: 'list', label: 'List', icon: 'pi pi-list', group: 'Lists' },
+        { value: 'tasks', label: 'Tasks', icon: 'pi pi-check-square', group: 'Lists' },
+      ],
+      run: ({ value }, editor) => {
+        const chain = editor.chain().focus();
+        if (value === 'heading') chain.setHeading({ level: 2 }).run();
+        else if (value === 'quote') chain.toggleBlockquote().run();
+        else if (value === 'list') chain.toggleBulletList().run();
+        else chain.toggleTaskList().run();
+      },
+    },
+  ];
+}
+
+/**
+ * Tasks to tick
+ * With `checkable` the tasks can be ticked while reading: `onTask` gives the text to keep. `richTextTasks` counts them.
+ */
+@Component({
+  selector: 'ox-demo-rich-text-tasks',
+  imports: [OxRichTextView],
+  template: `
+    <ox-rich-text-view checkable [html]="text()" (onTask)="text.set($event.html)" />
+    <p>{{ done() }} of {{ tasks().length }} done</p>
+  `,
+})
+export class RichTextTasksDemo {
+  readonly text = signal('<p>Before the open day:</p><ul data-type="taskList" class="ox-rich-text-tasks"><li data-type="taskItem" data-checked="true" class="ox-rich-text-done"><p>Order the chairs</p></li><li data-type="taskItem" data-checked="false"><p>Print the floor plan</p></li><li data-type="taskItem" data-checked="false"><p>Ask who bakes</p></li></ul>');
+  readonly tasks = computed(() => richTextTasks(this.text()));
+  readonly done = computed(() => this.tasks().filter(({ checked }) => checked).length);
 }

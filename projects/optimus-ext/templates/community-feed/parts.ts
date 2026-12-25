@@ -1,10 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { OxHoverCard } from 'optimus-ext/hover-card';
 import { OxItemPicker, type PickerItem } from 'optimus-ext/item-picker';
-import { OxNameColor } from 'optimus-ext/name-color';
-import { type Awards, DAY, ageText, awardsOf, short } from './model';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
+import { type Awards, DAY, awardsOf, short } from './model';
 import { AWARDS, ME, personOf } from './people';
 import { type Bell, Feed } from './store';
 
@@ -13,19 +12,6 @@ const PLAIN = `
   button:hover { color: var(--p-primary-color); }
   button:focus-visible { outline: 2px solid var(--p-primary-color); outline-offset: 2px; }
 `;
-
-/** How long ago, with the whole date when you rest on it. */
-@Component({
-  selector: 'ox-community-feed-ago',
-  template: `<time [attr.datetime]="iso()" [title]="whole()">{{ words() }}</time>`,
-  styles: `:host { white-space: nowrap; }`,
-})
-export class Ago {
-  readonly at = input.required<number>();
-  protected readonly iso = computed(() => new Date(this.at()).toISOString());
-  protected readonly whole = computed(() => new Date(this.at()).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }));
-  protected readonly words = computed(() => ageText(this.at()));
-}
 
 /** The round letter of a community, in its own colour. */
 @Component({
@@ -102,12 +88,12 @@ export class PlaceName {
 /** Somebody's name, with who they are when you rest on it. */
 @Component({
   selector: 'ox-community-feed-person',
-  imports: [Avatar, Button, OxHoverCard, OxNameColor],
+  imports: [Button, OxHoverCard, OxPersonAvatar],
   template: `
     <button type="button" [oxHoverCard]="card" (click)="$event.stopPropagation(); feed.go({ page: 'user', name: name(), tab: 'overview' })">{{ name() }}</button>
     <ng-template #card>
       <div class="card">
-        <span class="head"><p-avatar shape="circle" size="large" [label]="name().charAt(0).toUpperCase()" [oxNameColor]="name()" aria-hidden="true" /><span><strong>{{ name() }}</strong><span class="muted">{{ karma() }} karma, here since {{ since() }}</span></span></span>
+        <span class="head"><ox-person-avatar decorative size="large" [name]="name()" /><span><strong>{{ name() }}</strong><span class="muted">{{ karma() }} karma, here since {{ since() }}</span></span></span>
         @if (person().about) { <span>{{ person().about }}</span> }
         @if (name() !== me) { <p-button size="small" [severity]="feed.following().has(name()) ? 'secondary' : 'primary'" [outlined]="feed.following().has(name())" [label]="feed.following().has(name()) ? 'Following' : 'Follow'" (onClick)="feed.follow(name())" /> }
       </div>

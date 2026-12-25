@@ -70,6 +70,7 @@ const style = `
   .ox-command-palette-option-active .ox-command-palette-match { color: inherit; text-decoration: underline; }
   .ox-command-palette-detail { flex: 1 0 6rem; min-width: 0; overflow: hidden; color: dt('oxcommandpalette.detail.color'); font-size: dt('oxcommandpalette.detail.fontSize'); text-overflow: ellipsis; white-space: nowrap; }
   .ox-command-palette-tag { flex: none; color: dt('oxcommandpalette.detail.color'); font-size: 0.75rem; }
+  .ox-command-palette-option-active :is(.ox-command-palette-detail, .ox-command-palette-tag) { color: inherit; }
   .ox-command-palette-shortcut { flex: none; margin-inline-start: auto; }
   .ox-command-palette-empty,
   .ox-command-palette-loading { margin: 0; padding: 1rem; color: dt('oxcommandpalette.detail.color'); }

@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Tag } from '@openng/optimus-ui/tag';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OX_ROW_LIST_IMPORTS } from 'optimus-ext/row-list';
 
 /**
@@ -32,10 +32,10 @@ export class RowListBasicDemo {
  */
 @Component({
   selector: 'ox-demo-row-list-parts',
-  imports: [Avatar, Tag, OX_ROW_LIST_IMPORTS],
+  imports: [OxPersonAvatar, Tag, OX_ROW_LIST_IMPORTS],
   template: `
     <ul oxRowList style="max-width: 24rem">
-      <li><button type="button" oxRow name="Noor Bakker" meta="Planning"><p-avatar oxRowStart label="NB" shape="circle" /><p-tag value="Away" severity="warn" /></button></li>
+      <li><button type="button" oxRow name="Noor Bakker" meta="Planning"><ox-person-avatar oxRowStart decorative name="Noor Bakker" /><p-tag value="Away" severity="warn" /></button></li>
       <li><button type="button" oxRow dense name="Everyone in Utrecht"></button></li>
     </ul>
   `,

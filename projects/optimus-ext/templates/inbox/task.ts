@@ -80,7 +80,5 @@ export class InboxTask {
     this.mailbox.setTask(this.item(), { steps: applyChecklistReorder(this.steps(), move) });
   }
 
-  private steps(): readonly Step[] {
-    return this.item().task?.steps ?? [];
-  }
+  private readonly steps = computed<readonly Step[]>(() => this.item().task?.steps ?? []);
 }

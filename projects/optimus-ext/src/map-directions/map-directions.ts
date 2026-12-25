@@ -14,6 +14,7 @@ import {
   input,
   model,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -399,8 +400,8 @@ export class OxMapDirections extends BaseComponent<MapDirectionsPassThrough> {
   private readonly injected = inject(MAP_CONTROLLER, { optional: true });
   private readonly controller = computed(() => this.map() ?? this.injected);
   private readonly uid = `ox-map-directions-${nextId++}`;
-  private lastKey = '';
-  private spare = 0;
+  private readonly lastKey = signal('');
+  private readonly spare = signal(0);
   protected readonly texts$ = toSignal(this.config.translationObserver.pipe(mapTo(() => this.readTexts())), { initialValue: this.readTexts() });
   protected readonly ownStop = computed(() => this.stopTemplate() ?? this.stopChild()?.template ?? null);
   protected readonly ownDeparture = computed(() => this.departureTemplate() ?? this.departureChild()?.template ?? null);
@@ -464,8 +465,8 @@ export class OxMapDirections extends BaseComponent<MapDirectionsPassThrough> {
   }
 
   private newId(): string {
-    this.spare += 1;
-    return `${this.uid}-stop-${this.spare}`;
+    this.spare.update((own) => own + 1);
+    return `${this.uid}-stop-${this.spare()}`;
   }
 
   /** Says `onRequest` for the trip as it is. Without `force`, only when the question is a new one. */
@@ -473,8 +474,8 @@ export class OxMapDirections extends BaseComponent<MapDirectionsPassThrough> {
     const request = given ?? requestOf(this.stops(), this.mode(), this.departAt(), this.arriveBy());
     if (!request) return;
     const key = requestKey(request);
-    if (!force && key === this.lastKey) return;
-    this.lastKey = key;
+    if (!force && key === this.lastKey()) return;
+    this.lastKey.set(key);
     this.onRequest.emit(request);
   }
 

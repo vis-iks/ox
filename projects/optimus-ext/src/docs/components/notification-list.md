@@ -264,7 +264,7 @@ What stands in place of the text for no notifications (an illustration, a hint).
 | Name | Signature | Description |
 |---|---|---|
 | `dayNumber` | `(at: number, timeZone: string): number` | The calendar day of an instant in a zone, as a count of days since 1970 (so days subtract). |
-| `formatRelativeTime` | `(at: number, now: number, locale: string): string` | `5 min ago`, `in 2 hr`, `yesterday`: how long before or after `now` the instant `at` is, in the largest unit that fits, in `locale`. Under 45 seconds reads as *now*. |
+| `formatRelativeTime` | `(at: number, now: number, locale: string, timeZone?: string \| undefined): string` | `5 min ago`, `in 2 hr`, `yesterday`: how long before or after `now` the instant `at` is, in the largest unit that fits, in `locale`. Under 45 seconds reads as *now*. A day begins at midnight in `timeZone`. |
 | `groupNotifications` | `(items: readonly NotificationItem[], now: number, timeZone: string): readonly NotificationGroup[]` | Newest first and grouped against the given clock and time zone; an item with an invalid time is left out. Empty groups are not returned. |
 | `notificationBucket` | `(at: number, now: number, timeZone: string): NotificationBucket` | Which group an instant falls in, seen from `now` in `timeZone`; a future instant counts as today. |
 | `sortNotifications` | `(items: readonly NotificationItem[]): readonly NotificationItem[]` | The same list without grouping: newest first, invalid times left out. |

@@ -16,7 +16,7 @@ import { View } from './view';
   selector: 'ox-team-chat-dialogs',
   imports: [ChannelForm, DeleteChannel, Dialog, ForwardForm, GroupForm, InviteForm, LeaveForm, PollForm, SettingsPage, SpaceForm, SpaceSettings, StatusForm],
   template: `
-    <p-dialog [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [header]="title()" [style]="{ width: large() ? 'min(56rem, 94vw)' : 'min(27rem, 94vw)' }" [contentStyle]="large() ? { height: 'min(34rem, 75vh)' } : undefined" [visible]="view.dialog() !== null" (visibleChange)="$event || close()" [focusOnShow]="false" (onShow)="focus()">
+    <p-dialog closeAriaLabel="Close" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [header]="title()" [style]="{ width: large() ? 'min(56rem, 94vw)' : 'min(27rem, 94vw)' }" [contentStyle]="large() ? { height: 'min(34rem, 75vh)' } : undefined" [visible]="view.dialog() !== null" (visibleChange)="$event || close()" [focusOnShow]="false" (onShow)="focus()">
       @switch (last()?.kind) {
         @case ('channel') { <ox-team-chat-channel-form [groupId]="channel().groupId" [roomId]="channel().roomId" (done)="close()" /> }
         @case ('delete-channel') { <ox-team-chat-delete-channel [roomId]="channel().roomId ?? ''" (done)="close()" /> }

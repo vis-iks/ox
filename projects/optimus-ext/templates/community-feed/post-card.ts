@@ -6,9 +6,10 @@ import { ContextMenu } from '@openng/optimus-ui/contextmenu';
 import { Menu } from '@openng/optimus-ui/menu';
 import { OxContextMenuTrigger } from 'optimus-ext/context-menu';
 import { OxRichText, OxRichTextToolbar, OxRichTextView, RICH_TEXT_CHAT_TOOLS, richTextToPlain } from 'optimus-ext/rich-text';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { OxVote } from 'optimus-ext/vote';
 import { type Post, excerpt, short, total } from './model';
-import { Ago, AwardList, Mark, PersonName, PlaceName } from './parts';
+import { AwardList, Mark, PersonName, PlaceName } from './parts';
 import { AWARDS, ME } from './people';
 import { PostMedia } from './post-media';
 import { Feed } from './store';
@@ -16,7 +17,7 @@ import { Feed } from './store';
 /** One post: a card in a feed, a line in the compact view, or the whole of it on its own page. */
 @Component({
   selector: 'ox-community-feed-card',
-  imports: [Ago, AwardList, Button, ContextMenu, FormsModule, Mark, Menu, OxContextMenuTrigger, OxRichText, OxRichTextToolbar, OxRichTextView, OxVote, PersonName, PlaceName, PostMedia],
+  imports: [AwardList, Button, ContextMenu, FormsModule, Mark, Menu, OxContextMenuTrigger, OxRichText, OxRichTextToolbar, OxRichTextView, OxTimeAgo, OxVote, PersonName, PlaceName, PostMedia],
   host: { '[class.compact]': 'compact()', '[class.whole]': 'whole()', '[class.seen]': 'post().seen && !whole()' },
   template: `
     @let own = post();
@@ -30,7 +31,7 @@ import { Feed } from './store';
           @if (!inside()) { <ox-community-feed-mark [id]="own.community" [size]="compact() ? '1.25rem' : '1.75rem'" /><ox-community-feed-place [id]="own.community" /><span class="by" aria-hidden="true">·</span> }
           <ox-community-feed-person [class.by]="!inside()" [name]="own.author" />
           @if (feed.community(own.community)?.moderators?.includes(own.author)) { <i class="pi pi-shield" [class.by]="!inside()" role="img" aria-label="Moderator" title="Moderator"></i> }
-          <span aria-hidden="true">·</span><ox-community-feed-ago [at]="own.at" />
+          <span aria-hidden="true">·</span><ox-time-ago [at]="own.at" format="narrow" />
           @if (own.edited) { <span>changed</span> }
           @if (pinned()) { <span class="state"><i class="pi pi-thumbtack" aria-hidden="true"></i> Pinned</span> }
           @if (own.locked) { <span class="state"><i class="pi pi-lock" aria-hidden="true"></i> Closed</span> }
@@ -99,7 +100,7 @@ import { Feed } from './store';
     /* An open picture covers the page, so it may not stay in the layer of its card. */
     ox-community-feed-media.large { position: static; z-index: auto; }
     header .more { position: absolute; top: -0.125rem; inset-inline-end: 0; }
-    header > span, header > i, ox-community-feed-ago { z-index: auto; }
+    header > span, header > i, ox-time-ago { z-index: auto; }
     .flairs { display: inline-flex; gap: 0.375rem; }
     .flair { --tint: var(--p-text-muted-color); padding: 0.0625rem 0.625rem; border: 0; border-radius: 1rem; background: color-mix(in srgb, var(--tint), transparent 86%); color: color-mix(in srgb, var(--tint), var(--p-text-color) 45%); font: inherit; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
     button.flair { cursor: pointer; }

@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectorRef, Directive, ElementRef, InjectionToken, afterNextRender, inject, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectorRef, Directive, ElementRef, InjectionToken, afterNextRender, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Galleria, GalleriaModule } from '@openng/optimus-ui/galleria';
@@ -74,8 +74,8 @@ export class OxStoryPaging extends BaseComponent {
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private down: Down | null = null;
-  private live: HTMLElement | null = null;
+  private readonly down = signal<Down | null>(null);
+  private readonly live = signal<HTMLElement | null>(null);
 
   private readonly aria = toSignal(this.config.translationObserver.pipe(map(() => this.ariaTexts())), {
     initialValue: this.ariaTexts(),
@@ -119,12 +119,12 @@ export class OxStoryPaging extends BaseComponent {
   }
 
   protected onDown(event: PointerEvent): void {
-    this.down = { x: event.clientX, y: event.clientY };
+    this.down.set({ x: event.clientX, y: event.clientY });
   }
 
   protected onUp(event: PointerEvent): void {
-    const down = this.down;
-    this.down = null;
+    const down = this.down();
+    this.down.set(null);
     if (this.galleria.fullScreen || (event.pointerType === 'mouse' && event.button !== 0)) return;
     if (down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > this.oxStoryPagingSlop()) return;
     if (this.isInteractive(event.target)) return;
@@ -142,19 +142,20 @@ export class OxStoryPaging extends BaseComponent {
 
   /** The polite live region that says "2 / 5"; created once, as a child of the gallery's host. */
   private ensureLive(): void {
-    if (this.live) return;
+    if (this.live()) return;
     const live = this.renderer.createElement('span') as HTMLElement;
     this.renderer.addClass(live, this.cx('live') ?? '');
     this.renderer.setAttribute(live, 'aria-live', 'polite');
     this.renderer.appendChild(this.host, live);
-    this.live = live;
+    this.live.set(live);
   }
 
   /** Says the position, "2 / 5". */
   private announce(): void {
     const { n, count } = this.position();
-    if (!this.live || count < 2) return;
-    this.live.textContent = fill(this.oxStoryPagingText() ?? this.aria().position, { n, count });
+    const live = this.live();
+    if (!live || count < 2) return;
+    live.textContent = fill(this.oxStoryPagingText() ?? this.aria().position, { n, count });
   }
 
   private ariaTexts(): { position: string } {

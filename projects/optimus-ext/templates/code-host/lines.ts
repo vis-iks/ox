@@ -2,18 +2,19 @@ import { Component, ElementRef, afterRenderEffect, computed, inject, input, sign
 import { ContextMenu } from '@openng/optimus-ui/contextmenu';
 import { Menu } from '@openng/optimus-ui/menu';
 import { Button } from '@openng/optimus-ui/button';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Code } from './code';
 import { blame } from './git';
 import { highlight } from './highlight';
 import { LOOK } from './look';
-import { Ago, Face, Go, linkTo } from './parts';
+import { Face, Go, linkTo } from './parts';
 import { Repo } from './repo';
 import { copyText, escapeHtml } from './text-tools';
 
 /** The text of a file with its numbers. Press a number to pick a line, with Shift for more; with `blame` every part says who wrote it, and when. */
 @Component({
   selector: 'ox-code-host-lines',
-  imports: [Ago, Button, ContextMenu, Face, Go, Menu],
+  imports: [Button, ContextMenu, Face, Go, Menu, OxTimeAgo],
   template: `
     <div class="code" role="group" [attr.aria-label]="path()" [class.blame]="blamed()">
       @for (pieces of lines(); track $index) {
@@ -23,9 +24,9 @@ import { copyText, escapeHtml } from './text-tools';
           @if (blamed()) {
             <span class="who small">
               @if (blocks()[$index]; as commit) {
-                <ox-code-host-face size="small" [id]="commit.author" />
+                <ox-code-host-face alone size="1.25rem" [id]="commit.author" />
                 <a class="link grow cut" [oxGo]="{ tab: 'code', view: 'commit', sha: commit.sha }" [title]="commit.message">{{ commit.message }}</a>
-                <ox-code-host-ago class="muted" [at]="commit.at" />
+                <ox-time-ago class="muted" [at]="commit.at" />
               }
             </span>
           }
@@ -55,14 +56,13 @@ import { copyText, escapeHtml } from './text-tools';
       .more { position: sticky; left: 0.125rem; z-index: 2; width: 0; height: 0; --p-button-sm-icon-only-width: 1.375rem; --p-button-outlined-secondary-border-color: var(--p-content-border-color); }
       .more ::ng-deep .p-button { height: 1.375rem; padding: 0; background: var(--p-content-background); }
       .who { display: flex; flex: none; align-items: center; gap: 0.5rem; box-sizing: border-box; width: 22rem; max-height: 1.3rem; padding-inline: 1rem 0.5rem; border-inline-end: 1px solid var(--p-content-border-color); }
-      .who { --p-avatar-width: 1.125rem; --p-avatar-height: 1.125rem; }
       .blame .row.first:not(:first-child)::before { position: absolute; inset: 0 0 auto; border-top: 1px solid var(--p-content-border-color); content: ''; }
       .keyword { color: color-mix(in srgb, var(--p-violet-500), var(--p-text-color) 30%); }
       .string { color: color-mix(in srgb, var(--p-emerald-500), var(--p-text-color) 35%); }
       .number { color: color-mix(in srgb, var(--p-orange-500), var(--p-text-color) 25%); }
       .name { color: color-mix(in srgb, var(--p-sky-500), var(--p-text-color) 30%); }
       .comment { color: var(--p-text-muted-color); font-style: italic; }
-      @media (max-width: 48rem) { .who { width: 9rem; padding-inline-start: 0.5rem; } .who ox-code-host-ago { display: none; } .no { width: 2.75rem; padding-inline-end: 0.625rem; } }
+      @media (max-width: 48rem) { .who { width: 9rem; padding-inline-start: 0.5rem; } .who ox-time-ago { display: none; } .no { width: 2.75rem; padding-inline-end: 0.625rem; } }
     `,
   ],
 })

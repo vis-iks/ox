@@ -15,7 +15,7 @@ import { OxPropertyList, OxPropertyValue } from 'optimus-ext/property-list';
 Rows of label and value in sections: icon, link, chips with a *+N*, a monospace value with a copy button, and a toggle for rows marked `more`.
 
 ```typescript
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { OxPropertyList, type PropertySection } from 'optimus-ext/property-list';
 
 const SECTIONS: readonly PropertySection[] = [
@@ -41,11 +41,11 @@ const SECTIONS: readonly PropertySection[] = [
 @Component({
   selector: 'ox-demo-property-list-basic',
   imports: [OxPropertyList],
-  template: `<ox-property-list [sections]="sections" labelWidth="7rem" (onCopy)="copied = $event.text" />`,
+  template: `<ox-property-list [sections]="sections" labelWidth="7rem" (onCopy)="copied.set($event.text)" />`,
 })
 export class PropertyListBasicDemo {
   readonly sections = SECTIONS;
-  copied = '';
+  readonly copied = signal('');
 }
 ```
 

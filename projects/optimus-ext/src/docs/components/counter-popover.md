@@ -15,7 +15,7 @@ import { OxCounterPopover } from 'optimus-ext/counter-popover';
 A button that says how many and opens a popover with a minus and a plus per counter; the page owns the values and the summary text.
 
 ```typescript
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { type CounterItem, type CounterValues, OxCounterPopover } from 'optimus-ext/counter-popover';
 
 const COUNTERS: readonly CounterItem[] = [
@@ -35,10 +35,10 @@ export class CounterPopoverBasicDemo {
   readonly counters = COUNTERS;
   readonly values = signal<CounterValues>({ adults: 2, children: 1, rooms: 1 });
 
-  summary(): string {
+  readonly summary = computed(() => {
     const v = this.values();
     return `${plural(v['adults'], 'adult', 'adults')} · ${plural(v['children'], 'child', 'children')} · ${plural(v['rooms'], 'room', 'rooms')}`;
-  }
+  });
 }
 ```
 

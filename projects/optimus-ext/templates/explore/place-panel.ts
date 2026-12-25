@@ -6,6 +6,7 @@ import { TabsModule } from '@openng/optimus-ui/tabs';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxFileTarget } from 'optimus-ext/file-drop';
 import { type PickerItem, OxItemPicker } from 'optimus-ext/item-picker';
 import { ME, type Photo, type Spot } from './data';
 import { openState } from './hours';
@@ -21,7 +22,7 @@ import { Trip } from './trip';
 @Component({
   selector: 'ox-explore-place',
   host: { '(keydown.escape)': 'places.back()' },
-  imports: [Button, DatePipe, Menu, OxEmptyState, OxItemPicker, PlaceOverview, PlaceReviews, TabsModule, Tag, Tooltip],
+  imports: [Button, DatePipe, Menu, OxEmptyState, OxFileTarget, OxItemPicker, PlaceOverview, PlaceReviews, TabsModule, Tag, Tooltip],
   template: `
     @let it = spot();
     <p-button class="back" size="small" severity="secondary" [text]="true" icon="pi pi-arrow-left" [label]="places.backTo()" (onClick)="places.back()" />
@@ -56,12 +57,13 @@ import { Trip } from './trip';
       @case ('overview') { <ox-explore-overview [spot]="it" /> }
       @case ('reviews') { <ox-explore-reviews [spot]="it" /> }
       @case ('photos') {
-        <div class="line between"><span class="muted">{{ it.data.photos.length }} photos</span><p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-camera" label="Add photos" (onClick)="files.click()" /></div>
-        <input #files type="file" accept="image/*" multiple hidden (change)="add(files)" />
-        <div class="grid">
-          @for (photo of it.data.photos; track photo.id; let index = $index) {
-            <button type="button" [attr.aria-label]="'Photo by ' + photo.by" (click)="view(index)"><img [src]="photo.src" alt="" /><span>{{ photo.by }}, {{ photo.at | date: 'MMM y' }}</span></button>
-          } @empty { <ox-empty-state class="all" icon="pi pi-images" title="No photos yet" text="Add the first one." /> }
+        <div class="photos" oxFileTarget #photos="oxFileTarget" accept="image/*" multiple [dropLabel]="'Drop to add to ' + it.title" (onFiles)="add($event)">
+          <div class="line between"><span class="muted">{{ it.data.photos.length }} photos</span><p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-camera" label="Add photos" (onClick)="photos.choose()" /></div>
+          <div class="grid">
+            @for (photo of it.data.photos; track photo.id; let index = $index) {
+              <button type="button" [attr.aria-label]="'Photo by ' + photo.by" (click)="view(index)"><img [src]="photo.src" alt="" /><span>{{ photo.by }}, {{ photo.at | date: 'MMM y' }}</span></button>
+            } @empty { <ox-empty-state class="all" icon="pi pi-images" title="No photos yet" text="Add the first one." /> }
+          </div>
         </div>
       }
       @case ('about') {
@@ -85,6 +87,7 @@ import { Trip } from './trip';
     .stars:hover { text-decoration: underline; }
     p-tabs { --p-tabs-tab-padding: 0.625rem 0.75rem; }
     p-tab { font-size: 0.875rem; }
+    .photos { display: grid; gap: 0.75rem; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.375rem; }
     .grid button { position: relative; overflow: hidden; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: var(--p-content-border-radius); cursor: pointer; }
     .grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -131,11 +134,9 @@ export class PlacePanel {
   }
 
   /** The photos stay in this browser; your upload goes here. */
-  protected add(input: HTMLInputElement): void {
+  protected add(files: readonly File[]): void {
     const at = new Date().toISOString();
-    const photos = [...(input.files ?? [])].map((file, index): Photo => ({ id: `mine-${Date.now()}-${index}`, src: URL.createObjectURL(file), by: ME, at }));
-    input.value = '';
-    if (!photos.length) return;
+    const photos = files.map((file, index): Photo => ({ id: `mine-${Date.now()}-${index}`, src: URL.createObjectURL(file), by: ME, at }));
     const before = this.places.spots();
     this.places.change(this.spot().id, (about) => ({ photos: [...photos, ...about.photos] }));
     this.notices.say(photos.length === 1 ? 'Photo added' : `${photos.length} photos added`, () => this.places.spots.set(before));

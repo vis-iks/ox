@@ -24,7 +24,7 @@ import { Trip, timeText } from './trip';
         <p-button size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-step-forward" ariaLabel="Next step" (onClick)="trip.jump(next.index)" />
         <p-button size="small" [severity]="trip.along() < 1 ? 'danger' : 'primary'" [label]="trip.along() < 1 ? 'Stop' : 'Close'" (onClick)="trip.stop()" />
       </div>
-      <p-progressbar [value]="trip.along() * 100" [showValue]="false" [style]="{ height: '4px' }" ariaLabel="How far you are" />
+      <p-progressbar [value]="trip.along() * 100" [showValue]="false" [style]="{ height: '4px' }" aria-label="How far you are" />
     }
   `,
   styles: [LOOK, `

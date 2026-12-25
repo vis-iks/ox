@@ -7,6 +7,7 @@ import { Bind } from '@openng/optimus-ui/bind';
 import { Button } from '@openng/optimus-ui/button';
 import { Listbox } from '@openng/optimus-ui/listbox';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { map } from 'rxjs';
 import { type PickerItem, canCreateItem, idsOf } from './item-picker-model';
 import { ItemPickerStyle } from './item-picker-style';
@@ -49,6 +50,12 @@ export class OxPickerItem {
   }
 }
 
+/** Draws what is in the button, in place of the icon and label: the value itself, for a status or a face in a row that is also the way to change it. */
+@Directive({ selector: 'ng-template[oxPickerButton]' })
+export class OxPickerButton {
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
 const ITEM_PICKER_INSTANCE = new InjectionToken<OxItemPicker>('ITEM_PICKER_INSTANCE');
 
 /**
@@ -62,23 +69,28 @@ const ITEM_PICKER_INSTANCE = new InjectionToken<OxItemPicker>('ITEM_PICKER_INSTA
  */
 @Component({
   selector: 'ox-item-picker',
-  imports: [Bind, Button, FormsModule, Listbox, NgTemplateOutlet, Popover],
+  imports: [Bind, Button, FormsModule, Listbox, NgTemplateOutlet, OxFocusBack, Popover],
   template: `
     @let t = texts();
     <p-button
       type="button"
       size="small"
       severity="secondary"
-      [text]="iconOnly()"
+      [text]="iconOnly() || !!ownButton()"
       [rounded]="iconOnly()"
-      [outlined]="!iconOnly()"
-      [icon]="icon() ?? undefined"
-      [label]="iconOnly() ? undefined : label()"
+      [outlined]="!iconOnly() && !ownButton()"
+      [icon]="ownButton() ? undefined : (icon() ?? undefined)"
+      [label]="iconOnly() || ownButton() ? undefined : label()"
+      [styleClass]="ownButton() ? cx('value') : undefined"
       [ariaLabel]="label()"
       [disabled]="disabled()"
       [pt]="buttonPt"
       (onClick)="panel.toggle($event)"
-    />
+    >
+      @if (ownButton(); as own) {
+        <ng-container [ngTemplateOutlet]="own" />
+      }
+    </p-button>
     <p-popover #panel [ariaLabel]="label()" [styleClass]="cx('panel')" (onShow)="opened()" (onHide)="query.set('')">
       <p-listbox
         optionLabel="label"
@@ -159,6 +171,8 @@ export class OxItemPicker extends BaseComponent<ItemPickerPassThrough> {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Draws an option, for a wrapper that cannot project `oxPickerItem`. */
   readonly itemTemplate = input<TemplateRef<PickerItemContext> | null>(null);
+  /** Draws what is in the button, for a wrapper that cannot project `oxPickerButton`. */
+  readonly buttonTemplate = input<TemplateRef<unknown> | null>(null);
   /** The viewer wants an item with this name; add it to `items`, and to `selected`. */
   readonly onCreate = output<string>();
 
@@ -172,6 +186,8 @@ export class OxItemPicker extends BaseComponent<ItemPickerPassThrough> {
   private readonly panel = viewChild.required(Popover);
   private readonly listbox = viewChild(Listbox);
   private readonly itemSlot = contentChild(OxPickerItem);
+  private readonly buttonSlot = contentChild(OxPickerButton);
+  protected readonly ownButton = computed(() => this.buttonTemplate() ?? this.buttonSlot()?.template ?? null);
   protected readonly ownItem = computed(() => this.itemTemplate() ?? this.itemSlot()?.template ?? null);
 
   protected pick(value: string | readonly string[] | null): void {

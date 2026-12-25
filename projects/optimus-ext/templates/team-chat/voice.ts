@@ -26,7 +26,7 @@ export class Voice {
   readonly speaking = signal<string | null>(null);
   readonly silent = signal<readonly string[]>(['cleo']);
   readonly sharing = computed(() => ME in this.screens());
-  private stop: (() => void) | undefined;
+  private readonly stop = signal<(() => void) | undefined>(undefined);
 
   peopleIn(roomId: string): readonly string[] {
     const others = this.others()[roomId] ?? [];
@@ -39,7 +39,7 @@ export class Voice {
     this.roomId.set(roomId);
     this.connecting.set(true);
     const direct = this.places.roomOf(roomId)?.kind === 'person';
-    this.stop = this.timers.after(direct ? 2400 : 700, () => {
+    this.stop.set(this.timers.after(direct ? 2400 : 700, () => {
       // Who picks up leaves the channel they were in, and stops sharing there.
       if (direct) {
         this.others.update((others) => ({ ...Object.fromEntries(Object.entries(others).map(([id, people]) => [id, people.filter((person) => person !== roomId)])), [roomId]: [roomId] }));
@@ -47,12 +47,12 @@ export class Voice {
       }
       this.connecting.set(false);
       this.talk();
-    });
+    }));
   }
 
   leave(): void {
     const roomId = this.roomId();
-    this.stop?.();
+    this.stop()?.();
     if (roomId && this.places.roomOf(roomId)?.kind === 'person') this.others.update((others) => ({ ...others, [roomId]: [] }));
     this.roomId.set(null);
     this.connecting.set(false);
@@ -80,10 +80,10 @@ export class Voice {
 
   /** Somebody else speaks every now and then. */
   private talk(): void {
-    this.stop = this.timers.after(1100 + Math.random() * 1500, () => {
+    this.stop.set(this.timers.after(1100 + Math.random() * 1500, () => {
       const able = this.peopleIn(this.roomId() ?? '').filter((id) => (id === ME ? !this.muted() : !this.silent().includes(id)));
       this.speaking.set(able.length && Math.random() < 0.8 ? able[Math.floor(Math.random() * able.length)] : null);
       this.talk();
-    });
+    }));
   }
 }

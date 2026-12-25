@@ -77,20 +77,20 @@ import { OxCommandPalette, type PaletteGroup } from 'optimus-ext/command-palette
 export class CommandPaletteInlineDemo {
   readonly groups = signal<readonly PaletteGroup[]>([]);
   readonly loading = signal(false);
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   search(text: string): void {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     if (!text) {
       this.groups.set([]);
       return;
     }
     this.loading.set(true);
-    this.timer = setTimeout(() => {
+    this.timer.set(setTimeout(() => {
       const items = Array.from({ length: 6 }, (_, index) => ({ id: `${text}-${index}`, label: `${text} ${index + 1}`, detail: 'Archive', icon: 'pi pi-file' }));
       this.groups.set([{ id: 'archive', label: 'Archive', items }]);
       this.loading.set(false);
-    }, 400);
+    }, 400));
   }
 }
 ```
@@ -180,7 +180,7 @@ It is a dialog of its own (`[(visible)]`: the backdrop, a trapped focus, Escape 
 | `placeholder` | `string \| null` | - | Shown in the empty field, and as its name; the translation's by default. |
 | `pt` | `CommandPalettePassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
-| `query` | `string` | `''` | The typed text; two-way, so it can start filled. Two-way: `[(query)]`. |
+| `query` | `string` | `''` | The typed text; two-way, so it can start filled. A dialog forgets it when it closes. Two-way: `[(query)]`. |
 | `recent` | `readonly PaletteItem[]` | `[]` | Items offered while nothing is typed, under their own heading, before the groups. |
 | `texts` | `Partial<CommandPaletteTexts>` | `{}` | Words of your own over the translation's. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |

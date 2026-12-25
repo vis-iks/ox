@@ -1,5 +1,6 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { OxItemPicker } from './item-picker';
+import { OxItemPicker, OxPickerButton } from './item-picker';
 import { type PickerItem, canCreateItem, idsOf } from './item-picker-model';
 
 const ITEMS: readonly PickerItem[] = [{ id: 'bug', label: 'Bug', detail: 'Broken', color: 'red' }, { id: 'docs', label: 'Docs' }, { id: 'map', label: 'Map' }];
@@ -56,5 +57,23 @@ describe('OxItemPicker', () => {
     panel()!.querySelector<HTMLElement>('.ox-item-picker-footer button')!.click();
     expect(made).toEqual(['Speed']);
     fixture.destroy();
+  });
+
+  it('shows the value itself as the button, with the label as its name', async () => {
+    @Component({
+      imports: [OxItemPicker, OxPickerButton],
+      template: `<ox-item-picker label="Status: To do" [items]="items"><ng-template oxPickerButton><b>To do</b></ng-template></ox-item-picker>`,
+    })
+    class Host {
+      readonly items = ITEMS;
+    }
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    expect(button.querySelector('b')!.textContent).toBe('To do');
+    expect(button.textContent!.trim()).toBe('To do');
+    expect(button.querySelector('.pi')).toBeNull();
+    expect(button.getAttribute('aria-label')).toBe('Status: To do');
+    expect(button.classList).toContain('ox-item-picker-value');
   });
 });

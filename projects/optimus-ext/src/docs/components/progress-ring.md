@@ -99,7 +99,7 @@ The host is the accessible progress bar (`role="progressbar"`, value, name), so 
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
 | `severity` | `"primary" \| "secondary" \| "success" \| "warn" \| "danger"` | `'primary'` | The arc's colour while in progress, a theme severity (`primary`, `success`, `warn`, `danger`, …). |
 | `showValue` | `boolean` | `true` | The per cent in the middle when nothing is projected (not on `small`). |
-| `size` | `"small" \| "large" \| "normal" \| "xlarge"` | `'normal'` | `small` is a bare ring with nothing inside; `normal`, `large` and `xlarge` are bigger and have room for the value or what you project. |
+| `size` | `"small" \| "normal" \| "large" \| "xlarge"` | `'normal'` | `small` is a bare ring with nothing inside; `normal`, `large` and `xlarge` are bigger and have room for the value or what you project. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
 | `value` | `number \| null` | `0` | How far, out of `max`. |
 | `valueText` | `string \| null` | - | What a screen reader hears; the per cent by default. |

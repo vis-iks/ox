@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, untracked, viewChild } from '@angular/core';
-import { ButtonModule } from '@openng/optimus-ui/button';
 import { ContextMenu } from '@openng/optimus-ui/contextmenu';
 import { OxLightbox } from 'optimus-ext/lightbox';
 import { OX_PAGE_LAYOUT_IMPORTS } from 'optimus-ext/page-layout';
+import { OxSnackbar } from 'optimus-ext/snackbar';
 import { CallView } from './team-chat/call-view';
 import { ChannelSide } from './team-chat/channel-side';
 import { Commands } from './team-chat/commands';
@@ -33,7 +33,7 @@ import { Voice } from './team-chat/voice';
  */
 @Component({
   selector: 'ox-team-chat-page',
-  imports: [ButtonModule, CallView, ChannelSide, ContextMenu, Conversation, Dialogs, FriendsPage, HomeSide, OX_PAGE_LAYOUT_IMPORTS, OxLightbox, ProfileCard, Rail, RoomHeader, SidePanel, Switcher, UserBar],
+  imports: [CallView, ChannelSide, ContextMenu, Conversation, Dialogs, FriendsPage, HomeSide, OX_PAGE_LAYOUT_IMPORTS, OxLightbox, OxSnackbar, ProfileCard, Rail, RoomHeader, SidePanel, Switcher, UserBar],
   providers: [Commands, Gallery, Menus, Messages, Places, Prefs, Timers, View, Voice],
   template: `
     <ox-page-layout side="wide" narrow="one" [(view)]="view.pane">
@@ -62,14 +62,7 @@ import { Voice } from './team-chat/voice';
         } @else {
           <div class="nothing"><p>This space has no channels yet.</p></div>
         }
-        @if (view.notice(); as notice) {
-          <div class="notice" role="status">
-            <span>{{ notice.text }}</span>
-            @if (notice.action; as action) {
-              <p-button size="small" [text]="true" [label]="action.label" (onClick)="view.notice.set(null); action.run()" />
-            }
-          </div>
-        }
+        <ox-snackbar [(message)]="view.notice" />
       </section>
       @if (panel()) {
         <ox-team-chat-panel />
@@ -89,9 +82,8 @@ import { Voice } from './team-chat/voice';
     .main { position: relative; overflow: hidden; }
     ox-team-chat-panel { flex: none; box-sizing: border-box; width: 21rem; border-inline-start: 1px solid var(--p-content-border-color); }
     .nothing { display: grid; flex: 1; place-content: center; color: var(--p-text-muted-color); }
-    .notice { position: absolute; z-index: 5; bottom: 5.5rem; left: 50%; display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; max-width: calc(100% - 2rem); min-height: 2.75rem; padding: 0.375rem 0.5rem 0.375rem 1rem; border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius); background: var(--p-overlay-popover-background); box-shadow: var(--p-overlay-popover-shadow); transform: translateX(-50%); }
-    .notice span { display: -webkit-box; overflow: hidden; padding-inline-end: 0.5rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-    .notice p-button { flex: none; }
+    /* Over the messages, above the field. */
+    ox-snackbar { position: absolute; inset-block-end: 5.5rem; }
     @media (max-width: 72rem) { ox-team-chat-panel { position: absolute; z-index: 4; inset: 0 0 0 auto; width: min(24rem, 100%); box-shadow: var(--p-overlay-popover-shadow); } }
     @media (max-width: 48rem) { ox-team-chat-panel { width: 100%; border: 0; box-shadow: none; } }
   `,

@@ -15,6 +15,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent
 import { Bind } from '@openng/optimus-ui/bind';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { type MapPlace, fillText } from 'optimus-ext/geo';
 import { map as mapTo } from 'rxjs';
 import { type FavouriteList, type FavouriteToggle } from './map-favourites-model';
@@ -46,7 +47,7 @@ const FAVOURITE_BUTTON_INSTANCE = new InjectionToken<OxMapFavouriteButton>('FAVO
  */
 @Component({
   selector: 'ox-map-favourite-button',
-  imports: [Bind, ButtonModule, Popover],
+  imports: [Bind, ButtonModule, OxFocusBack, Popover],
   template: `
     <p-button
       type="button"

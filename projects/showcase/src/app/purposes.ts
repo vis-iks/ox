@@ -18,14 +18,14 @@ export const PURPOSES: readonly Purpose[] = [
     name: 'Show data',
     icon: 'pi pi-chart-line',
     components:
-      'sparkline progress-ring bullet-meter name-color qr-code kpi threshold-bars stop-list stage-progress status-checks live-status status-matrix activity-calendar property-list json-tree pivot tree diff',
+      'sparkline progress-ring bullet-meter name-color qr-code time-ago kpi threshold-bars stop-list stage-progress status-checks live-status status-matrix activity-calendar property-list opening-hours json-tree pivot tree diff',
   },
   {
     id: 'pick-and-enter',
     name: 'Pick and enter',
     icon: 'pi pi-pencil',
     components:
-      'inline-edit copy-field duration-input swatches vote facets-switch collapsible-selectbutton dense-togglebutton textarea-max-rows counter-popover icon-picker histogram-slider query-input saved-views item-picker facets filter-builder column-manager select-grid key-value-editor property-editor checklist reorder-list signature-pad',
+      'inline-edit copy-field duration-input swatches vote facets-switch collapsible-selectbutton dense-togglebutton textarea-max-rows counter-popover icon-picker histogram-slider query-input saved-views item-picker facets filter-builder column-manager select-grid key-value-editor property-editor checklist reorder-list amount-split signature-pad file-drop',
   },
   {
     id: 'plan-time',
@@ -45,7 +45,7 @@ export const PURPOSES: readonly Purpose[] = [
     id: 'travel',
     name: 'Travel',
     icon: 'pi pi-ticket',
-    components: 'journey-card journey-timeline departures-board disruption-banner transit-line crowding',
+    components: 'itinerary booking-card journey-card journey-timeline departures-board disruption-banner transit-line crowding',
   },
   {
     id: 'media',
@@ -59,14 +59,14 @@ export const PURPOSES: readonly Purpose[] = [
     name: 'Conversation',
     icon: 'pi pi-comments',
     components:
-      'message-thread message-bubble reactions link-preview reference-chip hover-card channel-list message-composer rich-text mention comment-tree transcript activity-feed notification-list announcement new-items-pill presence',
+      'message-thread message-bubble reactions link-preview reference-chip hover-card channel-list message-composer rich-text mention comment-tree transcript activity-feed notification-list announcement new-items-pill snackbar presence person-avatar avatar-stack',
   },
   {
     id: 'navigate',
     name: 'Navigate',
     icon: 'pi pi-compass',
     components:
-      'app-shell app-bar nav-rail account-menu page-layout page-bar settings-layout dock-layout dock-splitter splitter side-sheet inspector-section command-palette shortcuts kbd tour doc-tabs tool-rail action-bar selection-bar floating-toolbar context-menu breadcrumb-overflow pager-stepper row-list empty-state',
+      'app-shell app-bar nav-rail account-menu page-layout page-bar settings-layout dock-layout dock-splitter splitter side-sheet inspector-section command-palette shortcuts kbd tour doc-tabs tool-rail action-bar selection-bar floating-toolbar context-menu focus-back breadcrumb-overflow pager-stepper row-list empty-state',
   },
   {
     id: 'monitor',

@@ -132,7 +132,7 @@ export interface KanbanColumnView<C extends KanbanCard = KanbanCard> {
   readonly wip: WipState;
   /** "At limit" or "Over limit" in words, `null` below the limit or without one. */
   readonly wipText: string | null;
-  /** "3 /5", or just the count without a limit. */
+  /** "3/5", or just the count without a limit. */
   readonly countText: string;
   /** The count and limit for a screen reader: "3 cards, limit 5". */
   readonly countLabel: string;
@@ -396,7 +396,7 @@ export class OxKanban<C extends KanbanCard = KanbanCard> extends BaseComponent<K
         limit,
         wip,
         wipText: wip === 'over' ? texts.overLimit : wip === 'at' ? texts.atLimit : null,
-        countText: limit ? `${cards.length} /${limit}` : String(cards.length),
+        countText: limit ? `${cards.length}/${limit}` : String(cards.length),
         countLabel: fill(texts.countLabel, { count: cards.length, limit: limit ?? '—' }),
         collapsed: collapsed.has(column.id),
       };

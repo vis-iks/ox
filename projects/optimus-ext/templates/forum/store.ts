@@ -1,14 +1,11 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import type { RichTextMention } from 'optimus-ext/rich-text';
+import type { SnackbarMessage } from 'optimus-ext/snackbar';
 import { ARRIVING, CATEGORIES, MESSAGES, NOTICES, TAGS, TOPICS } from './data';
 import { type Bookmark, type Category, DAY, type Deed, type Level, type ListView, type Notice, type Place, type Post, type Topic, lastPost, likesOf, spoken, voted } from './model';
 import { ME, PEOPLE } from './people';
 
 /** What just happened, with a way back. */
-export interface Snack {
-  readonly text: string;
-  readonly undo?: () => void;
-}
 export interface ReplyDraft {
   readonly topic: string;
   readonly html: string;
@@ -24,7 +21,7 @@ export class Forum {
   readonly topics = signal<readonly Topic[]>([...TOPICS, ...MESSAGES]);
   readonly notices = signal<readonly Notice[]>(NOTICES);
   readonly levels = signal<Readonly<Record<string, Level>>>({ news: 'watching', help: 'tracking' });
-  readonly snack = signal<Snack | null>(null);
+  readonly snack = signal<SnackbarMessage | null>(null);
   /** What came in since the list was drawn; the reader decides when it moves. */
   readonly arrived = signal(0);
   readonly signature = signal('Bakes on Saturday, eats until Tuesday.');
@@ -39,8 +36,8 @@ export class Forum {
   private readonly past = signal<readonly Place[]>([]);
   readonly canGoBack = computed(() => this.past().length > 0);
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
-  private waiting: ReturnType<typeof ARRIVING> | null = null;
-  private made = 0;
+  private readonly waiting = signal<ReturnType<typeof ARRIVING> | null>(null);
+  private readonly made = signal(0);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.timers.forEach(clearTimeout));
@@ -113,20 +110,21 @@ export class Forum {
   // What came in.
 
   private arrive(): void {
-    this.waiting = ARRIVING();
-    this.arrived.set(this.waiting.topics.length + this.waiting.replies.length);
+    const waiting = ARRIVING();
+    this.waiting.set(waiting);
+    this.arrived.set(waiting.topics.length + waiting.replies.length);
     this.notify({ kind: 'like', who: 'Ines Costa', topic: 'welcome', post: this.topic('welcome')?.posts[1].id, text: 'Start here: how this place works' });
   }
 
   showArrived(): void {
-    const { topics = [], replies = [] } = this.waiting ?? {};
-    this.waiting = null;
+    const { topics = [], replies = [] } = this.waiting() ?? {};
+    this.waiting.set(null);
     this.arrived.set(0);
     this.topics.update((list) => [...topics, ...list.map((topic) => ({ ...topic, posts: [...topic.posts, ...replies.filter((reply) => reply.topic === topic.id).map((reply) => reply.post)] }))]);
   }
 
   notify(notice: Omit<Notice, 'id' | 'at' | 'read'>): void {
-    this.notices.update((list) => [{ ...notice, id: `notice-${++this.made}`, at: Date.now(), read: false }, ...list]);
+    this.notices.update((list) => [{ ...notice, id: `notice-${this.next()}`, at: Date.now(), read: false }, ...list]);
   }
 
   readNotices(id?: string): void {
@@ -160,13 +158,13 @@ export class Forum {
   // Writing.
 
   create(title: string, category: string, tags: readonly string[], html: string): string {
-    const id = `topic-${++this.made}`;
+    const id = `topic-${this.next()}`;
     this.topics.update((list) => [{ id, title, category, tags, views: 1, read: 1, level: 'watching', posts: [this.write(html)] }, ...list]);
     return id;
   }
 
   message(title: string, people: readonly string[], html: string): string {
-    const id = `message-${++this.made}`;
+    const id = `message-${this.next()}`;
     this.topics.update((list) => [{ id, title, category: null, tags: [], views: 1, read: 1, level: 'watching', people: [...people, ME], posts: [this.write(html)] }, ...list]);
     const [first] = people;
     if (first) this.later(() => this.answer(id, first, '<p>Thanks for your message. I will have a look tonight.</p>'), 6000);
@@ -189,7 +187,7 @@ export class Forum {
   }
 
   private write(html: string, replyTo?: string): Post {
-    return { id: `post-${++this.made}`, author: ME, at: Date.now(), html, likes: [], replyTo };
+    return { id: `post-${this.next()}`, author: ME, at: Date.now(), html, likes: [], replyTo };
   }
 
   editPost(topic: string, post: Post, html: string): void {
@@ -261,7 +259,7 @@ export class Forum {
     const topic = this.topic(id);
     const taken = topic?.posts.filter((post) => posts.includes(post.id)) ?? [];
     if (!topic || !taken.length || taken.length >= spoken(topic).length) return null;
-    const next = `topic-${++this.made}`;
+    const next = `topic-${this.next()}`;
     const rest = topic.posts.filter((post) => !posts.includes(post.id));
     const old: Topic = { ...topic, posts: [...rest, this.deed('split', `${taken.length} ${taken.length === 1 ? 'post' : 'posts'} to "${title}"`)], read: rest.length + 1, solution: topic.solution && posts.includes(topic.solution) ? undefined : topic.solution };
     this.topics.update((list) => [{ id: next, title, category: topic.category, tags: topic.tags, views: 1, read: taken.length, posts: taken }, ...list.map((own) => (own.id === id ? old : own))]);
@@ -275,9 +273,7 @@ export class Forum {
   // Around it.
 
   say(text: string, undo?: () => void): void {
-    const snack: Snack = { text, undo };
-    this.snack.set(snack);
-    this.later(() => this.snack() === snack && this.snack.set(null), 7000);
+    this.snack.set({ text, action: undo && { label: 'Undo', run: undo } });
   }
 
   copyLink(topic: string, number?: number): void {
@@ -292,5 +288,10 @@ export class Forum {
 
   private changePost(topic: string, id: string, patch: Partial<Post>): void {
     this.topics.update((list) => list.map((own) => (own.id === topic ? { ...own, posts: own.posts.map((post) => (post.id === id ? { ...post, ...patch } : post)) } : own)));
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

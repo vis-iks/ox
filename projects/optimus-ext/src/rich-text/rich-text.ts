@@ -26,10 +26,10 @@ import { BaseEditableHolder } from '@openng/optimus-ui/baseeditableholder';
 import { Bind } from '@openng/optimus-ui/bind';
 import { Editor, type Extensions } from '@tiptap/core';
 import type { SuggestionOptions, SuggestionProps } from '@tiptap/suggestion';
-import { type OxMentionOption, mentionSuggestions } from 'optimus-ext/mention';
+import { mentionSuggestions } from 'optimus-ext/mention';
 import { map } from 'rxjs';
 import { richTextExtensions } from './rich-text-extensions';
-import type { RichTextTrigger } from './rich-text-model';
+import type { RichTextOption, RichTextTrigger } from './rich-text-model';
 import { RichTextStyle } from './rich-text-style';
 
 /** What was written, as rich text and as plain words. */
@@ -45,6 +45,8 @@ export interface RichTextPassThrough {
   field?: Record<string, unknown>;
   list?: Record<string, unknown>;
   option?: Record<string, unknown>;
+  optionGroup?: Record<string, unknown>;
+  optionIcon?: Record<string, unknown>;
   optionLabel?: Record<string, unknown>;
   optionDescription?: Record<string, unknown>;
 }
@@ -54,9 +56,11 @@ export const RICH_TEXT_TRANSLATION_KEYS = { suggestions: 'oxRichTextSuggestions'
 const DEFAULT_TEXTS = { suggestions: 'Suggestions', results: '{count} suggestions available, use the up and down arrow keys' };
 
 interface Suggesting {
-  readonly options: readonly OxMentionOption[];
+  readonly options: readonly RichTextOption[];
+  /** Nothing is typed yet, so the groups have their headings. */
+  readonly grouped: boolean;
   readonly origin: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
-  pick(option: OxMentionOption): void;
+  pick(option: RichTextOption): void;
 }
 
 const RICH_TEXT_INSTANCE = new InjectionToken<OxRichText>('RICH_TEXT_INSTANCE');
@@ -91,7 +95,13 @@ export const RICH_TEXT_VALUE_ACCESSOR = { provide: NG_VALUE_ACCESSOR, useExistin
       <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="now.origin" [cdkConnectedOverlayOpen]="true" [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayPush]="true" (attach)="raise()">
         <ul [class]="cx('list')" [pBind]="ptm('list')" role="listbox" [id]="listId" [attr.aria-label]="texts().suggestions">
           @for (option of now.options; track option.value; let i = $index) {
+            @if (now.grouped && option.group && option.group !== now.options[i - 1]?.group) {
+              <li role="presentation" [class]="cx('optionGroup')" [pBind]="ptm('optionGroup')">{{ option.group }}</li>
+            }
             <li role="option" [id]="optionId(i)" [class]="cx('option', { active: i === active() })" [pBind]="ptm('option')" [attr.aria-selected]="i === active()" (mousedown)="$event.preventDefault(); now.pick(option)" (mouseenter)="active.set(i)">
+              @if (option.icon) {
+                <i [class]="cx('optionIcon', { icon: option.icon })" [pBind]="ptm('optionIcon')" aria-hidden="true"></i>
+              }
               <span [class]="cx('optionLabel')" [pBind]="ptm('optionLabel')">{{ option.label }}</span>
               @if (option.description) {
                 <span [class]="cx('optionDescription')" [pBind]="ptm('optionDescription')">{{ option.description }}</span>
@@ -173,6 +183,11 @@ export class OxRichText extends BaseEditableHolder<RichTextPassThrough> {
       const editor = this.editor();
       const disabled = this.$disabled();
       if (editor && editor.isEditable === disabled) untracked(() => editor.setEditable(!disabled, false));
+    });
+    // The arrow keys can go past what a long list shows.
+    effect(() => {
+      const id = this.optionId(this.active());
+      if (this.suggesting()) setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'nearest' }));
     });
     // The name, the hint and the highlighted suggestion are attributes ProseMirror writes itself.
     effect(() => {
@@ -303,23 +318,30 @@ export class OxRichText extends BaseEditableHolder<RichTextPassThrough> {
     return Object.fromEntries(Object.entries(own).filter((entry): entry is [string, string] => entry[1] !== undefined));
   });
 
-  private suggestion({ char, asText }: RichTextTrigger): Omit<SuggestionOptions, 'editor'> {
-    const show = (props: SuggestionProps<OxMentionOption>) => {
+  private suggestion({ char, asText, run, limit }: RichTextTrigger): Omit<SuggestionOptions, 'editor'> {
+    const show = (props: SuggestionProps<RichTextOption>) => {
       const box = props.clientRect?.();
       this.active.set(0);
       this.suggesting.set(
         props.items.length && box
           ? {
               options: props.items,
+              grouped: !props.query,
               origin: { x: box.x, y: box.y, width: box.width, height: box.height },
-              pick: (option) => (asText ? props.editor.chain().focus().insertContentAt(props.range, `${option.value} `).run() : props.command({ id: option.value, label: option.label })),
+              pick: (option) => {
+                if (asText) return void props.editor.chain().focus().insertContentAt(props.range, `${option.value} `).run();
+                if (!run) return props.command({ id: option.value, label: option.label });
+                const { editor, range } = props;
+                editor.chain().focus().deleteRange(range).run();
+                if (run(option, editor) === false) editor.chain().focus().insertContent([{ type: 'mention', attrs: { id: option.value, label: option.label, mentionSuggestionChar: char } }, { type: 'text', text: ' ' }]).run();
+              },
             }
           : null,
       );
     };
     return {
       char,
-      items: ({ query }) => mentionSuggestions({ trigger: char, text: query.toLowerCase(), start: 0 }, this.triggers().find((trigger) => trigger.char === char)?.options ?? [], this.limit()),
+      items: ({ query }) => mentionSuggestions({ trigger: char, text: query.toLowerCase(), start: 0 }, this.triggers().find((trigger) => trigger.char === char)?.options ?? [], limit ?? this.limit()),
       render: () => ({
         onStart: show,
         onUpdate: show,

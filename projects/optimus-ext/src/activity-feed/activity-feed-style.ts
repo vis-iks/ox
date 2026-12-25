@@ -33,11 +33,7 @@ const style = `
     width: 1px;
     background: dt('oxactivityfeed.thread.color');
   }
-  .ox-activity-feed-avatar.p-avatar {
-    width: dt('oxactivityfeed.avatar.size');
-    height: dt('oxactivityfeed.avatar.size');
-    font-size: dt('oxactivityfeed.avatar.fontSize');
-  }
+  .ox-activity-feed-avatar.ox-person-avatar { --ox-person-avatar-size: dt('oxactivityfeed.avatar.size'); }
   .ox-activity-feed-system {
     display: grid;
     place-items: center;

@@ -1,9 +1,10 @@
-import { Component, computed, effect, inject, untracked, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { Popover } from '@openng/optimus-ui/popover';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Textarea } from '@openng/optimus-ui/textarea';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { ME, seenAs } from './model';
 import { Menus } from './menus';
 import { Face, Tool } from './parts';
@@ -13,7 +14,7 @@ import { View } from './view';
 /** Who somebody is, beside the name you pressed: status, roles, your note, and what you can do. */
 @Component({
   selector: 'ox-team-chat-profile',
-  imports: [ButtonModule, Face, FormsModule, Popover, Tag, Textarea, Tool],
+  imports: [ButtonModule, Face, FormsModule, OxFocusBack, Popover, Tag, Textarea, Tool],
   template: `
     <p-popover #panel [ariaLabel]="'Profile of ' + who().name" (onHide)="hidden()">
       <div class="card">
@@ -64,11 +65,8 @@ export class ProfileCard {
   protected readonly menus = inject(Menus);
   private readonly panel = viewChild.required(Popover);
   protected readonly me = ME;
-  private last = ME;
-  protected readonly who = computed(() => {
-    this.last = this.view.profile()?.id ?? this.last;
-    return this.places.person(this.last);
-  });
+  private readonly last = linkedSignal<string | undefined, string>({ source: () => this.view.profile()?.id, computation: (id, last) => id ?? last?.value ?? ME });
+  protected readonly who = computed(() => this.places.person(this.last()));
   protected readonly presence = computed(() => seenAs(this.who().presence));
 
   constructor() {

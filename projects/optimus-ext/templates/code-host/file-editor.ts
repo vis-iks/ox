@@ -96,9 +96,9 @@ export class FileEditor {
     this.text.set(text);
     this.repo.drafts.set(this.key(), text);
   }
-  private free = false;
+  private readonly free = signal(false);
   protected keys(event: KeyboardEvent): void {
-    if (event.key === 'Tab' && !this.free && !event.shiftKey) {
+    if (event.key === 'Tab' && !this.free() && !event.shiftKey) {
       event.preventDefault();
       const field = event.target as HTMLTextAreaElement;
       field.setRangeText('  ', field.selectionStart, field.selectionEnd, 'end');
@@ -107,7 +107,7 @@ export class FileEditor {
       event.preventDefault();
       if (!this.problem()) this.asking.set(true);
     }
-    this.free = event.key === 'Escape';
+    this.free.set(event.key === 'Escape');
   }
   protected leave(): void {
     this.repo.drafts.delete(this.key());

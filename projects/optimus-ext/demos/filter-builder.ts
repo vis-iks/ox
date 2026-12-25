@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { type Query, type QueryField, EMPTY_QUERY, formatQuery, parseQuery } from 'optimus-ext/query';
 import { OxFilterBuilder } from 'optimus-ext/filter-builder';
 
@@ -31,9 +31,7 @@ const FIELDS: readonly QueryField<Ticket>[] = [
 export class FilterBuilderBasicDemo {
   readonly fields = FIELDS;
   readonly query = signal<Query>(EMPTY_QUERY);
-  text(): string {
-    return formatQuery(this.query());
-  }
+  readonly text = computed(() => formatQuery(this.query()));
 }
 
 /**

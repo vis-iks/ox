@@ -1,5 +1,4 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Badge } from '@openng/optimus-ui/badge';
 import { Button } from '@openng/optimus-ui/button';
 import { Drawer } from '@openng/optimus-ui/drawer';
@@ -8,8 +7,10 @@ import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
 import { OxChannelList, type ChannelGroup } from 'optimus-ext/channel-list';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxFocusBack } from 'optimus-ext/focus-back';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxShortcuts, type Shortcut, isTypingTarget } from 'optimus-ext/shortcuts';
+import { OxSnackbar } from 'optimus-ext/snackbar';
 import { CategoriesPage } from './forum/categories-page';
 import { Composer } from './forum/composer';
 import { Drafts } from './forum/drafts';
@@ -57,7 +58,7 @@ const SHORTCUTS: readonly Shortcut[] = [
  */
 @Component({
   selector: 'ox-forum-page',
-  imports: [Avatar, Badge, BadgesPage, Button, CategoriesPage, Composer, Drawer, IconField, InputIcon, InputText, KeptPage, ListPage, MessagesPage, Notices, OxChannelList, OxNameColor, OxShortcuts, Popover, SearchPage, TopicPage, UserPage],
+  imports: [Badge, BadgesPage, Button, CategoriesPage, Composer, Drawer, IconField, InputIcon, InputText, KeptPage, ListPage, MessagesPage, Notices, OxChannelList, OxFocusBack, OxPersonAvatar, OxShortcuts, OxSnackbar, Popover, SearchPage, TopicPage, UserPage],
   providers: [Forum, Drafts],
   host: { '(document:keydown)': 'key($event)' },
   template: `
@@ -74,7 +75,7 @@ const SHORTCUTS: readonly Shortcut[] = [
           @if (forum.unreadNotices(); as count) { <p-badge [value]="count" aria-hidden="true" /> }
         </span>
         <p-popover #notices ariaLabel="Notifications"><ox-forum-notices (onDone)="notices.hide()" /></p-popover>
-        <button type="button" class="me" aria-label="Your page" (click)="forum.go({ page: 'user', name: me, tab: 'summary' })"><p-avatar shape="circle" [label]="me.charAt(0)" [oxNameColor]="me" aria-hidden="true" /></button>
+        <button type="button" class="me" aria-label="Your page" (click)="forum.go({ page: 'user', name: me, tab: 'summary' })"><ox-person-avatar decorative [name]="me" /></button>
       </span>
     </header>
     <div class="body">
@@ -93,11 +94,9 @@ const SHORTCUTS: readonly Shortcut[] = [
           }
         </main>
         @for (draft of drafts.open() ? [drafts.open()!] : []; track draft.id) { <ox-forum-composer /> }
-        @if (forum.snack(); as snack) {
-          <div class="snack" role="status"><span>{{ snack.text }}</span>@if (snack.undo) { <button type="button" (click)="snack.undo(); forum.snack.set(null)">Undo</button> }<button type="button" class="pi pi-times" aria-label="Close" (click)="forum.snack.set(null)"></button></div>
-        }
       </div>
     </div>
+    <ox-snackbar [(message)]="forum.snack" />
     <p-drawer [(visible)]="menu" header="Bakers’ forum" [style]="{ width: '18rem' }"><ox-channel-list ariaLabel="Forum" [groups]="groups()" [selectedId]="selected()" (onSelect)="menu.set(false); open($event.id)" /></p-drawer>
   `,
   styles: `
@@ -117,10 +116,6 @@ const SHORTCUTS: readonly Shortcut[] = [
     .side { flex: none; width: 15rem; padding: 0.75rem 0.5rem; border-inline-end: 1px solid var(--p-content-border-color); overflow-y: auto; }
     .middle { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; }
     main { flex: 1; min-height: 0; overflow-y: auto; outline: none; }
-    .snack { position: absolute; inset-block-end: 1rem; inset-inline-start: 1rem; z-index: 6; display: flex; align-items: center; gap: 1rem; max-width: calc(100% - 2rem); box-sizing: border-box; padding: 0.625rem 1rem; border-radius: var(--p-content-border-radius); background: var(--p-text-color); color: var(--p-content-background); }
-    .snack button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-    .snack .pi { font: 0.75rem 'openng-icons'; opacity: 0.7; }
-    .snack button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
     @media (max-width: 60rem) { .side { display: none; } .menu { display: block; } }
     @media (max-width: 40rem) { .top { gap: 0.5rem; padding: 0 0.5rem; } .find, .keys { display: none; } .look { display: block; } .own { margin-inline-start: auto; } }
   `,
@@ -133,7 +128,7 @@ export class ForumPage {
   readonly menu = signal(false);
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('find');
   /** `g` was pressed; the next key says where to. */
-  private chord = 0;
+  private readonly chord = signal(0);
 
   protected readonly groups = computed<readonly ChannelGroup[]>(() => [
     {
@@ -176,15 +171,15 @@ export class ForumPage {
   protected key(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
     const place = this.forum.place();
-    if (Date.now() - this.chord < 1200) {
-      this.chord = 0;
+    if (Date.now() - this.chord() < 1200) {
+      this.chord.set(0);
       const view = ({ h: 'latest', n: 'new', u: 'unread', t: 'top' } as Readonly<Record<string, ListView>>)[event.key];
       if (view) this.forum.go({ page: 'list', view });
       else if (event.key === 'c') this.forum.go({ page: 'categories' });
       else if (event.key === 'm') this.forum.go({ page: 'messages' });
       else if (event.key === 'b') this.forum.go({ page: 'bookmarks' });
       else if (event.key === 'p') this.forum.go({ page: 'user', name: ME, tab: 'summary' });
-    } else if (event.key === 'g') this.chord = Date.now();
+    } else if (event.key === 'g') this.chord.set(Date.now());
     else if (event.key === '/') this.field().nativeElement.offsetParent ? this.field().nativeElement.focus() : this.forum.go({ page: 'search', query: '' });
     else if (event.key === 'c') this.drafts.newTopic(place.page === 'list' ? place.category : null);
     else if (event.key === 'u' && this.forum.canGoBack()) this.forum.back();

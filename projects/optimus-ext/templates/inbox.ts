@@ -5,6 +5,7 @@ import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { OxCommandPalette, type PaletteGroup, type PalettePick } from 'optimus-ext/command-palette';
 import { OX_PAGE_LAYOUT_IMPORTS } from 'optimus-ext/page-layout';
 import { OxShortcuts, type Shortcut, isTypingTarget } from 'optimus-ext/shortcuts';
+import { OxSnackbar } from 'optimus-ext/snackbar';
 import { InboxList } from './inbox/list';
 import { Mailbox } from './inbox/mailbox';
 import { InboxSettings } from './inbox/settings';
@@ -46,7 +47,7 @@ const PLACES: Readonly<Record<string, string>> = { i: 'inbox', t: 'task', s: 'st
  */
 @Component({
   selector: 'ox-inbox-page',
-  imports: [Button, Drawer, InboxList, InboxSettings, InboxSidebar, InboxThread, InboxWriter, OX_PAGE_LAYOUT_IMPORTS, OxCommandPalette, OxShortcuts, Tooltip],
+  imports: [Button, Drawer, InboxList, InboxSettings, InboxSidebar, InboxThread, InboxWriter, OX_PAGE_LAYOUT_IMPORTS, OxCommandPalette, OxShortcuts, OxSnackbar, Tooltip],
   providers: [Mailbox],
   host: { '(document:keydown)': 'key($event)' },
   template: `
@@ -81,12 +82,7 @@ const PLACES: Readonly<Record<string, string>> = { i: 'inbox', t: 'task', s: 'st
         }
       </section>
     }
-    @if (mailbox.notice(); as notice) {
-      <div class="notice" role="status">
-        {{ notice.text }}
-        @if (notice.undo) {<p-button size="small" [text]="true" [label]="mailbox.noticeButton()" (onClick)="undo()" />}
-      </div>
-    }
+    <ox-snackbar [(message)]="mailbox.notice" />
     <ox-inbox-settings [(visible)]="settings" />
     <ox-command-palette [(visible)]="palette" [groups]="places()" placeholder="Go to a mail, a box or a label" (onPick)="go($event)" />
   `,
@@ -103,15 +99,13 @@ const PLACES: Readonly<Record<string, string>> = { i: 'inbox', t: 'task', s: 'st
     .window header { display: flex; flex: none; align-items: center; padding: 0.375rem 0.375rem 0.375rem 0.75rem; border-bottom: 1px solid var(--p-content-border-color); }
     .window header button:first-child { flex: 1; min-width: 0; padding: 0; overflow: hidden; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: start; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
     .window ox-inbox-writer { flex: 1; }
-    .notice { position: absolute; z-index: 6; bottom: 1.5rem; left: 1.5rem; display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; box-sizing: border-box; padding: 0.25rem 1rem; border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius); background: var(--p-overlay-popover-background); box-shadow: var(--p-overlay-popover-shadow); }
-    .notice:has(p-button) { padding-inline-end: 0.375rem; }
     @media (max-width: 72rem) { nav { display: none; } }
     @media (max-width: 48rem) {
       .fab { display: block; }
       .window, .window.large { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; }
       .window.small { inset: auto 0 0; }
       .grow { display: none; }
-      .notice { right: 1rem; bottom: 4.75rem; left: 1rem; justify-content: space-between; }
+      ox-snackbar { inset-block-end: 4.75rem; }
     }
   `,
 })
@@ -133,15 +127,16 @@ export class InboxPage {
   private readonly list = viewChild.required(InboxList);
   private readonly thread = viewChild.required(InboxThread);
   /** G was pressed: the next key says where to. */
-  private going = false;
+  private readonly going = signal(false);
 
   constructor() {
     this.mailbox.show('contract');
   }
 
   undo(): void {
-    this.mailbox.notice()?.undo?.();
+    const action = this.mailbox.notice()?.action;
     this.mailbox.notice.set(null);
+    action?.run();
   }
 
   protected go({ item }: PalettePick): void {
@@ -166,8 +161,8 @@ export class InboxPage {
     const { mailbox } = this;
     const item = mailbox.open();
     const target = mailbox.target();
-    if (this.going) {
-      this.going = false;
+    if (this.going()) {
+      this.going.set(false);
       const place = PLACES[event.key];
       if (place) mailbox.go(place);
       return;
@@ -175,7 +170,7 @@ export class InboxPage {
     const run: Readonly<Record<string, () => void>> = {
       j: () => this.step(1),
       k: () => this.step(-1),
-      g: () => (this.going = true),
+      g: () => this.going.set(true),
       '/': () => this.list().focusSearch(),
       e: () => (item?.task && target.length === 1 ? mailbox.finish(item) : mailbox.move(target, 'done')),
       s: () => this.thread().putOff(event),

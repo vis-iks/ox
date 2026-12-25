@@ -67,7 +67,7 @@ export class TextView {
   protected readonly topic = computed(() => (this.target().startsWith('#') ? this.topics.get(Number(this.target().slice(1))) : undefined));
   protected readonly person = computed(() => (this.target().startsWith('@') ? this.repo.person(this.target().slice(1)) : undefined));
   private readonly card = viewChild.required(OxHoverCard);
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   protected follow(event: MouseEvent): void {
     const href = (event.target as Element).closest('a')?.getAttribute('href') ?? '';
@@ -81,16 +81,16 @@ export class TextView {
   protected over(event: Event): void {
     const link = (event.target as Element).closest('a');
     const href = link?.getAttribute('href') ?? '';
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     if (!link || !/^(#\d+|@\w+)$/.test(href)) return;
-    this.timer = setTimeout(() => {
+    this.timer.set(setTimeout(() => {
       this.card().hide();
       this.target.set(href);
       this.card().show(link);
-    }, 400);
+    }, 400));
   }
   protected out(): void {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.card().hide(), 150);
+    clearTimeout(this.timer());
+    this.timer.set(setTimeout(() => this.card().hide(), 150));
   }
 }

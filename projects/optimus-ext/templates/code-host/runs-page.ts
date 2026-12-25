@@ -7,12 +7,14 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
 import { Select } from '@openng/optimus-ui/select';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { OxItemPicker } from 'optimus-ext/item-picker';
 import { OX_ROW_LIST_IMPORTS } from 'optimus-ext/row-list';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Code } from './code';
 import { WORKFLOWS, WORKFLOW_FILES } from './data-runs';
 import { LOOK } from './look';
-import { Ago, CAUSES, Go, RunIcon } from './parts';
+import { CAUSES, Go, RunIcon } from './parts';
 import { Repo } from './repo';
 import { RunView } from './run-view';
 import { Runs, statusOf } from './runs';
@@ -23,7 +25,7 @@ const STATES = [{ id: 'passed', label: 'Passed' }, { id: 'failed', label: 'Faile
 /** Every run of every workflow, to filter; and one of them open. */
 @Component({
   selector: 'ox-code-host-runs',
-  imports: [Ago, Button, FormsModule, Go, IconField, InputIcon, InputText, OX_ROW_LIST_IMPORTS, OxEmptyState, OxItemPicker, Popover, RunIcon, RunView, Select],
+  imports: [Button, FormsModule, Go, IconField, InputIcon, InputText, OX_ROW_LIST_IMPORTS, OxEmptyState, OxFocusBack, OxItemPicker, OxTimeAgo, Popover, RunIcon, RunView, Select],
   template: `
     @if (open(); as own) {
       <a class="link small muted back" [oxGo]="{ tab: 'runs' }"><i class="pi pi-arrow-left" aria-hidden="true"></i> All runs</a>
@@ -62,7 +64,7 @@ const STATES = [{ id: 'passed', label: 'Passed' }, { id: 'failed', label: 'Faile
                 <ox-code-host-run-icon [status]="status(run)" />
                 <span class="grow"><a class="link strong title" [oxGo]="{ tab: 'runs', run: run.id }">{{ run.title }}</a><span class="muted small line"><span class="cut">{{ run.workflow }} {{ run.id }}, {{ causes[run.cause] }} {{ repo.person(run.author).name }}</span></span></span>
                 <a class="link small muted cut branch" [oxGo]="{ tab: 'code', ref: run.branch }">{{ run.branch }}</a>
-                <span class="muted small when"><ox-code-host-ago [at]="run.at" /><span>{{ time(run) }}</span></span>
+                <span class="muted small when"><ox-time-ago [at]="run.at" /><span>{{ time(run) }}</span></span>
               </li>
             } @empty { <li><ox-empty-state class="grow" kind="no-results" title="No runs fit" actionLabel="Clear search and filters" (onAction)="clear()" /></li> }
           </ul>

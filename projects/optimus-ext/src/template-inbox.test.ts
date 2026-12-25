@@ -37,7 +37,7 @@ describe('the inbox app', () => {
     ids.forEach((id) => mailbox.toggle(id));
     await key('#');
     expect(mailbox.itemsIn('trash').map((item) => item.id)).toEqual(expect.arrayContaining(ids));
-    expect(host.querySelector('.notice')?.textContent).toContain('2 things in the bin');
+    expect(host.querySelector('ox-snackbar')?.textContent).toContain('2 things in the bin');
     await press('Undo');
     expect(mailbox.itemsIn('inbox').map((item) => item.id)).toEqual(expect.arrayContaining(ids));
   });
@@ -58,7 +58,7 @@ describe('the inbox app', () => {
     const draft = mailbox.write('new', undefined, undefined, written('<p>Which one do we take?</p>'));
     vi.useFakeTimers();
     mailbox.send(draft);
-    mailbox.notice()!.undo!();
+    mailbox.notice()!.action!.run();
     expect(mailbox.writingId()).toBe(draft.id);
     vi.advanceTimersByTime(20000);
     expect(mailbox.itemsIn('sent').some((item) => item.title === 'Trains')).toBe(false);

@@ -117,6 +117,7 @@ keeps and is never read here.
 | `modified` | `boolean` | `false` | The page's state no longer equals the active view's. |
 | `pt` | `SavedViewsPassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
+| `size` | `"small" \| undefined` | - | The size of the button, for a toolbar with small buttons. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
 | `views` | `readonly SavedView<S>[]` | `[]` | The views, built-in ones first. |
 

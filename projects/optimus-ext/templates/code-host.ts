@@ -1,6 +1,6 @@
 import { Component, ElementRef, afterRenderEffect, inject, viewChild } from '@angular/core';
-import { Button } from '@openng/optimus-ui/button';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxSnackbar } from 'optimus-ext/snackbar';
 import { Code } from './code-host/code';
 import { CodePage } from './code-host/code-page';
 import { Filters } from './code-host/filters';
@@ -30,7 +30,7 @@ import { Topics } from './code-host/topics';
  */
 @Component({
   selector: 'ox-code-host-page',
-  imports: [Button, CodePage, Head, InsightsPage, JumpPalette, LabelsPage, MilestonesPage, NewIssue, NewPull, OxEmptyState, RunsPage, SettingsPage, TopicList, TopicPage],
+  imports: [CodePage, Head, InsightsPage, JumpPalette, LabelsPage, MilestonesPage, NewIssue, NewPull, OxEmptyState, OxSnackbar, RunsPage, SettingsPage, TopicList, TopicPage],
   providers: [Code, Filters, Jump, Pulls, Repo, Runs, Topics],
   template: `
     @if (repo.deleted()) {
@@ -58,19 +58,13 @@ import { Topics } from './code-host/topics';
       </main>
       <ox-code-host-jump />
     }
-    <div class="message" role="status" (pointerenter)="repo.hold(true)" (pointerleave)="repo.hold(false)" (focusin)="repo.hold(true)" (focusout)="repo.hold(false)">
-      @if (repo.message(); as message) {
-        <div class="bar"><span>{{ message.text }}</span>@if (message.undo; as undo) { <p-button size="small" [text]="true" label="Undo" (onClick)="repo.message.set(null); undo()" /> }<p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" ariaLabel="Close" (onClick)="repo.message.set(null)" /></div>
-      }
-    </div>
+    <ox-snackbar [(message)]="repo.message" />
   `,
   styles: `
     :host { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: clip; }
     main { position: relative; flex: 1; min-height: 0; overflow: auto; outline: none; }
     .page { box-sizing: border-box; max-width: 84rem; margin: 0 auto; padding: 1.5rem; }
     .gone { margin: auto; }
-    .message { position: absolute; inset: auto 0 1.25rem; z-index: 5; display: flex; justify-content: center; padding-inline: 1rem; pointer-events: none; }
-    .bar { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.375rem 0.5rem 0.375rem 1rem; border: 1px solid var(--p-content-border-color); border-radius: var(--p-overlay-popover-border-radius); background: var(--p-overlay-popover-background); box-shadow: var(--p-overlay-popover-shadow); pointer-events: auto; overflow-wrap: anywhere; }
     @media (max-width: 40rem) { .page { padding: 1rem; } }
   `,
 })

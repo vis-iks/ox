@@ -63,10 +63,10 @@ const style = `
   .ox-tree-count { flex: none; margin-inline-start: auto; color: dt('oxtree.count.color'); font-size: dt('oxtree.count.fontSize'); font-variant-numeric: tabular-nums; }
   .ox-tree-row-selected :is(.ox-tree-icon, .ox-tree-count) { color: inherit; }
   /* A row's own buttons show while it is hovered, focused or selected; always where nothing can hover. */
-  .ox-tree-actions { display: inline-flex; flex: none; align-items: center; margin: -0.25rem 0; visibility: hidden; }
-  .ox-tree-row:is(:hover, :focus-visible, :focus-within, .ox-tree-row-selected) .ox-tree-actions { visibility: visible; }
-  @media (pointer: coarse) { .ox-tree-actions { visibility: visible; } }
-  .ox-tree-dragging .ox-tree-actions { visibility: hidden; }
+  .ox-tree-actions { flex: none; align-items: center; margin: -0.25rem 0; display: none; }
+  .ox-tree-row:is(:hover, :focus-visible, :focus-within, .ox-tree-row-selected) .ox-tree-actions { display: inline-flex; }
+  @media (pointer: coarse) { .ox-tree-actions { display: inline-flex; } }
+  .ox-tree-dragging .ox-tree-actions { display: none; }
 
   /* Arranging: a line before or after a row, set in to the level the node lands on; a frame for into it. */
   .ox-tree-handle {

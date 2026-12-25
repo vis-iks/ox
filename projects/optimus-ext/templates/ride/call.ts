@@ -1,19 +1,18 @@
 import { Component, computed, effect, inject, model, signal } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { Rides } from './rides';
 
 /** A call with the driver. It rings, then a clock runs; your calling service goes where the timer is. */
 @Component({
   selector: 'ox-ride-call',
-  imports: [Avatar, Button, Dialog, OxNameColor],
+  imports: [Button, Dialog, OxPersonAvatar],
   template: `
-    <p-dialog modal [showHeader]="false" [style]="{ width: 'min(20rem, calc(100vw - 2rem))' }" [visible]="open()" (visibleChange)="open.set($event)">
+    <p-dialog closeAriaLabel="Close" modal [showHeader]="false" [style]="{ width: 'min(20rem, calc(100vw - 2rem))' }" [visible]="open()" (visibleChange)="open.set($event)">
       @if (rides.live()?.driver; as driver) {
         <div class="call">
-          <p-avatar shape="circle" size="xlarge" [label]="driver.name.charAt(0)" [oxNameColor]="driver.name" aria-hidden="true" />
+          <ox-person-avatar decorative size="xlarge" [name]="driver.name" />
           <h2>{{ driver.name }}</h2>
           <span class="muted" role="status">{{ state() }}</span>
           <div class="keys">

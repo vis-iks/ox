@@ -190,7 +190,7 @@ export class OxSideSheet extends BaseComponent<SideSheetPassThrough> {
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   /** What the panel showed on the way to now, each with how far it was scrolled. */
   private readonly trail: { readonly showing: string | null; top: number }[] = [];
-  private drag: { readonly id: number; readonly y: number; readonly height: number; moved: boolean } | null = null;
+  private readonly drag = signal<{ readonly id: number; readonly y: number; readonly height: number; readonly moved: boolean } | null>(null);
 
   constructor() {
     super();
@@ -211,7 +211,7 @@ export class OxSideSheet extends BaseComponent<SideSheetPassThrough> {
       else this.trail.push({ showing, top: 0 });
       if (this.trail.length > 1 || before >= 0) afterNextRender(() => (this.body().nativeElement.scrollTop = this.trail.at(-1)!.top), { injector });
     });
-    inject(DestroyRef).onDestroy(() => (this.drag = null));
+    inject(DestroyRef).onDestroy(() => this.drag.set(null));
   }
 
   override onAfterViewChecked(): void {
@@ -235,21 +235,22 @@ export class OxSideSheet extends BaseComponent<SideSheetPassThrough> {
 
   protected dragStart(event: PointerEvent): void {
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    this.drag = { id: event.pointerId, y: event.clientY, height: this.height(), moved: false };
+    this.drag.set({ id: event.pointerId, y: event.clientY, height: this.height(), moved: false });
   }
 
   protected dragMove(event: PointerEvent): void {
-    const drag = this.drag;
+    const drag = this.drag();
     if (!drag || drag.id !== event.pointerId) return;
     const up = drag.y - event.clientY;
-    if (Math.abs(up) >= TAP_PX) drag.moved = true;
-    if (drag.moved) this.dragged.set(dragHeight(drag.height, up, this.frame()));
+    const moved = drag.moved || Math.abs(up) >= TAP_PX;
+    if (moved !== drag.moved) this.drag.set({ ...drag, moved });
+    if (moved) this.dragged.set(dragHeight(drag.height, up, this.frame()));
   }
 
   protected dragEnd(event: PointerEvent): void {
-    const drag = this.drag;
+    const drag = this.drag();
     if (!drag || drag.id !== event.pointerId) return;
-    this.drag = null;
+    this.drag.set(null);
     const height = this.dragged();
     this.dragged.set(null);
     // A tap steps up one snap, and from the top goes straight back to the title.

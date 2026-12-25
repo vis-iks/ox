@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { OxActivityAvatar, OxActivityFeed, OxActivityLine, type OxActivityLinkEvent } from './activity-feed';
-import { type OxActivityItem, activityDayBucket, activityGroups, activityInitials, formatActivityExact, formatActivityTime } from './activity-feed-model';
+import { type OxActivityItem, activityDayBucket, activityGroups, formatActivityExact, formatActivityTime } from './activity-feed-model';
 
 const NOW = Date.parse('2026-11-08T12:00:00Z');
 const MIN = 60_000;
@@ -37,11 +37,6 @@ describe('activity feed model', () => {
     expect(formatActivityTime(NOW - 36 * 60 * MIN, NOW, 'en')).toBe('yesterday');
     expect(formatActivityTime(NOW - 12 * MIN, NOW, 'nl')).toMatch(/12 min/);
     expect(formatActivityExact(NOW, 'en', 'Europe/Amsterdam')).toMatch(/13:00/);
-  });
-
-  it('makes initials', () => {
-    expect(activityInitials('Ada Lovelace')).toBe('AL');
-    expect(activityInitials('dev')).toBe('DE');
   });
 });
 

@@ -17,8 +17,13 @@ export interface RichTextSetup {
   readonly suggestions: readonly Omit<SuggestionOptions, 'editor'>[];
 }
 
-/** What the field can hold: the starter kit, tasks, pictures and mentions, with the classes the style draws. */
-export function richTextExtensions(setup: RichTextSetup): Extensions {
+const ALONE: RichTextSetup = { placeholder: () => '', enter: () => false, link: () => false, suggestions: [] };
+
+/**
+ * What the field can hold: the starter kit, tasks, pictures and mentions, with the classes the style draws. Without
+ * a field they turn other text into what `ox-rich-text-view` shows: Markdown with `@tiptap/markdown`, or JSON.
+ */
+export function richTextExtensions(setup: RichTextSetup = ALONE): Extensions {
   return [
     // Before the lists and paragraphs, which take Enter too.
     Extension.create({

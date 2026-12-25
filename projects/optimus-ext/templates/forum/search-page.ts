@@ -9,8 +9,9 @@ import { ToggleSwitch } from '@openng/optimus-ui/toggleswitch';
 import { richTextToPlain } from 'optimus-ext/rich-text';
 import { OxEmptyState } from 'optimus-ext/empty-state';
 import { OxItemPicker } from 'optimus-ext/item-picker';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { type Post, type Topic, excerpt, parseSearch } from './model';
-import { Ago, Face, Labels, Name } from './parts';
+import { Face, Labels, Name } from './parts';
 import { ME, PEOPLE, personOf } from './people';
 import { Forum } from './store';
 
@@ -24,7 +25,7 @@ interface Hit {
 /** Looks through every post; the filters write themselves in the field, so you can type them too. */
 @Component({
   selector: 'ox-forum-search',
-  imports: [Ago, Button, Face, FormsModule, IconField, InputIcon, InputText, Labels, Name, OxEmptyState, OxItemPicker, Select, ToggleSwitch],
+  imports: [Button, Face, FormsModule, IconField, InputIcon, InputText, Labels, Name, OxEmptyState, OxItemPicker, OxTimeAgo, Select, ToggleSwitch],
   template: `
     <h1>Search</h1>
     <form (ngSubmit)="look()">
@@ -52,7 +53,7 @@ interface Hit {
             <div>
               <button type="button" class="title" (click)="forum.go({ page: 'topic', id: hit.topic.id, post: hit.post === hit.topic.posts[0] ? undefined : hit.post.id })">@for (part of marked(hit.topic.title); track $index) {@if (part.hit) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</button>
               <p>@for (part of marked(hit.text); track $index) {@if (part.hit) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</p>
-              <span class="under"><ox-forum-labels [category]="hit.topic.category" [tags]="hit.topic.tags" /><span class="muted"><ox-forum-name [name]="hit.post.author" />, <ox-forum-ago [at]="hit.post.at" /> ago</span></span>
+              <span class="under"><ox-forum-labels [category]="hit.topic.category" [tags]="hit.topic.tags" /><span class="muted"><ox-forum-name [name]="hit.post.author" />, <ox-time-ago [at]="hit.post.at" format="narrow" /> ago</span></span>
             </div>
           </li>
         }

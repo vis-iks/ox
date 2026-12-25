@@ -1,12 +1,9 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { isRichTextEmpty, richTextMentions, richTextToPlain } from 'optimus-ext/rich-text';
+import type { SnackbarMessage } from 'optimus-ext/snackbar';
 import { ANSWERS, CHATS, COLLECTIONS, FOLLOWERS, FOLLOWING, HIGHLIGHTS, ME, NEWS, PEOPLE, POSTS, STORIES } from './data';
 import { type Chat, type ChatMessage, type Collection, type Comment, type Highlight, type News, type Person, type Picture, type Place, type Post, type Slide, type Story, withTags } from './types';
 
-export interface Notice {
-  readonly text: string;
-  readonly undo?: () => void;
-}
 /** The stories that play now, one person after the other. */
 export interface Playing {
   readonly stories: readonly { readonly by: string; readonly name?: string; readonly slides: readonly Slide[] }[];
@@ -48,7 +45,7 @@ export class PhotoStore {
   readonly creating = signal<'post' | 'story' | null>(null);
   readonly chatId = signal<string | null>(CHATS[0].id);
   readonly typing = signal<string | null>(null);
-  readonly notice = signal<Notice | null>(null);
+  readonly notice = signal<SnackbarMessage | null>(null);
 
   readonly visible = computed(() => this.posts().filter((post) => !post.archived && !this.blocked().includes(post.by) && !this.hidden().includes(post.id) && this.canSee(post.by)));
   readonly feed = computed(() => this.visible().filter((post) => !post.reel && (this.following().includes(post.by) || (post.by === ME && Date.now() - post.at < 86_400_000))).sort((a, b) => b.at - a.at));
@@ -71,7 +68,7 @@ export class PhotoStore {
 
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
   private readonly addresses: string[] = [];
-  private made = 0;
+  private readonly made = signal(0);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
@@ -113,9 +110,7 @@ export class PhotoStore {
   }
 
   say(text: string, undo?: () => void): void {
-    const notice = { text, undo };
-    this.notice.set(notice);
-    this.later(5000, () => this.notice() === notice && this.notice.set(null));
+    this.notice.set({ text, action: undo && { label: 'Undo', run: undo } });
   }
 
   // ---------------------------------------------------------------- people
@@ -438,7 +433,12 @@ export class PhotoStore {
   }
 
   private newId(kind: string): string {
-    return `new-${kind}-${++this.made}`;
+    return `new-${kind}-${this.next()}`;
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }
 

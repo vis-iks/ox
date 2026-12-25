@@ -1,15 +1,12 @@
 import { DestroyRef, Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { EMPTY_QUERY, type Query } from 'optimus-ext/query';
 import { isRichTextEmpty, richTextToPlain } from 'optimus-ext/rich-text';
+import type { SnackbarMessage } from 'optimus-ext/snackbar';
 import { ITEMS, LABELS, ME, PEOPLE, REPLIES, SETTINGS } from './data';
 import { findItems, searchFields } from './search';
 import { type Answer, type Draft, type DraftKind, type Folder, type Item, type Label, type Letter, type Person, type Settings, type Task, fullDate, when } from './types';
 
 /** Said at the bottom of the page for a moment, with a way back. */
-export interface Notice {
-  readonly text: string;
-  readonly undo?: () => void;
-}
 
 const COLORS = ['sky', 'violet', 'emerald', 'amber', 'rose', 'teal', 'indigo', 'orange'];
 const LAST = (item: Item): number => item.letters.at(-1)!.at;
@@ -32,7 +29,7 @@ export class Mailbox {
   readonly box = signal('inbox');
   readonly query = signal<Query>(EMPTY_QUERY);
   readonly unreadOnly = signal(false);
-  readonly notice = signal<Notice | null>(null);
+  readonly notice = signal<SnackbarMessage | null>(null);
   /** The new mail that is open in its window. */
   readonly writingId = signal<string | null>(null);
 
@@ -50,7 +47,7 @@ export class Mailbox {
   readonly name = computed(() => (this.searching() ? 'Results' : this.nameOf(this.box())));
 
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
-  private made = 0;
+  private readonly made = signal(0);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.timers.forEach(clearTimeout));
@@ -133,9 +130,7 @@ export class Mailbox {
   // ---------------------------------------------------------------- doing
 
   /** What a key or a button works on: what is ticked, else the open one. */
-  target(): readonly string[] {
-    return this.picked().size ? [...this.picked()] : this.openId() ? [this.openId()!] : [];
-  }
+  readonly target = computed<readonly string[]>(() => this.picked().size ? [...this.picked()] : this.openId() ? [this.openId()!] : []);
 
   move(ids: readonly string[], folder: Folder, until?: number): void {
     if (!ids.length) return;
@@ -277,7 +272,10 @@ export class Mailbox {
   send(draft: Draft, andDone = false): void {
     const seconds = this.settings().undoFor;
     this.dropDraft(draft.id);
-    const timer = this.later(seconds * 1000, () => this.deliver(draft));
+    const timer = this.later(seconds * 1000, () => {
+      this.deliver(draft);
+      if (this.notice() === sending) this.say('Sent', undefined, undefined, 2500);
+    });
     if (andDone && draft.itemId) {
       this.leave([draft.itemId]);
       this.patch([draft.itemId], { folder: 'done', until: undefined });
@@ -286,7 +284,9 @@ export class Mailbox {
       clearTimeout(timer);
       this.reopen(draft);
       if (andDone && draft.itemId) this.patch([draft.itemId], { folder: 'inbox' });
-    }, seconds * 1000, 'Sent');
+    }, 'Undo', 0);
+    // It stays until the mail is away, because until then it can be taken back.
+    const sending = this.notice();
   }
 
   schedule(draft: Draft, sendAt: number): void {
@@ -316,21 +316,12 @@ export class Mailbox {
     const { away, awayText } = this.settings();
     const letters = [...item.letters, letter, ...(away && item.kind === 'mail' ? [{ id: this.newId('letter'), from: ME.id, to: [letter.from], at: letter.at + 1000, html: awayText }] : [])];
     this.patch([itemId], { letters, unread: this.openId() !== itemId, ...(item.muted ? {} : { folder: 'inbox', until: undefined }) });
-    if (this.openId() !== itemId && !item.muted) this.say(`${this.person(letter.from).name} answered`, () => this.show(itemId), 6000, null, 'Open');
+    if (this.openId() !== itemId && !item.muted) this.say(`${this.person(letter.from).name} answered`, () => this.show(itemId), 'Open');
   }
 
-  /** What the button of the notice does; `Undo` unless it says so. */
-  readonly noticeButton = signal('Undo');
-
-  say(text: string, undo?: () => void, time = 6000, after: string | null = null, button = 'Undo'): void {
-    const notice: Notice = { text, undo };
-    this.noticeButton.set(button);
-    this.notice.set(notice);
-    this.later(time, () => {
-      if (this.notice() !== notice) return;
-      this.notice.set(null);
-      if (after) this.say(after, undefined, 2500);
-    });
+  /** What just happened; `run` is what its button does, to undo it unless the label says something else. */
+  say(text: string, run?: () => void, label = 'Undo', life?: number): void {
+    this.notice.set({ text, action: run && { label, run }, life });
   }
 
   private deliver(draft: Draft): void {
@@ -387,6 +378,11 @@ export class Mailbox {
   }
 
   private newId(kind: string): string {
-    return `${kind}-${++this.made}`;
+    return `${kind}-${this.next()}`;
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

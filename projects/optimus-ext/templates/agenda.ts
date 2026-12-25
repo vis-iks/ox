@@ -91,7 +91,7 @@ export function spanOf(draft: EventDraft): { readonly start: string; readonly en
     <ox-calendar [events]="events()" [calendars]="calendars" [(date)]="date" [(view)]="view" [openId]="draft()?.id ?? null" (onEventClick)="edit($event.event)" (onSlotPick)="addAt($event)" (onMove)="move($event)">
       <p-button oxCalendarActions size="small" icon="pi pi-plus" label="New event" (onClick)="addAt({ date: date(), time: '09:00' })" />
     </ox-calendar>
-    <p-dialog [header]="draft()?.id ? 'Edit event' : 'New event'" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [focusOnShow]="false" (onShow)="titleField()?.nativeElement.focus()" [style]="{ width: 'min(34rem, calc(100vw - 2rem))' }" [visible]="draft() !== null" (visibleChange)="close($event)">
+    <p-dialog closeAriaLabel="Close" [header]="draft()?.id ? 'Edit event' : 'New event'" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [focusOnShow]="false" (onShow)="titleField()?.nativeElement.focus()" [style]="{ width: 'min(34rem, calc(100vw - 2rem))' }" [visible]="draft() !== null" (visibleChange)="close($event)">
       @if (draft(); as fields) {
         <form (submit)="$event.preventDefault(); save()">
           <div class="field">
@@ -156,7 +156,7 @@ export class AgendaPage {
   /** Save was pressed once: from then on the editor says what is missing. */
   readonly tried = signal(false);
   readonly titleField = viewChild<ElementRef<HTMLInputElement>>('title');
-  private nextId = 0;
+  private readonly nextId = signal(0);
 
   readonly problem = computed(() => {
     const draft = this.draft();
@@ -192,7 +192,7 @@ export class AgendaPage {
     this.tried.set(true);
     if (!draft || !span || this.problem()) return;
     const fields = { ...span, title: draft.title.trim(), calendarId: draft.calendarId, allDay: draft.allDay, location: draft.location.trim() || null };
-    if (draft.id === null) this.events.update((list) => [...list, { id: `new-${this.nextId++}`, icon: null, roomId: null, ...fields }]);
+    if (draft.id === null) this.events.update((list) => [...list, { id: `new-${this.next()}`, icon: null, roomId: null, ...fields }]);
     else this.events.update((list) => list.map((item) => (item.id === draft.id ? { ...item, ...fields } : item)));
     this.draft.set(null);
   }
@@ -213,5 +213,11 @@ export class AgendaPage {
   private start(draft: EventDraft): void {
     this.tried.set(false);
     this.draft.set(draft);
+  }
+
+  private next(): number {
+    const own = this.nextId();
+    this.nextId.set(own + 1);
+    return own;
   }
 }

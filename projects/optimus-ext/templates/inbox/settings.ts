@@ -13,7 +13,7 @@ import type { Settings } from './types';
   selector: 'ox-inbox-settings',
   imports: [Button, Dialog, FormsModule, OxRichText, OxRichTextToolbar, SelectButton, ToggleSwitch],
   template: `
-    <p-dialog header="Settings" [modal]="true" [dismissableMask]="true" [(visible)]="visible" [style]="{ width: 'min(36rem, calc(100vw - 2rem))' }" appendTo="body">
+    <p-dialog closeAriaLabel="Close" header="Settings" [modal]="true" [dismissableMask]="true" [(visible)]="visible" [style]="{ width: 'min(36rem, calc(100vw - 2rem))' }" appendTo="body">
       @let settings = mailbox.settings();
       <div class="row"><span id="set-list">List</span><p-selectbutton ariaLabelledBy="set-list" size="small" [options]="sizes" optionLabel="label" optionValue="id" [allowEmpty]="false" [ngModel]="settings.compact" (ngModelChange)="set({ compact: $event })" /></div>
       <div class="row"><span id="set-undo">Take back a sent mail</span><p-selectbutton ariaLabelledBy="set-undo" size="small" [options]="times" optionLabel="label" optionValue="id" [allowEmpty]="false" [ngModel]="settings.undoFor" (ngModelChange)="set({ undoFor: $event })" /></div>

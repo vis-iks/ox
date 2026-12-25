@@ -8,10 +8,11 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { Select } from '@openng/optimus-ui/select';
 import { Tag } from '@openng/optimus-ui/tag';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Code } from './code';
 import { LOOK } from './look';
 import { ME } from './model';
-import { Ago, Face, Go, RunIcon, StateIcon } from './parts';
+import { Face, Go, RunIcon, StateIcon } from './parts';
 import { Pulls } from './pulls';
 import { Repo } from './repo';
 import { Runs, statusOf } from './runs';
@@ -19,7 +20,7 @@ import { Runs, statusOf } from './runs';
 /** Every branch with how far it is from the main one, and what you can do with it. */
 @Component({
   selector: 'ox-code-host-branches',
-  imports: [Ago, Button, Dialog, Face, FormsModule, Go, IconField, InputIcon, InputText, OxEmptyState, RunIcon, Select, StateIcon, Tag],
+  imports: [Button, Dialog, Face, FormsModule, Go, IconField, InputIcon, InputText, OxEmptyState, OxTimeAgo, RunIcon, Select, StateIcon, Tag],
   template: `
     <div class="line wrap">
       <h2 class="grow">Branches</h2>
@@ -33,7 +34,7 @@ import { Runs, statusOf } from './runs';
           @for (branch of group.branches; track branch.name) {
             <li>
               <span class="name grow"><a class="link strong" [oxGo]="{ tab: 'code', ref: branch.name }">{{ branch.name }}</a>
-                <span class="muted small line"><ox-code-host-face size="small" [id]="branch.last.author" /><span class="cut">{{ branch.last.message }}</span><ox-code-host-ago [at]="branch.last.at" />@if (branch.run; as run) { <ox-code-host-run-icon [status]="status(run)" /> }</span>
+                <span class="muted small line"><ox-code-host-face alone size="small" [id]="branch.last.author" /><span class="cut">{{ branch.last.message }}</span><ox-time-ago [at]="branch.last.at" />@if (branch.run; as run) { <ox-code-host-run-icon [status]="status(run)" /> }</span>
               </span>
               @if (branch.main) { <p-tag severity="secondary" value="Main branch" /> } @else {
                 <span class="muted small apart" [title]="branch.behind + ' behind and ' + branch.ahead + ' ahead of ' + code.main()"><span><i class="pi pi-arrow-down" aria-hidden="true"></i> {{ branch.behind }} behind</span><span><i class="pi pi-arrow-up" aria-hidden="true"></i> {{ branch.ahead }} ahead</span></span>
@@ -54,7 +55,7 @@ import { Runs, statusOf } from './runs';
         <ul class="box rows">@for (branch of code.gone(); track branch.name) { <li><span class="grow muted">{{ branch.name }}</span><p-button size="small" severity="secondary" [text]="true" icon="pi pi-undo" label="Bring back" [ariaLabel]="'Bring back ' + branch.name" (onClick)="code.restoreBranch(branch.name)" /></li> }</ul>
       </section>
     }
-    <p-dialog header="New branch" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="asking()" (visibleChange)="asking.set($event)">
+    <p-dialog closeAriaLabel="Close" header="New branch" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="asking()" (visibleChange)="asking.set($event)">
       <form class="stack" (ngSubmit)="create()">
         <div class="field"><label for="branch-name">Name</label><input pInputText id="branch-name" name="name" autocomplete="off" autofocus [ngModel]="name()" (ngModelChange)="name.set($event.trim())" />@if (name() && code.nameProblem(name()); as problem) { <span class="small bad">{{ problem }}</span> }</div>
         <div class="field"><label for="branch-from">Starts from</label><p-select inputId="branch-from" name="from" appendTo="body" [options]="names()" [ngModel]="from()" (ngModelChange)="from.set($event)" /></div>

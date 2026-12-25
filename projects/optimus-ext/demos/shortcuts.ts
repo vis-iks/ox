@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { OxShortcuts, OxShortcutsList, type Shortcut, type ShortcutsAction } from 'optimus-ext/shortcuts';
 
 const SHORTCUTS: readonly Shortcut[] = [
@@ -44,14 +44,14 @@ export class ShortcutsBasicDemo {
   selector: 'ox-demo-shortcuts-long',
   imports: [OxShortcuts],
   template: `
-    <ox-shortcuts [shortcuts]="shortcuts" [actions]="actions" (onAction)="last = $event" />
-    <p>Picked: {{ last ?? 'nothing yet' }}</p>
+    <ox-shortcuts [shortcuts]="shortcuts" [actions]="actions" (onAction)="last.set($event)" />
+    <p>Picked: {{ last() ?? 'nothing yet' }}</p>
   `,
 })
 export class ShortcutsLongDemo {
   readonly shortcuts = GROUPED;
   readonly actions = ACTIONS;
-  last: string | null = null;
+  readonly last = signal<string | null>(null);
 }
 
 /**

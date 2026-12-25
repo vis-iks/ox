@@ -384,10 +384,10 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
   private readonly frameRef = viewChild<ElementRef<HTMLElement>>('frame');
   private readonly frameWidth = signal(0);
   private readonly pointers = new Map<number, { x: number; y: number }>();
-  private gesture: { kind: 'pan' | 'swipe' | 'pinch'; x: number; y: number; panX: number; panY: number; distance: number; zoom: number } | null = null;
-  private lastTap = 0;
-  private returnFocus: HTMLElement | null = null;
-  private idleTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly gesture = signal<{ kind: 'pan' | 'swipe' | 'pinch'; x: number; y: number; panX: number; panY: number; distance: number; zoom: number } | null>(null);
+  private readonly lastTap = signal(0);
+  private readonly returnFocus = signal<HTMLElement | null>(null);
+  private readonly idleTimer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   protected rootClass(): string {
     return `${this.cx('root') ?? ''} ${this.darkClass() ?? ''}`.trim();
@@ -429,13 +429,13 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
     effect(() => {
       if (this.open()) {
         untracked(() => {
-          this.returnFocus = document.activeElement as HTMLElement | null;
+          this.returnFocus.set(document.activeElement as HTMLElement | null);
           this.wake();
         });
       } else {
-        if (this.returnFocus) {
-          const target = this.returnFocus;
-          this.returnFocus = null;
+        const target = untracked(this.returnFocus);
+        if (target) {
+          this.returnFocus.set(null);
           queueMicrotask(() => target.focus({ preventScroll: true }));
         }
       }
@@ -457,7 +457,7 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
       onCleanup(() => query.removeEventListener('change', update));
     });
     destroyRef.onDestroy(() => {
-      clearTimeout(this.idleTimer);
+      clearTimeout(this.idleTimer());
     });
   }
 
@@ -504,8 +504,8 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
   /** The pointer moved: show the chrome, and fade it again when it rests. */
   protected wake(): void {
     this.idle.set(false);
-    clearTimeout(this.idleTimer);
-    this.idleTimer = setTimeout(() => this.idle.set(true), LIGHTBOX_IDLE_MS);
+    clearTimeout(this.idleTimer());
+    this.idleTimer.set(setTimeout(() => this.idle.set(true), LIGHTBOX_IDLE_MS));
   }
 
   // Zoom and pan
@@ -545,19 +545,19 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (this.pointers.size === 2) {
       const [a, b] = [...this.pointers.values()];
-      this.gesture = { kind: 'pinch', x: 0, y: 0, panX: this.pan().x, panY: this.pan().y, distance: Math.hypot(a.x - b.x, a.y - b.y), zoom: this.zoom() };
+      this.gesture.set({ kind: 'pinch', x: 0, y: 0, panX: this.pan().x, panY: this.pan().y, distance: Math.hypot(a.x - b.x, a.y - b.y), zoom: this.zoom() });
       this.swipe.set({ x: 0, y: 0 });
       return;
     }
     const kind = this.zoom() > 1 ? 'pan' : event.pointerType === 'mouse' ? null : 'swipe';
-    this.gesture = kind ? { kind, x: event.clientX, y: event.clientY, panX: this.pan().x, panY: this.pan().y, distance: 0, zoom: this.zoom() } : null;
+    this.gesture.set(kind ? { kind, x: event.clientX, y: event.clientY, panX: this.pan().x, panY: this.pan().y, distance: 0, zoom: this.zoom() } : null);
   }
 
   protected onPointerMove(event: PointerEvent): void {
     this.wake();
     if (!this.pointers.has(event.pointerId)) return;
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    const gesture = this.gesture;
+    const gesture = this.gesture();
     if (!gesture) return;
     if (gesture.kind === 'pinch' && this.pointers.size === 2) {
       const [a, b] = [...this.pointers.values()];
@@ -571,7 +571,7 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
 
   protected onPointerUp(event: PointerEvent): void {
     this.pointers.delete(event.pointerId);
-    const gesture = this.gesture;
+    const gesture = this.gesture();
     if (gesture?.kind === 'swipe') {
       const { x, y } = this.swipe();
       this.swipe.set({ x: 0, y: 0 });
@@ -582,14 +582,14 @@ export class OxLightbox extends BaseComponent<LightboxPassThrough> {
       else if (outcome === 'tap' && event.pointerType !== 'mouse') {
         // A double tap zooms, as a double click does.
         const now = performance.now();
-        if (now - this.lastTap < LIGHTBOX_DOUBLE_TAP_MS) {
+        if (now - this.lastTap() < LIGHTBOX_DOUBLE_TAP_MS) {
           this.toggleZoom();
-          this.lastTap = 0;
-        } else this.lastTap = now;
+          this.lastTap.set(0);
+        } else this.lastTap.set(now);
       }
     }
-    if (this.pointers.size < 2 && gesture?.kind === 'pinch') this.gesture = null;
-    if (this.pointers.size === 0) this.gesture = null;
+    if (this.pointers.size < 2 && gesture?.kind === 'pinch') this.gesture.set(null);
+    if (this.pointers.size === 0) this.gesture.set(null);
   }
 
   // Keys

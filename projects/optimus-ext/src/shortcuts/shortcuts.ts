@@ -9,6 +9,7 @@ import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { OxKbd } from 'optimus-ext/kbd';
 import { map } from 'rxjs';
 import { type Shortcut, type ShortcutSection, type ShortcutsAction, isLongList, isTypingTarget, shortcutKeyLabel, shortcutSections } from './shortcuts-model';
@@ -266,7 +267,7 @@ export class OxShortcutsList extends BaseComponent<ShortcutsPassThrough> {
  */
 @Component({
   selector: 'ox-shortcuts',
-  imports: [Bind, NgTemplateOutlet, ButtonModule, Popover, Tooltip, OxShortcutsList],
+  imports: [Bind, NgTemplateOutlet, ButtonModule, OxFocusBack, Popover, Tooltip, OxShortcutsList],
   template: `
     <ng-template #triggerDefault let-view>
       <p-button

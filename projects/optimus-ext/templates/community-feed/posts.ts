@@ -1,4 +1,4 @@
-import { bird, chart, dish, hills, letter, night, plant, train } from './art';
+import { bird, chart, dish, hills, letter, night, plant } from './art';
 import { type Awards, type Comment, DAY, HOUR, type Post } from './model';
 import { ME, PEOPLE } from './people';
 

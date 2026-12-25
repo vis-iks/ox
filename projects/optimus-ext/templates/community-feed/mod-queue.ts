@@ -3,25 +3,26 @@ import { FormsModule } from '@angular/forms';
 import { Button } from '@openng/optimus-ui/button';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { type Comment, type Post, excerpt } from './model';
-import { Ago, PersonName } from './parts';
+import { PersonName } from './parts';
 import { Feed } from './store';
 
 /** What members reported, what was removed, and who did what. */
 @Component({
   selector: 'ox-community-feed-queue',
-  imports: [Ago, Button, FormsModule, OxEmptyState, PersonName, SelectButton],
+  imports: [Button, FormsModule, OxEmptyState, OxTimeAgo, PersonName, SelectButton],
   template: `
     <p-selectbutton size="small" ariaLabel="Show" [options]="views" optionLabel="label" optionValue="value" [allowEmpty]="false" [ngModel]="view()" (ngModelChange)="view.set($event)" />
     @if (view() === 'log') {
-      <ul class="log">@for (deed of log(); track deed) { <li><span><ox-community-feed-person [name]="deed.who" /> {{ deed.text }}</span><ox-community-feed-ago class="muted" [at]="deed.at" /></li> }</ul>
+      <ul class="log">@for (deed of log(); track deed) { <li><span><ox-community-feed-person [name]="deed.who" /> {{ deed.text }}</span><ox-time-ago class="muted" [at]="deed.at" format="narrow" /></li> }</ul>
       @if (!log().length) { <ox-empty-state icon="pi pi-history" title="Nothing done yet" text="What moderators approve, remove or close is listed here." [showActionButton]="false" /> }
     } @else {
       <ul>
         @for (own of cases(); track own.comment?.id ?? own.post.id) {
           @let it = own.comment ?? own.post;
           <li>
-            <span class="muted head"><i [class]="own.comment ? 'pi pi-comment' : 'pi pi-align-left'" aria-hidden="true"></i>{{ own.comment ? 'Comment' : 'Post' }} by <ox-community-feed-person [name]="it.author ?? 'somebody'" /><ox-community-feed-ago [at]="it.at" /></span>
+            <span class="muted head"><i [class]="own.comment ? 'pi pi-comment' : 'pi pi-align-left'" aria-hidden="true"></i>{{ own.comment ? 'Comment' : 'Post' }} by <ox-community-feed-person [name]="it.author ?? 'somebody'" /><ox-time-ago [at]="it.at" format="narrow" /></span>
             <button type="button" class="title" (click)="feed.go({ page: 'post', id: own.post.id, comment: own.comment?.id })">{{ own.comment ? '"' + part(own.comment) + '"' : own.post.title }}</button>
             @if (!own.comment && part(own.post)) { <p class="muted">{{ part(own.post) }}</p> }
             @if (view() === 'open') { <span class="why">@for (reason of reasons(it.reports ?? []); track reason.text) { <span><i class="pi pi-flag" aria-hidden="true"></i> {{ reason.text }}@if (reason.count > 1) { × {{ reason.count }} }</span> }</span> } @else { <span class="muted">Removed: {{ it.removed }}</span> }

@@ -369,9 +369,9 @@ export class OxSchedulerTimeline extends BaseComponent<SchedulerTimelinePassThro
 
   private readonly pulling = signal<(Pulled & { readonly id: string }) | null>(null);
   private readonly dropped = signal<ReadonlyMap<string, Pulled & { readonly from: Pulled }>>(new Map());
-  private suppressClick = false;
+  private readonly suppressClick = signal(false);
   /** Ends a pull in progress: removes its window listeners. */
-  private stopPull: (() => void) | null = null;
+  private readonly stopPull = signal<(() => void) | null>(null);
 
   /** The events as drawn: the one being pulled, and those dropped but not yet shown there, at their new time. */
   private readonly shown = computed<readonly SchedulerEvent[]>(() => {
@@ -452,12 +452,12 @@ export class OxSchedulerTimeline extends BaseComponent<SchedulerTimelinePassThro
 
   protected readonly trackWidth = computed(() => this.hoursCss(this.axis().width));
 
-  private anchor: number | null = null;
-  private wheelSum = 0;
+  private readonly anchor = signal<number | null>(null);
+  private readonly wheelSum = signal(0);
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => this.stopPull?.());
+    inject(DestroyRef).onDestroy(() => this.stopPull()?.());
     // A day opens at seven; a week at today's block when today is in it.
     afterNextRender(() => {
       const axis = this.axis();
@@ -489,9 +489,9 @@ export class OxSchedulerTimeline extends BaseComponent<SchedulerTimelinePassThro
       if (before === null || before === next) return;
       const scroller = this.scroller().nativeElement;
       const lead = this.leadPx();
-      const anchor = this.anchor ?? this.playheadAnchor(before, lead) ?? lead + (scroller.clientWidth - lead) / 2;
+      const anchor = untracked(this.anchor) ?? this.playheadAnchor(before, lead) ?? lead + (scroller.clientWidth - lead) / 2;
       const target = anchoredScroll(scroller.scrollLeft, anchor, before, next, lead);
-      this.anchor = null;
+      this.anchor.set(null);
       requestAnimationFrame(() => (scroller.scrollLeft = target));
     });
   }
@@ -515,10 +515,10 @@ export class OxSchedulerTimeline extends BaseComponent<SchedulerTimelinePassThro
   protected onWheel(event: WheelEvent): void {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
-    const { sum, step } = wheelZoom(this.wheelSum, event.deltaY);
-    this.wheelSum = sum;
+    const { sum, step } = wheelZoom(this.wheelSum(), event.deltaY);
+    this.wheelSum.set(sum);
     if (step === 0) return;
-    this.anchor = event.clientX - this.scroller().nativeElement.getBoundingClientRect().left;
+    this.anchor.set(event.clientX - this.scroller().nativeElement.getBoundingClientRect().left);
     this.onZoom.emit(step);
   }
 
@@ -583,10 +583,10 @@ export class OxSchedulerTimeline extends BaseComponent<SchedulerTimelinePassThro
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', release);
       window.removeEventListener('pointercancel', release);
-      this.stopPull = null;
+      this.stopPull.set(null);
       if (!active) return;
-      this.suppressClick = true;
-      setTimeout(() => (this.suppressClick = false));
+      this.suppressClick.set(true);
+      setTimeout(() => this.suppressClick.set(false));
       this.pulling.set(null);
       if (e.type === 'pointercancel' || (last.start === origin.start && last.end === origin.end)) {
         this.onDrag.emit(null);
@@ -595,11 +595,11 @@ export class OxSchedulerTimeline extends BaseComponent<SchedulerTimelinePassThro
       this.drop(origin, last);
       this.onDrag.emit(null);
     };
-    this.stopPull?.();
+    this.stopPull()?.();
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', release);
     window.addEventListener('pointercancel', release);
-    this.stopPull = () => release(new PointerEvent('pointercancel'));
+    this.stopPull.set(() => release(new PointerEvent('pointercancel')));
   }
 
   private drop(origin: SchedulerEvent, to: Pulled): void {
@@ -633,8 +633,8 @@ export class OxSchedulerTimeline extends BaseComponent<SchedulerTimelinePassThro
 
   protected eventClick(click: MouseEvent, view: SchedulerEventView): void {
     // The click that ends a pull must not also open the bar.
-    if (this.suppressClick) {
-      this.suppressClick = false;
+    if (this.suppressClick()) {
+      this.suppressClick.set(false);
       click.preventDefault();
       click.stopPropagation();
       return;

@@ -5,6 +5,7 @@ import { Menu } from '@openng/optimus-ui/menu';
 import { Popover } from '@openng/optimus-ui/popover';
 import { TabsModule } from '@openng/optimus-ui/tabs';
 import { Tag } from '@openng/optimus-ui/tag';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { OxKbd } from 'optimus-ext/kbd';
 import { type NotificationItem, OxNotificationList } from 'optimus-ext/notification-list';
 import { OxShortcuts, shortcutKeyLabel } from 'optimus-ext/shortcuts';
@@ -19,7 +20,7 @@ import { Topics } from './topics';
 /** The top of every page: the name, who follows it, what is new for you, and the tabs. */
 @Component({
   selector: 'ox-code-host-head',
-  imports: [Badge, Button, Go, Menu, OxKbd, OxNotificationList, OxShortcuts, Popover, TabsModule, Tag],
+  imports: [Badge, Button, Go, Menu, OxFocusBack, OxKbd, OxNotificationList, OxShortcuts, Popover, TabsModule, Tag],
   template: `
     <div class="line top">
       <i class="pi muted book" [class]="repo.secret() ? 'pi-lock' : 'pi-book'" aria-hidden="true"></i>

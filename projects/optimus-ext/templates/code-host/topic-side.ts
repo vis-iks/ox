@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
+import { OxAvatarStack } from 'optimus-ext/avatar-stack';
 import { OxItemPicker } from 'optimus-ext/item-picker';
 import { LOOK } from './look';
 import { ME, type Topic, type Verdict } from './model';
@@ -19,7 +20,7 @@ const VERDICTS: Readonly<Record<Verdict, { readonly icon: string; readonly text:
 /** Beside the talk: who reviews it, who does it, what it belongs to, and whether you hear about it. */
 @Component({
   selector: 'ox-code-host-side',
-  imports: [Button, Face, Go, OxItemPicker, Pickers, StateIcon],
+  imports: [Button, Face, Go, OxAvatarStack, OxItemPicker, Pickers, StateIcon],
   template: `
     @let own = topic();
     @if (own.change; as change) {
@@ -48,7 +49,7 @@ const VERDICTS: Readonly<Record<Verdict, { readonly icon: string; readonly text:
     </section>
     <section>
       <h3>In this talk</h3>
-      <div class="line wrap">@for (id of people(); track id) { <ox-code-host-face size="small" [id]="id" /> }</div>
+      <ox-avatar-stack [people]="people()" [max]="8" />
     </section>
   `,
   styles: [
@@ -77,7 +78,7 @@ export class TopicSide {
   protected readonly reviewers = computed(() => this.repo.people.filter(({ id }) => id !== this.topic().author).map(({ id, name, role }) => ({ id, label: name, detail: role })));
   protected readonly links = computed(() => (this.topic().links ?? []).map(String));
   protected readonly others = computed(() => (this.topic().change ? this.topics.issues() : this.topics.pulls()).map(({ number, title }) => ({ id: String(number), label: title, detail: `#${number}` })));
-  protected readonly people = computed(() => [...new Set([this.topic().author, ...this.topic().entries.map(({ author }) => author)])]);
+  protected readonly people = computed(() => [...new Set([this.topic().author, ...this.topic().entries.map(({ author }) => author)])].map((id) => this.repo.person(id)));
   protected link(ids: readonly string[]): void {
     this.topics.link(this.topic().number, ids.map(Number));
   }

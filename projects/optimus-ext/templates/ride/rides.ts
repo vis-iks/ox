@@ -66,17 +66,17 @@ export class Rides {
   });
   /** Free until the driver is halfway to you. */
   readonly cancelFee = computed(() => (this.phase() === 'here' ? 6 : this.phase() === 'coming' && this.part() > 0.5 ? 4.5 : 0));
-  private timer: ReturnType<typeof setInterval> | undefined;
+  private readonly timer = signal<ReturnType<typeof setInterval> | undefined>(undefined);
   private readonly later = new Set<ReturnType<typeof setTimeout>>();
 
   constructor() {
     effect(() => {
       const on = !!this.live() && this.phase() !== 'done';
-      clearInterval(this.timer);
-      if (on) this.timer = setInterval(() => untracked(() => this.tick(TICK)), TICK);
+      clearInterval(untracked(this.timer));
+      if (on) this.timer.set(setInterval(() => untracked(() => this.tick(TICK)), TICK));
     });
     inject(DestroyRef).onDestroy(() => {
-      clearInterval(this.timer);
+      clearInterval(this.timer());
       this.later.forEach(clearTimeout);
     });
   }

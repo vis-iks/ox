@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { provideOptimus } from '@openng/optimus-ui/config';
 import Aura from '@openng/optimus-ui-themes/aura';
 import { OxRichText } from './rich-text';
-import { type RichTextTrigger, isRichTextEmpty, linkAddress, plainToRichText, richTextToPlain } from './rich-text-model';
+import { type RichTextTrigger, checkRichTextTask, isRichTextEmpty, linkAddress, plainToRichText, richTextTasks, richTextToPlain } from './rich-text-model';
 import { OxRichTextToolbar } from './rich-text-toolbar';
 import { OxRichTextView, type RichTextMention } from './rich-text-view';
 
@@ -208,5 +208,92 @@ describe('OxRichText', () => {
     expect(view.innerHTML).not.toContain('onerror');
     warn.mockRestore();
     fixture.destroy();
+  });
+});
+
+const TASKS = '<ul data-type="taskList" class="ox-rich-text-tasks"><li data-type="taskItem" data-checked="true" class="ox-rich-text-done"><p>One</p></li><li data-type="taskItem" data-checked="false"><p>Two</p></li></ul>';
+
+describe('tasks of a rich text', () => {
+  it('reads and ticks them', () => {
+    expect(richTextTasks(TASKS)).toEqual([{ text: 'One', checked: true }, { text: 'Two', checked: false }]);
+    expect(richTextTasks('<p>none</p>')).toEqual([]);
+    const both = checkRichTextTask(TASKS, 1, true);
+    expect(richTextTasks(both).every(({ checked }) => checked)).toBe(true);
+    expect(checkRichTextTask(both, 1, false)).toBe(TASKS);
+    expect(checkRichTextTask(TASKS, 9, true)).toBe(TASKS);
+  });
+});
+
+@Component({
+  imports: [FormsModule, OxRichText, OxRichTextView],
+  template: `
+    <ox-rich-text [(ngModel)]="text" ariaLabel="Page" [triggers]="triggers" />
+    <ox-rich-text-view [checkable]="checkable()" [html]="tasks()" (onTask)="tasks.set($event.html)" />
+  `,
+})
+class PageHost {
+  readonly text = signal('<p></p>');
+  readonly tasks = signal(TASKS);
+  readonly checkable = signal(true);
+  readonly field = viewChild.required(OxRichText);
+  readonly triggers: readonly RichTextTrigger[] = [
+    { char: '/', limit: 9, options: [{ value: 'quote', label: 'Quote', icon: 'pi pi-comment', group: 'Text' }, { value: 'heading', label: 'Heading', group: 'Text' }, { value: 'list', label: 'List', group: 'Lists' }], run: ({ value }, editor) => void (value === 'quote' && editor.chain().focus().toggleBlockquote().run()) },
+    { char: '@', options: [{ value: 'ada', label: 'Ada' }], run: () => false },
+  ];
+}
+
+describe('OxRichText as a page', () => {
+  const setup = async () => {
+    TestBed.configureTestingModule({ providers: [provideOptimus({ theme: { preset: Aura } })] });
+    const fixture = TestBed.createComponent(PageHost);
+    const root = fixture.nativeElement as HTMLElement;
+    document.body.append(root);
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    const type = async (text: string) => {
+      host.field().editor()!.chain().focus('end').insertContent(text).run();
+      await vi.waitFor(() => expect(document.querySelector('.ox-rich-text-list')).not.toBeNull());
+      await fixture.whenStable();
+    };
+    return { fixture, root, host, type };
+  };
+
+  it('opens a menu with icons under headings, and runs what is picked', async () => {
+    const { host, type } = await setup();
+    await type('/');
+    const list = document.querySelector('.ox-rich-text-list')!;
+    expect([...list.children].map((item) => item.textContent!.trim())).toEqual(['Text', 'Quote', 'Heading', 'Lists', 'List']);
+    expect(list.querySelectorAll('[role=option]')).toHaveLength(3);
+    expect(list.querySelector('.ox-rich-text-option-icon.pi-comment')).not.toBeNull();
+    list.querySelector('[role=option]')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    expect(host.field().editor()!.getHTML()).toBe('<blockquote><p></p></blockquote>');
+  });
+
+  it('has no headings once something is typed', async () => {
+    const { type } = await setup();
+    await type('/l');
+    expect(document.querySelectorAll('.ox-rich-text-option-group')).toHaveLength(0);
+  });
+
+  it('still puts in the mention when `run` says no', async () => {
+    const { host, type } = await setup();
+    await type('@a');
+    document.querySelector('.ox-rich-text-list [role=option]')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    expect(host.field().editor()!.getHTML()).toContain('data-id="ada"');
+  });
+
+  it('ticks a task while reading, by keyboard too, and keeps the focus', async () => {
+    const { fixture, root, host } = await setup();
+    const boxes = () => [...root.querySelectorAll<HTMLElement>('ox-rich-text-view [role=checkbox]')];
+    expect(boxes().map((box) => [box.getAttribute('aria-label'), box.getAttribute('aria-checked')])).toEqual([['One', 'true'], ['Two', 'false']]);
+    boxes()[1].focus();
+    boxes()[1].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(richTextTasks(host.tasks()).map(({ checked }) => checked)).toEqual([true, true]);
+    expect(document.activeElement).toBe(boxes()[1]);
+    host.checkable.set(false);
+    await fixture.whenStable();
+    expect(boxes()).toEqual([]);
   });
 });

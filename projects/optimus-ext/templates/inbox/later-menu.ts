@@ -4,12 +4,13 @@ import { Button } from '@openng/optimus-ui/button';
 import { DatePicker } from '@openng/optimus-ui/datepicker';
 import { Popover } from '@openng/optimus-ui/popover';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { moments, when } from './types';
 
 /** When should it come back, or go out: a few moments, or a date and time of your own. */
 @Component({
   selector: 'ox-inbox-later',
-  imports: [Button, DatePicker, FormsModule, Popover, Tooltip],
+  imports: [Button, DatePicker, FormsModule, OxFocusBack, Popover, Tooltip],
   template: `
     <p-button size="small" severity="secondary" [text]="true" [icon]="icon()" [label]="iconOnly() ? undefined : label()" [ariaLabel]="label()" [pTooltip]="iconOnly() ? label() : undefined" tooltipPosition="top" (onClick)="toggle($event)" />
     <p-popover #panel appendTo="body" [ariaLabel]="label()">

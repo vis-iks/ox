@@ -116,30 +116,28 @@ export class OxDockSplitter extends BaseComponent<DockSplitterPassThrough> {
   protected readonly ownHandle = computed(() => this.handleTemplate() ?? this.handle()?.template ?? null);
   protected readonly dragging = signal(false);
   protected readonly view = computed<DockSplitterView>(() => ({ axis: this.axis(), size: this.size(), collapsed: this.collapsed(), dragging: this.dragging() }));
-  private origin = 0;
-  private startSize = 0;
+  private readonly origin = signal(0);
+  private readonly startSize = signal(0);
 
   override onAfterViewChecked(): void {
     this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
   }
 
-  private state(): DockSplitterState {
-    return { axis: this.axis(), grow: this.grow(), size: this.size(), min: this.min(), max: this.max(), collapsible: this.collapsible() };
-  }
+  private readonly state = computed<DockSplitterState>(() => ({ axis: this.axis(), grow: this.grow(), size: this.size(), min: this.min(), max: this.max(), collapsible: this.collapsible() }));
 
   protected start(event: PointerEvent): void {
     if (event.button !== 0) return;
     event.preventDefault();
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     this.dragging.set(true);
-    this.origin = this.axis() === 'x' ? event.clientX : event.clientY;
-    this.startSize = this.collapsed() ? 0 : this.size();
+    this.origin.set(this.axis() === 'x' ? event.clientX : event.clientY);
+    this.startSize.set(this.collapsed() ? 0 : this.size());
   }
 
   protected move(event: PointerEvent): void {
     if (!this.dragging()) return;
     const position = this.axis() === 'x' ? event.clientX : event.clientY;
-    this.onChange.emit(dragChange(this.state(), this.startSize, position - this.origin));
+    this.onChange.emit(dragChange(this.state(), this.startSize(), position - this.origin()));
   }
 
   protected end(event: PointerEvent): void {

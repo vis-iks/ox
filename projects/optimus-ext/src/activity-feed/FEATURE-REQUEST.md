@@ -30,7 +30,7 @@ or notification history.
 
 **Output:** `onLink` (`{ item, target: 'actor' | 'entity', href, originalEvent }`); `preventDefault()` on the original event takes over the link.
 **Slots:** `oxActivityLine` (the text of a row), `oxActivityAvatar` (a person's avatar); each is an input too (`lineTemplate`, `avatarTemplate`).
-**Pure, exported:** `activityGroups`, `activityDayBucket`, `formatActivityTime`, `formatActivityExact`, `activityInitials`.
+**Pure, exported:** `activityGroups`, `activityDayBucket`, `formatActivityTime`, `formatActivityExact`.
 **Pass-through sections:** `host`, `root`, `group`, `day`, `list`, `item`, `avatar`, `system`, `text`, `line`, `actor`, `entity`, `detail`, `time`.
 **Tokens:** `oxactivityfeed.*`.
 **Translation:** `oxActivityFeedToday`, `oxActivityFeedYesterday`, `oxActivityFeedEmpty` (top level of Optimus's `translation`).

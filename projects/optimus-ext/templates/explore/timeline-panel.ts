@@ -5,6 +5,7 @@ import { Button } from '@openng/optimus-ui/button';
 import { Popover } from '@openng/optimus-ui/popover';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { formatDistance } from 'optimus-ext/geo';
 import { OxTravelModeIcon } from 'optimus-ext/map-directions';
 import { OxMiniMonth } from 'optimus-ext/mini-month';
@@ -21,7 +22,7 @@ export const spanText = (minutes: number): string => (minutes < 60 ? `${Math.rou
 /** Where you were: a day hour by hour to correct, or a week or month added up. */
 @Component({
   selector: 'ox-explore-timeline',
-  imports: [Button, FormsModule, OxEmptyState, OxMiniMonth, Popover, SelectButton, TimelineTotals, OxTravelModeIcon, VisitForm],
+  imports: [Button, FormsModule, OxEmptyState, OxMiniMonth, OxFocusBack, Popover, SelectButton, TimelineTotals, OxTravelModeIcon, VisitForm],
   template: `
     <p-selectbutton size="small" ariaLabel="Period" [options]="periods" optionLabel="label" optionValue="value" [allowEmpty]="false" [ngModel]="timeline.period()" (ngModelChange)="timeline.period.set($event)" />
     <div class="line bar">

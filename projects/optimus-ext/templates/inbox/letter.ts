@@ -1,13 +1,12 @@
 import { Component, computed, inject, input, model, output, signal } from '@angular/core';
 import type { MenuItem } from '@openng/optimus-ui/api';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { Menu } from '@openng/optimus-ui/menu';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { FormsModule } from '@angular/forms';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { OxHoverCard } from 'optimus-ext/hover-card';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxRichTextView, richTextToPlain } from 'optimus-ext/rich-text';
 import { Mailbox } from './mailbox';
 import { fromPerson } from './search';
@@ -19,12 +18,12 @@ const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'short' });
 /** One mail of a conversation: a line when folded, else who, to whom, the text, an invitation and the files. */
 @Component({
   selector: 'ox-inbox-letter',
-  imports: [Avatar, Button, FormsModule, Menu, OxHoverCard, OxNameColor, OxRichTextView, SelectButton, Tooltip],
+  imports: [Button, FormsModule, Menu, OxHoverCard, OxPersonAvatar, OxRichTextView, SelectButton, Tooltip],
   host: { '[class.folded]': '!open()' },
   template: `
     @let own = letter();
     @let sender = mailbox.person(own.from);
-    <p-avatar shape="circle" [label]="sender.name.charAt(0)" [oxNameColor]="sender.name" aria-hidden="true" />
+    <ox-person-avatar decorative [name]="sender.name" />
     @if (!open()) {
       <button type="button" class="line" aria-expanded="false" (click)="open.set(true)">
         <strong>{{ own.from === 'me' ? 'You' : sender.name }}</strong>
@@ -101,7 +100,6 @@ const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'short' });
     :host { display: flex; gap: 0.75rem; padding: 1rem 1.5rem; }
     :host(.folded) { align-items: center; padding-block: 0.5rem; }
     :host + :host { border-top: 1px solid var(--p-content-border-color); }
-    p-avatar { flex: none; }
     .muted { color: var(--p-text-muted-color); font-size: 0.875rem; white-space: nowrap; }
     .line { display: flex; flex: 1; align-items: baseline; gap: 0.75rem; min-width: 0; padding: 0.375rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
     .line strong { flex: none; font-weight: 500; }

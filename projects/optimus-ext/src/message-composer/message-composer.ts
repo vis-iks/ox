@@ -354,8 +354,8 @@ export class OxMessageComposer extends BaseComponent<MessageComposerPassThrough>
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly picker = viewChild.required<ElementRef<HTMLInputElement>>('picker');
   private readonly mention = viewChild(OxMention);
-  private nextKey = 0;
-  private registered: OxComposerFieldEditor | null = null;
+  private readonly nextKey = signal(0);
+  private readonly registered = signal<OxComposerFieldEditor | null>(null);
 
   protected readonly files = signal<readonly OxComposerFile[]>([]);
   protected readonly dragging = signal(false);
@@ -379,7 +379,8 @@ export class OxMessageComposer extends BaseComponent<MessageComposerPassThrough>
 
   /** Gives the field focus, the caret at the end. */
   focus(): void {
-    if (this.registered) this.registered.focus?.();
+    const registered = this.registered();
+    if (registered) registered.focus?.();
     else this.mention()?.focus();
   }
 
@@ -401,7 +402,7 @@ export class OxMessageComposer extends BaseComponent<MessageComposerPassThrough>
     if (!this.canSend()) return;
     this.onSend.emit({ text: this.value().trim(), files: this.files().map((entry) => entry.file), replyTo: this.replyTo()?.id ?? null });
     this.value.set('');
-    this.registered?.clear?.();
+    this.registered()?.clear?.();
     this.clearFiles();
   }
 
@@ -490,9 +491,9 @@ export class OxMessageComposer extends BaseComponent<MessageComposerPassThrough>
       setValue: (text) => this.onText(text),
       send: () => this.submit(),
       register: (editor) => {
-        this.registered = editor;
+        this.registered.set(editor);
         return () => {
-          if (this.registered === editor) this.registered = null;
+          if (this.registered() === editor) this.registered.set(null);
         };
       },
     };
@@ -508,9 +509,9 @@ export class OxMessageComposer extends BaseComponent<MessageComposerPassThrough>
       get disabled() {
         return self.disabled();
       },
-      insert: (text) => (this.registered ? this.registered.insert?.(text) : this.edit((value, start, end) => insertAtSelection(value, start, end, text))),
-      wrap: (before, after) => (this.registered ? this.registered.wrap?.(before, after) : this.edit((value, start, end) => wrapSelection(value, start, end, before, after))),
-      prefixLines: (prefix) => (this.registered ? this.registered.prefixLines?.(prefix) : this.edit((value, start, end) => prefixLines(value, start, end, prefix))),
+      insert: (text) => (this.registered() ? this.registered()?.insert?.(text) : this.edit((value, start, end) => insertAtSelection(value, start, end, text))),
+      wrap: (before, after) => (this.registered() ? this.registered()?.wrap?.(before, after) : this.edit((value, start, end) => wrapSelection(value, start, end, before, after))),
+      prefixLines: (prefix) => (this.registered() ? this.registered()?.prefixLines?.(prefix) : this.edit((value, start, end) => prefixLines(value, start, end, prefix))),
       focus: () => this.focus(),
     };
   }
@@ -527,7 +528,7 @@ export class OxMessageComposer extends BaseComponent<MessageComposerPassThrough>
         this.onRefuse.emit({ reason: 'tooLarge', name: file.name });
         continue;
       }
-      const key = ++this.nextKey;
+      const key = this.next();
       this.files.update((list) => [...list, { key, file, preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : null }]);
     }
     this.focus();
@@ -561,6 +562,11 @@ export class OxMessageComposer extends BaseComponent<MessageComposerPassThrough>
         return [name, typeof value === 'string' ? value : DEFAULT_TEXTS[name]];
       }),
     ) as Record<TextKey, string>;
+  }
+
+  private next(): number {
+    this.nextKey.update((own) => own + 1);
+    return this.nextKey();
   }
 }
 

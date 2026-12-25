@@ -1,9 +1,10 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Code } from './code';
 import { historyOf } from './git';
 import { LOOK } from './look';
 import { markdownToHtml } from './markdown';
-import { Ago, Face, Go, RunIcon } from './parts';
+import { Face, Go, RunIcon } from './parts';
 import { Repo } from './repo';
 import { Runs, statusOf } from './runs';
 import { TextView } from './text';
@@ -12,7 +13,7 @@ import { count } from './text-tools';
 /** One folder: its last commit, what is in it, and its readme. */
 @Component({
   selector: 'ox-code-host-folder',
-  imports: [Ago, Face, Go, RunIcon, TextView],
+  imports: [Face, Go, OxTimeAgo, RunIcon, TextView],
   template: `
     <section class="box" aria-label="Files">
       @if (last(); as last) {
@@ -20,7 +21,7 @@ import { count } from './text-tools';
           <ox-code-host-face size="small" [id]="last.author" />
           <span class="grow cut"><span class="strong who">{{ repo.person(last.author).name }}</span>&ngsp;<a class="link" [oxGo]="{ tab: 'code', view: 'commit', sha: last.sha }" [title]="last.message">{{ last.message }}</a></span>
           @if (run(); as run) { <a class="link state" [oxGo]="{ tab: 'runs', run: run.id }"><ox-code-host-run-icon [status]="status(run)" /></a> }
-          <span class="muted small wide"><code>{{ last.sha.slice(0, 7) }}</code> · <ox-code-host-ago [at]="last.at" /></span>
+          <span class="muted small wide"><code>{{ last.sha.slice(0, 7) }}</code> · <ox-time-ago [at]="last.at" /></span>
           <a class="link small nowrap" [oxGo]="{ tab: 'code', view: 'commits', ref: code.ref(), path: path() || undefined }"><i class="pi pi-history" aria-hidden="true"></i> {{ words(commits().length, 'commit') }}</a>
         </header>
       }
@@ -31,7 +32,7 @@ import { count } from './text-tools';
             <i class="muted" [class]="item.folder ? 'pi pi-folder' : 'pi pi-file'" aria-hidden="true"></i>
             <a class="link name cut" [oxGo]="{ tab: 'code', ref: repo.place().ref, path: item.path }">{{ item.name }}</a>
             <a class="link muted small grow cut wide" [oxGo]="{ tab: 'code', view: 'commit', sha: item.last.sha }" [title]="item.last.message">{{ item.last.message }}</a>
-            <ox-code-host-ago class="muted small" [at]="item.last.at" />
+            <ox-time-ago class="muted small" [at]="item.last.at" />
           </li>
         }
       </ul>
@@ -49,7 +50,7 @@ import { count } from './text-tools';
       :host { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.5rem; }
       .rows > li { padding-block: 0.5rem; }
       .rows .name { flex: 0 0 14rem; }
-      .rows ox-code-host-ago { width: 7.5rem; text-align: end; }
+      .rows ox-time-ago { width: 7.5rem; text-align: end; }
       .state { display: inline-flex; }
       .nowrap { white-space: nowrap; }
       .readme { padding: 1.5rem 2rem 2rem; }

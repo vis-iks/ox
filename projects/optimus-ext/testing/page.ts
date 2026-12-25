@@ -19,3 +19,12 @@ export async function openPage<T>(type: Type<T>) {
   };
   return { fixture, page: page as T, host, press };
 }
+
+/** Drops files on the first element that fits, dialogs included, as from a folder on the desktop. */
+export function dropFiles(selector: string, ...files: readonly File[]): void {
+  const data = new DataTransfer();
+  for (const file of files) data.items.add(file);
+  const place = document.querySelector(selector);
+  expect(place, selector).not.toBeNull();
+  place!.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+}

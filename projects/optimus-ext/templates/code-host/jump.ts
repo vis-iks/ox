@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { OxCommandPalette, type PaletteGroup } from 'optimus-ext/command-palette';
 import { isTypingTarget } from 'optimus-ext/shortcuts';
 import { Code } from './code';
@@ -25,7 +25,7 @@ export class JumpPalette {
   private readonly code = inject(Code);
   private readonly topics = inject(Topics);
   /** Set for a moment after `g`: the next letter says where to. */
-  private going = 0;
+  private readonly going = signal(0);
 
   private readonly places: Readonly<Record<string, { readonly label: string; readonly icon: string; readonly place: Place }>> = {
     code: { label: 'Code', icon: 'pi pi-code', place: { tab: 'code' } },
@@ -77,8 +77,8 @@ export class JumpPalette {
     if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || isTypingTarget(event.target) || (event.target as Element).closest?.('[role=dialog], [role=listbox], [role=menu]')) return;
     const place = this.repo.place();
     const key = event.key;
-    if (Date.now() - this.going < 1200 && key in TABS) this.repo.show(TABS[key]);
-    else if (key === 'g') this.going = Date.now();
+    if (Date.now() - this.going() < 1200 && key in TABS) this.repo.show(TABS[key]);
+    else if (key === 'g') this.going.set(Date.now());
     else if (key === 't') this.jump.open('files');
     else if (key === 'c') this.repo.go({ tab: 'issues', view: 'new' });
     else if (key === '/') {
@@ -89,7 +89,7 @@ export class JumpPalette {
       if (key === 'b') this.repo.go({ ...place, view: place.view === 'blame' ? undefined : 'blame' });
       else if (this.code.isBranch(this.code.ref())) this.repo.go({ ...place, view: 'edit' });
     } else return;
-    if (key !== 'g') this.going = 0;
+    if (key !== 'g') this.going.set(0);
     event.preventDefault();
   }
 }

@@ -1,6 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { EMPTY_QUERY, type Query, type QueryField, formatQuery, parseQuery } from 'optimus-ext/query';
 import { OxQueryChip, OxQueryInput, OxQuerySuggestion } from 'optimus-ext/query-input';
 
@@ -51,14 +50,14 @@ const PRIORITY_COLORS: Readonly<Record<string, string>> = { low: 'var(--p-green-
  */
 @Component({
   selector: 'ox-demo-query-input-slots',
-  imports: [Avatar, OxNameColor, OxQueryInput, OxQueryChip, OxQuerySuggestion],
+  imports: [OxPersonAvatar, OxQueryInput, OxQueryChip, OxQuerySuggestion],
   template: `
     <ox-query-input [(query)]="query" [fields]="fields">
       <ng-template oxQueryChip let-chip>
         @let filter = read(chip.text);
         <span class="chip">
           @if (filter.field === 'assignee') {
-            <p-avatar shape="circle" [label]="filter.value.charAt(0).toUpperCase()" [oxNameColor]="filter.value" aria-hidden="true" />{{ filter.value }}
+            <ox-person-avatar decorative size="1.125rem" [name]="filter.value" />{{ filter.value }}
           } @else if (filter.field === 'priority') {
             <span class="dot" [style.background]="colors[filter.value]"></span>{{ filter.value }}
           } @else {
@@ -69,7 +68,7 @@ const PRIORITY_COLORS: Readonly<Record<string, string>> = { low: 'var(--p-green-
       <ng-template oxQuerySuggestion let-suggestion>
         <span class="chip">
           @if (suggestion.complete && suggestion.detail === 'Assignee') {
-            <p-avatar shape="circle" [label]="suggestion.label.charAt(0).toUpperCase()" [oxNameColor]="suggestion.label" aria-hidden="true" />
+            <ox-person-avatar decorative [name]="suggestion.label" />
           } @else if (suggestion.complete && colors[suggestion.label]; as color) {
             <span class="dot" [style.background]="color"></span>
           }
@@ -80,7 +79,6 @@ const PRIORITY_COLORS: Readonly<Record<string, string>> = { low: 'var(--p-green-
   `,
   styles: `
     .chip { display: inline-flex; align-items: center; gap: 0.375rem; vertical-align: top; }
-    .chip p-avatar { width: 1.125rem; height: 1.125rem; font-size: 0.75rem; }
     .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
   `,
 })

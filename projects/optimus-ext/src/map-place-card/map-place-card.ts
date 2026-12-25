@@ -339,7 +339,7 @@ export class OxMapPlaceCard<T = unknown> extends BaseComponent<MapPlaceCardPassT
   protected readonly ownSections = computed(() => this.sectionsTemplate() ?? this.sectionsChild()?.template ?? null);
   protected readonly texts$ = toSignal(this.config.translationObserver.pipe(mapTo(() => this.readTexts())), { initialValue: this.readTexts() });
   protected readonly copied = signal(false);
-  private copiedTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly copiedTimer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   protected readonly split = computed(() => splitActions(this.actions(), this.maxPrimary()));
   protected readonly moreItems = computed<MenuItem[]>(() => this.split().more.map((action) => ({ label: action.label, icon: action.icon, disabled: action.disabled, command: () => this.run(action) })));
@@ -358,7 +358,7 @@ export class OxMapPlaceCard<T = unknown> extends BaseComponent<MapPlaceCardPassT
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer()));
   }
 
   protected onLink(event: MouseEvent, action: MapPlaceAction): void {
@@ -383,8 +383,8 @@ export class OxMapPlaceCard<T = unknown> extends BaseComponent<MapPlaceCardPassT
     }
     this.onCopy.emit(text);
     this.copied.set(true);
-    clearTimeout(this.copiedTimer);
-    this.copiedTimer = setTimeout(() => this.copied.set(false), 1500);
+    clearTimeout(this.copiedTimer());
+    this.copiedTimer.set(setTimeout(() => this.copied.set(false), 1500));
   }
 
   override onAfterViewChecked(): void {

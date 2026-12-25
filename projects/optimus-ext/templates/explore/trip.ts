@@ -101,33 +101,33 @@ export class Trip {
     }
     return null;
   });
-  private timer?: ReturnType<typeof setTimeout>;
-  private ticker?: ReturnType<typeof setInterval>;
-  private asked?: DirectionsRequest;
-  private made = 0;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
+  private readonly ticker = signal<ReturnType<typeof setInterval> | undefined>(undefined);
+  private readonly asked = signal<DirectionsRequest | undefined>(undefined);
+  private readonly made = signal(0);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.timer);
-      clearInterval(this.ticker);
+      clearTimeout(this.timer());
+      clearInterval(this.ticker());
     });
   }
 
   /** The way to a place, from where the trip starts now. */
   to(name: string, position: LngLat): void {
-    this.stops.update((stops) => [stops[0]?.position ? stops[0] : { id: 'from', name: 'Home', position: this.places.home().position }, { id: `s${this.made++}`, name, position }]);
+    this.stops.update((stops) => [stops[0]?.position ? stops[0] : { id: 'from', name: 'Home', position: this.places.home().position }, { id: `s${this.count()}`, name, position }]);
     this.open();
   }
 
   from(name: string, position: LngLat): void {
-    this.stops.update((stops) => [{ id: `s${this.made++}`, name, position }, stops.at(-1)?.position && stops.length > 1 ? stops.at(-1)! : { id: 'to', name: '', position: null }]);
+    this.stops.update((stops) => [{ id: `s${this.count()}`, name, position }, stops.at(-1)?.position && stops.length > 1 ? stops.at(-1)! : { id: 'to', name: '', position: null }]);
     this.open();
   }
 
   /** One more stop, before the end. */
   via(name: string, position: LngLat): void {
     this.stops.update((stops) => {
-      const stop = { id: `s${this.made++}`, name, position };
+      const stop = { id: `s${this.count()}`, name, position };
       const empty = stops.findIndex((own) => !own.position);
       return empty >= 0 ? stops.map((own, index) => (index === empty ? stop : own)) : [...stops.slice(0, -1), stop, ...stops.slice(-1)];
     });
@@ -141,12 +141,12 @@ export class Trip {
 
   /** Answers the panel. A real route service needs a moment too. */
   ask(request: DirectionsRequest): void {
-    clearTimeout(this.timer);
-    this.asked = request;
+    clearTimeout(this.timer());
+    this.asked.set(request);
     this.state.set('loading');
     this.step.set(null);
     this.stop();
-    this.timer = setTimeout(() => {
+    this.timer.set(setTimeout(() => {
       const stops = request.stops.flatMap((stop): LngLat[] => (stop.position ? [stop.position] : []));
       const goal = request.stops.at(-1)?.name || 'your destination';
       const leaves = request.departAt ? new Date(request.departAt) : new Date();
@@ -160,12 +160,13 @@ export class Trip {
       this.times.set(Object.fromEntries(MODES.map(({ id }) => [id, (id === mode ? found : answers(id, 1))[0]?.seconds])) as Partial<Record<Travel, number>>);
       this.state.set(found.length ? 'ready' : 'empty');
       if (found.length) this.places.frame(found.flatMap((own) => own.way.path));
-    }, 450);
+    }, 450));
   }
 
   /** A wish changed: ask the same again. */
   again(): void {
-    if (this.asked && this.state() !== 'idle') this.ask(this.asked);
+    const asked = this.asked();
+    if (asked && this.state() !== 'idle') this.ask(asked);
   }
 
   start(): void {
@@ -179,13 +180,13 @@ export class Trip {
 
   /** Goes on, or stands still. In the example a trip takes about a minute; your position goes into `along`. */
   move(on: boolean): void {
-    clearInterval(this.ticker);
+    clearInterval(this.ticker());
     this.moving.set(on);
     if (!on) return;
-    this.ticker = setInterval(() => {
+    this.ticker.set(setInterval(() => {
       this.along.update((along) => Math.min(1, along + 1 / 500));
       if (this.along() === 1) this.move(false);
-    }, 100);
+    }, 100));
   }
 
   /** Jumps to the start of a step. */
@@ -198,5 +199,11 @@ export class Trip {
   stop(): void {
     this.move(false);
     this.following.set(false);
+  }
+
+  private count(): number {
+    const own = this.made();
+    this.made.set(own + 1);
+    return own;
   }
 }

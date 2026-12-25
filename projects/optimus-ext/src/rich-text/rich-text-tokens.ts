@@ -52,7 +52,7 @@ export const richTextTokens = {
     color: '{overlay.select.color}',
     shadow: '{overlay.select.shadow}',
     width: '18rem',
-    maxHeight: '16rem',
+    maxHeight: 'min(20rem, 45vh)',
     padding: '{list.padding}',
     gap: '{list.gap}',
   },
@@ -63,5 +63,8 @@ export const richTextTokens = {
     focusBackground: '{list.option.focus.background}',
     focusColor: '{list.option.focus.color}',
     descriptionColor: '{text.muted.color}',
+    iconColor: '{text.muted.color}',
+    groupPadding: '{list.option.group.padding}',
+    groupColor: '{list.option.group.color}',
   },
 };

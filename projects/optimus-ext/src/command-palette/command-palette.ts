@@ -1,6 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, InjectionToken, TemplateRef, ViewEncapsulation, afterNextRender, booleanAttribute, computed, contentChild, effect, inject, input, model, numberAttribute, output, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, ElementRef, InjectionToken, TemplateRef, ViewEncapsulation, afterNextRender, booleanAttribute, computed, contentChild, effect, inject, input, linkedSignal, model, numberAttribute, output, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
@@ -294,7 +294,7 @@ export class OxCommandPalette extends BaseComponent<CommandPalettePassThrough> {
   readonly recent = input<readonly PaletteItem[]>([]);
   /** Whether the palette matches and ranks the items itself; turn it off when you answer `onSearch` with ready results. */
   readonly filter = input(true, { transform: booleanAttribute });
-  /** The typed text; two-way, so it can start filled. */
+  /** The typed text; two-way, so it can start filled. A dialog forgets it when it closes. */
   readonly query = model('');
   /** Shown in the empty field, and as its name; the translation's by default. */
   readonly placeholder = input<string | null>(null);
@@ -336,7 +336,8 @@ export class OxCommandPalette extends BaseComponent<CommandPalettePassThrough> {
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   protected readonly uid = `ox-command-palette-${++nextId}`;
-  protected readonly active = signal(0);
+  /** A new text starts at the top. */
+  protected readonly active = linkedSignal({ source: this.query, computation: () => 0 });
   private readonly translated = toSignal(this.config.translationObserver.pipe(map(() => this.config.translation)), { initialValue: this.config.translation });
 
   protected readonly t = computed<CommandPaletteTexts>(() => {
@@ -368,10 +369,12 @@ export class OxCommandPalette extends BaseComponent<CommandPalettePassThrough> {
 
   constructor() {
     super();
-    // A new text starts at the top.
+    // The next time it opens, it opens empty.
+    let open = false;
     effect(() => {
-      this.query();
-      untracked(() => this.active.set(0));
+      const closed = open && !this.visible();
+      open = this.visible();
+      if (closed) untracked(() => this.query.set(''));
     });
     // The typed text goes out, once things settle.
     effect((onCleanup) => {

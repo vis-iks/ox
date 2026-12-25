@@ -34,7 +34,7 @@ export class Broadcast {
   readonly result = signal<{ readonly seconds: number; readonly best: number; readonly follows: number; readonly subscribers: number } | null>(null);
   readonly channel = computed(() => this.channels.of(ME));
   readonly best = computed(() => Math.max(0, ...this.trend()));
-  private stop: (() => void) | undefined;
+  private readonly stop = signal<(() => void) | undefined>(undefined);
 
   constructor() {
     this.timers.every(1000, () => this.state() === 'live' && this.tick());
@@ -44,7 +44,7 @@ export class Broadcast {
     if (this.state() !== 'off') return;
     this.state.set('starting');
     this.result.set(null);
-    this.stop = this.timers.after(1800, () => {
+    this.stop.set(this.timers.after(1800, () => {
       this.state.set('live');
       this.seconds.set(0);
       this.follows.set(0);
@@ -54,11 +54,11 @@ export class Broadcast {
       // You may have gone to another channel while it started.
       if (this.view.place().page === 'dashboard') this.chat.open(ME);
       this.chat.tell(ME, 'You are live. Say hello!');
-    });
+    }));
   }
 
   cancel(): void {
-    this.stop?.();
+    this.stop()?.();
     this.state.set('off');
   }
 

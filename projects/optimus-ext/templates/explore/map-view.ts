@@ -5,6 +5,7 @@ import { Button } from '@openng/optimus-ui/button';
 import { ContextMenu } from '@openng/optimus-ui/contextmenu';
 import { Popover } from '@openng/optimus-ui/popover';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { type LngLat, formatArea, formatDistance, formatLngLat, haversineDistance } from 'optimus-ext/geo';
 import { type MapPick, OxMap } from 'optimus-ext/map';
 import type { MapBasemapOption } from 'optimus-ext/map-basemap-switch';
@@ -31,7 +32,7 @@ const AERIAL = { tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/W
   selector: 'ox-explore-map',
   imports: [
     Button, ContextMenu, FormsModule, Navigation, OxMap, OxMapControls, OxMapControlsExtra, OxMapFollow, OxMapGeojson, OxMapLayerList, OxMapMarker, OxMapMarkers, OxMapMeasure, OxMapRoute, OxMapScale, OxMapToolBar,
-    Popover, SelectButton,
+    OxFocusBack, Popover, SelectButton,
   ],
   template: `
     <ox-map [basemap]="drawn()" [camera]="{ center: [4.892, 52.3675], zoom: 13 }" (onMapContext)="menuAt($event)">

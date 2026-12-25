@@ -18,6 +18,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent
 import { Bind } from '@openng/optimus-ui/bind';
 import { Popover } from '@openng/optimus-ui/popover';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { MAP_CONTROLLER, fillText } from 'optimus-ext/geo';
 import { injectTexts } from 'optimus-ext/maplibre';
 import { type BasemapSwitchLayout, type MapBasemapOption, nextOption, resolveLayout, tileThumbnail } from './map-basemap-switch-model';
@@ -92,7 +93,7 @@ const MAP_BASEMAP_SWITCH_INSTANCE = new InjectionToken<OxMapBasemapSwitch>('MAP_
  */
 @Component({
   selector: 'ox-map-basemap-switch',
-  imports: [Bind, NgTemplateOutlet, Popover, Tooltip],
+  imports: [Bind, NgTemplateOutlet, OxFocusBack, Popover, Tooltip],
   template: `
     <ng-template #thumbOf let-view>
       @if (ownThumb(); as own) {

@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { OxMediaCard } from 'optimus-ext/media-card';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 
 /** A drawn picture as an address, so the example needs no file. */
 const picture = (hue: number): string =>
@@ -14,14 +13,14 @@ const picture = (hue: number): string =>
  */
 @Component({
   selector: 'ox-demo-media-card-basic',
-  imports: [Avatar, Button, OxMediaCard, OxNameColor],
+  imports: [Button, OxMediaCard, OxPersonAvatar],
   template: `
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.5rem 1rem">
       <ox-media-card title="Building a wooden boat, day 12" owner="Ada Vermeer" detail="1.2k watching" badge="Live" live [image]="pictures[0]">
-        <p-avatar oxMediaCardAvatar label="A" shape="circle" oxNameColor="Ada Vermeer" />
+        <ox-person-avatar oxMediaCardAvatar decorative name="Ada Vermeer" />
       </ox-media-card>
       <ox-media-card title="Sourdough for beginners" owner="Bo Janssen" detail="Yesterday" badge="14:32" [progress]="0.4" [image]="pictures[1]">
-        <p-avatar oxMediaCardAvatar label="B" shape="circle" oxNameColor="Bo Janssen" />
+        <ox-person-avatar oxMediaCardAvatar decorative name="Bo Janssen" />
       </ox-media-card>
       <ox-media-card title="Autumn in the hills" detail="48 photos" [image]="pictures[2]">
         <p-button oxMediaCardActions icon="pi pi-ellipsis-v" severity="secondary" size="small" [text]="true" [rounded]="true" ariaLabel="More for Autumn in the hills" />

@@ -160,7 +160,7 @@ Down, Home and End move between rows; each row can carry actions of its own.
 | `showControls` | `boolean` | `true` | The count line, the "only in view" switch and the sort. |
 | `showSort` | `boolean` | `true` | The sort buttons. |
 | `showViewSwitch` | `boolean` | `true` | The switch "Only in view". |
-| `sort` | `"distance" \| "name"` | `'distance'` | `distance` (nearest first) or `name`; two-way. Two-way: `[(sort)]`. |
+| `sort` | `"name" \| "distance"` | `'distance'` | `distance` (nearest first) or `name`; two-way. Two-way: `[(sort)]`. |
 | `unstyled` | `boolean \| undefined` | - | Indicates whether the component should be rendered without styles. |
 
 #### Outputs

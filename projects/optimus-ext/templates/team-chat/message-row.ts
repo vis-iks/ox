@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { OxAvatarStack } from 'optimus-ext/avatar-stack';
 import { OxContextMenuTrigger } from 'optimus-ext/context-menu';
 import { OxReactionPicker, OxReactions } from 'optimus-ext/reactions';
 import { OxRichText, OxRichTextView, type RichTextMentionPress, isRichTextEmpty } from 'optimus-ext/rich-text';
@@ -18,7 +19,7 @@ import { View } from './view';
 /** One message: who, when, the words, what hangs under it, and what you can do with it on hover, focus or a right click. */
 @Component({
   selector: 'ox-team-chat-message',
-  imports: [ButtonModule, DatePipe, Face, Files, FormsModule, OxContextMenuTrigger, OxReactionPicker, OxReactions, OxRichText, OxRichTextView, PollCard, Preview, Tool],
+  imports: [ButtonModule, DatePipe, Face, Files, FormsModule, OxAvatarStack, OxContextMenuTrigger, OxReactionPicker, OxReactions, OxRichText, OxRichTextView, PollCard, Preview, Tool],
   template: `
     @let own = message();
     <div class="row" role="group" tabindex="0" [attr.aria-label]="'Message of ' + author().name" [class.lead]="lead()" [class.named]="named()" [class.sending]="own.sending" [class.compact]="prefs.compact()" [oxContextMenuTrigger]="menu" (pointerenter)="near.set(true)" (focusin)="near.set(true)">
@@ -49,7 +50,7 @@ import { View } from './view';
         }
         @if (editing()) {
           <div #edit class="edit" (keydown.escape)="messages.editing.set(null)">
-            <ox-rich-text singleLine enterSends ariaLabel="Change your message" [triggers]="commands.triggers()" [ngModel]="own.html" (onChange)="text = $event.value" (onReady)="text = own.html; $event.focus(); edit.scrollIntoView({ block: 'nearest' })" (onSubmit)="save()" />
+            <ox-rich-text singleLine enterSends ariaLabel="Change your message" [triggers]="commands.triggers()" [ngModel]="own.html" (onChange)="text.set($event.value)" (onReady)="text.set(own.html); $event.focus(); edit.scrollIntoView({ block: 'nearest' })" (onSubmit)="save()" />
             <span class="muted">Enter saves, Escape cancels</span>
             <p-button size="small" severity="secondary" [text]="true" label="Cancel" (onClick)="messages.editing.set(null)" />
             <p-button size="small" label="Save" (onClick)="save()" />
@@ -74,9 +75,7 @@ import { View } from './view';
         }
         @if (own.answers?.length && !inThread()) {
           <button type="button" class="thread" (click)="view.show({ kind: 'thread', id: own.id })">
-            @for (id of answerers(); track id) {
-              <ox-team-chat-face [id]="id" size="1.25rem" />
-            }
+            <ox-avatar-stack decorative size="1.5rem" [people]="answerers()" [max]="4" />
             <strong>{{ own.answers!.length === 1 ? '1 answer' : own.answers!.length + ' answers' }}</strong>
             <span class="muted">{{ when(own.answers!.at(-1)!.sentAt) }}</span>
           </button>
@@ -161,16 +160,16 @@ export class MessageRow {
   protected readonly named = computed(() => namesMe(this.message()));
   protected readonly editing = computed(() => this.messages.editing() === this.message().id);
   protected readonly quoted = computed(() => (this.message().replyTo ? this.messages.find(this.message().replyTo!) : undefined));
-  protected readonly answerers = computed(() => [...new Set((this.message().answers ?? []).map((answer) => answer.authorId))].slice(0, 4));
+  protected readonly answerers = computed(() => [...new Set((this.message().answers ?? []).map((answer) => answer.authorId))].map((id) => this.places.person(id)));
   protected readonly menu = { show: (event: MouseEvent) => this.openMenu(event) };
-  protected text = '';
+  protected readonly text = signal('');
 
   protected save(): void {
     const own = this.message();
     this.messages.editing.set(null);
     this.view.focus.update((count) => count + 1);
-    if (isRichTextEmpty(this.text) && !own.files?.length) this.menus.remove(own);
-    else if (this.text !== own.html) this.messages.change(own.id, { html: this.text, edited: true });
+    if (isRichTextEmpty(this.text()) && !own.files?.length) this.menus.remove(own);
+    else if (this.text() !== own.html) this.messages.change(own.id, { html: this.text(), edited: true });
   }
 
   protected profile(event: Event): void {

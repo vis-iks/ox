@@ -7,6 +7,9 @@ export const itemPickerTokens = {
     width: '18rem',
     gap: '0.5rem',
   },
+  value: {
+    padding: '0.25rem 0.375rem',
+  },
   detail: {
     color: '{text.muted.color}',
     fontSize: '0.875rem',

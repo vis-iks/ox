@@ -247,7 +247,7 @@ A vehicle with the hops it runs, in the order of time.
 | Name | Type | Description |
 |---|---|---|
 | `id` | `string` | Stays the same as long as the trip runs. |
-| `mode` | `"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other"` | - |
+| `mode` | `"plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "metro" \| "tram" \| "walk" \| "bike" \| "run"` | - |
 | `line?` | `string \| null \| undefined` | - |
 | `color?` | `string \| null \| undefined` | The line's own colour and that of the icon on it, as CSS colours; those of the mode without. |
 | `textColor?` | `string \| null \| undefined` | - |
@@ -316,8 +316,8 @@ A whole trip: its stops in order and the one line it follows.
 | `calls` | `readonly VehicleCall[]` | - |
 | `path` | `readonly LngLat[]` | - |
 | `line?` | `string \| null \| undefined` | - |
-| `mode` | `"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other"` | - |
 | `id` | `string` | Stays the same as long as the trip runs. |
+| `mode` | `"plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "metro" \| "tram" \| "walk" \| "bike" \| "run"` | - |
 | `color?` | `string \| null \| undefined` | The line's own colour and that of the icon on it, as CSS colours; those of the mode without. |
 | `textColor?` | `string \| null \| undefined` | - |
 | `live?` | `boolean \| undefined` | `false` when the times are the timetable's: it is drawn faint, since that is where it should be. |

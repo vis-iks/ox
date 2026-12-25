@@ -1,3 +1,5 @@
+import { timeAgo } from 'optimus-ext/time-ago';
+
 /** Somebody on the app, or an account of a place or a shop. */
 export interface Person {
   readonly id: string;
@@ -118,18 +120,8 @@ export interface Place {
   readonly id?: string;
 }
 
-const DAY = 86_400_000;
-const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
-
-/** `Just now`, `5 min`, `3 h`, `2 d`, `3 w`, then the date. */
-export function since(at: number, now = Date.now()): string {
-  const passed = now - at;
-  if (passed < 60_000) return 'Just now';
-  if (passed < 3_600_000) return `${Math.floor(passed / 60_000)} min`;
-  if (passed < DAY) return `${Math.floor(passed / 3_600_000)} h`;
-  if (passed < 7 * DAY) return `${Math.floor(passed / DAY)} d`;
-  return passed < 56 * DAY ? `${Math.floor(passed / (7 * DAY))} w` : DATE.format(at);
-}
+/** `5m ago`, `3h ago`, `2w ago`, then the date. */
+export const since = (at: number, now?: number): string => timeAgo(at, now, { locale: 'en-GB', format: 'narrow', dateAfter: 56 });
 
 /** `941`, `12.4k`, `1.2M`. */
 export function short(count: number): string {

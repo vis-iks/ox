@@ -10,10 +10,13 @@ Machine-readable API: manifest.json (the schema of https://optimus.openng.org/ll
 - [Action bar](components/action-bar.md): A row of a page's actions from a typed list: grouped with dividers, a disabled action says why in its tooltip (and stays focusable so the reason can be read).
 - [Activity calendar](components/activity-calendar.md): An activity calendar: one month of days, the marked ones filled in the accent and joined into runs within each week, special days ringed, today outlined and the days still to come muted.
 - [Activity feed](components/activity-feed.md): A feed of who did what, newest first, grouped by day (*Today*, *Yesterday*, then dates).
+- [Amount split](components/amount-split.md): Divides an amount between people: evenly between those who are ticked, by shares, or in exact amounts.
 - [Announcement](components/announcement.md): A notice for a period: a title and a message with a severity, shown from `from` until `until` (both optional), with an optional action (a link, or a button) and a close button.
 - [App bar](components/app-bar.md): The bar on top of an application: the page's name, tabs and buttons, and at its end what is always there.
 - [App shell](components/app-shell.md): The frame of an application: an app drawer at the side, a bar on top and the page under it.
 - [Audio clip](components/audio-clip.md): One recording played for real: its waveform to seek on (click, drag or the arrow keys), play and pause, 10 seconds back and forward, mute and the time; a voice memo, a sound in a photo library.
+- [Avatar stack](components/avatar-stack.md): Who is in something, in little room: the first few people as overlapping avatars, and `+3` for the others.
+- [Booking card](components/booking-card.md): Something that is booked, as a ticket shows it: a flight or a train from here to there, a room or a car from day to day, a table or a visit at a time.
 - [Breadcrumb overflow](components/breadcrumb-overflow.md): Folds a long trail of a `p-breadcrumb`: when it has more levels than `oxOverflowMax`, or does not fit its width, the middle levels become a *...* item that opens them as a list of links.
 - [Bullet meter](components/bullet-meter.md): A bullet meter: a value as a fill along a bar from 0 to `max` (the limit), with a mark at `target` (a goal, a face value).
 - [Calendar](components/calendar.md): A whole calendar: a bar with Today, back and forward, the period in words and a view switch; beside it a small month and the calendars to turn on and off; and the views day, work week, week, month, agenda and rooms, with events you can drag.
@@ -41,9 +44,11 @@ Machine-readable API: manifest.json (the schema of https://optimus.openng.org/ll
 - [Event timeline](components/event-timeline.md): Lanes of event markers and spans on a time axis, a playhead at `time` and a visible `window` to zoom and pan.
 - [Facets](components/facets.md): A faceted filter: groups of values with counts and checkboxes, OR within a group and AND across groups (`matchesFacets`).
 - [Facets switch](components/facets-switch.md): A yes/no facet: a switch, its label and how many it would match, dimmed at zero.
+- [File drop](components/file-drop.md): A box to choose a file, or to drop one in.
 - [Filmstrip](components/filmstrip.md): A horizontal strip of thumbnails with the current one marked: the assets of a collection, or moments of a recording (`caption` holds the time).
 - [Filter builder](components/filter-builder.md): Rows of field, operator (by the field's type: text, number, date, enum) and value, in an AND/OR group with nested groups one level down.
 - [Floating toolbar](components/floating-toolbar.md): Makes a `p-toolbar` float over a surface: a card with the overlay shadow, placed by `position` inside the nearest positioned ancestor, and clear of it, so the surface stays clickable around the toolbar.
+- [Focus back](components/focus-back.md): A `p-popover` that closes gives the focus back to what opened it.
 - [Histogram slider](components/histogram-slider.md): A range slider under a histogram of what the range would match: a price filter, a rating, a duration.
 - [Hover card](components/hover-card.md): A card that opens over a name, a link or an issue number when the pointer rests on it or the keyboard reaches it, with what someone would otherwise open a page for.
 - [Icon picker](components/icon-picker.md): Picks one icon from the sets the app gives.
@@ -51,6 +56,7 @@ Machine-readable API: manifest.json (the schema of https://optimus.openng.org/ll
 - [Inline edit](components/inline-edit.md): A value shown as text that becomes an editor when someone double-clicks it or presses Enter or F2: a text field, a number field or a list of choices.
 - [Inspector section](components/inspector-section.md): One titled part of a details panel, its heading a button that folds it (`aria-expanded`, `aria-controls`).
 - [Item picker](components/item-picker.md): A button that opens a list to search and tick: the labels, assignees or status of an issue, beside the place where the picked ones are shown.
+- [Itinerary](components/itinerary.md): The stops of a day in the order they come: a time and a numbered marker, what it is, what is wrong with it, and between two stops how to get there.
 - [Journey card](components/journey-card.md): One way to get there, in a list to choose from: when it leaves and arrives with the delays, how long it takes, the lines it uses, and the transfers, platform, crowding and price.
 - [Journey timeline](components/journey-timeline.md): A journey from start to end as one line down the page: times and durations left of it, the stops and the rides right of it, every ride in the colour of its line.
 - [Json tree](components/json-tree.md): A JSON value as a collapsible tree: keys, values coloured by type and also named by type for screen readers (never colour alone), counts on collapsed objects and arrays, *Expand all* and *Collapse all*, and *Copy path* and *Copy value* for the active line (the path as JSONPath, `$.spec.containers[0].image`).
@@ -97,12 +103,14 @@ Machine-readable API: manifest.json (the schema of https://optimus.openng.org/ll
 - [Nav rail](components/nav-rail.md): The app drawer: your logo, a link per app or section, a foot, and a button that folds it to icons.
 - [New items pill](components/new-items-pill.md): "N new" over the top of a scrolling list while newer items wait in a queue, as Mastodon and Instagram do: nothing is inserted until the reader asks (`onShow`), so the list never jumps while being read.
 - [Notification list](components/notification-list.md): A notification list: newest first, grouped under Today, Yesterday and Earlier, with read and unread rows, a count, "mark all read" and a toggle per row.
+- [Opening hours](components/opening-hours.md): Whether a shop, a museum or a desk is open now and until when, on one line; press it for the hours of every day, with today marked.
 - [Page bar](components/page-bar.md): The bar over a pane (a list, an open item, a card): its title, what goes with it and its small controls, on an element of your own.
 - [Page layout](components/page-layout.md): The body of a page: a side column, an open item and the main part, each scrolling on its own, so the page never does.
 - [Pager stepper](components/pager-stepper.md): Previous, "2 of 3", next: steps through the versions of one thing (the answers to a prompt, the drafts of a document).
 - [Pan zoom](components/pan-zoom.md): A surface the viewer pans and zooms: drag the background, turn the wheel, pinch with two fingers, press `+` `-` `0` `F` (and the arrow keys when the surface itself has focus).
 - [Pan zoom minimap](components/pan-zoom-minimap.md): An overview of the whole world with the visible area framed, docked above the toolbar of `ox-pan-zoom`: press or drag on it to move the view there.
 - [Period brush](components/period-brush.md): A histogram of buckets (one column each) with a selected period.
+- [Person avatar](components/person-avatar.md): Somebody's picture: their photo, or their initials in a colour that always belongs to that name.
 - [Pivot](components/pivot.md): A pivot / crosstab: a `PivotResult` as a table, row keys down, column keys across, the aggregate in each cell with row, column and grand totals.
 - [Presence](components/presence.md): Presence on an avatar group: who is here, each person once, the first `max` shown and the rest folded into a `+3` that names them.
 - [Progress ring](components/progress-ring.md): How far something has come, as a ring: a course's progress, a weekly goal, a quota.
@@ -128,6 +136,7 @@ Machine-readable API: manifest.json (the schema of https://optimus.openng.org/ll
 - [Shortcuts](components/shortcuts.md): A page's keyboard shortcuts behind one small button: a panel of keys and what they do, instead of a line of text on the page.
 - [Side sheet](components/side-sheet.md): A panel beside what it belongs to (a map, a list): full height on a desktop, with « to fold it away; on a phone (`phone`) a bottom sheet over the frame that snaps to its title, half or nearly all of the frame, by dragging or tapping its handle or with the arrow keys.
 - [Signature pad](components/signature-pad.md): The drawing surface of a signature: draw with a mouse, finger or pen, undo a stroke, clear.
+- [Snackbar](components/snackbar.md): One short message at the bottom of the window: what just happened, with a button to undo it.
 - [Span waterfall](components/span-waterfall.md): A tree grid of spans: each row has the span's name beside a bar on one shared time axis, its duration, an error marked by icon and hatching, and the critical path (from the root, always into the child that ends last).
 - [Sparkline](components/sparkline.md): A word-sized trend: plain SVG, no chart library, so it fits a table cell or a line of text.
 - [Splitter](components/splitter.md): Three additions to `p-splitter`, each switched on by its own attribute: - `oxCollapsible`: a pane folds away (hidden, its size handed to a neighbour) and comes back at its last size.
@@ -140,6 +149,7 @@ Machine-readable API: manifest.json (the schema of https://optimus.openng.org/ll
 - [Swatches](components/swatches.md): Pick one colour from a set, as a row of round swatches: one radio group, so Tab reaches the chosen swatch (or the first) and the arrow keys move the choice.
 - [Textarea max rows](components/textarea-max-rows.md): `oxMaxRows` on `<textarea pTextarea autoResize>`: grows with its text up to that many lines, then scrolls (a chat or comment composer).
 - [Threshold bars](components/threshold-bars.md): Bars for bounded things (resources, quotas, budgets): each with its threshold ticks, the exact value as text, an optional tiny trend (`ox-sparkline`) and, past a threshold, an icon and a word as well as the colour.
+- [Time ago](components/time-ago.md): A moment as people say it, "3 hours ago" or "in 2 days", with the whole date on hover.
 - [Time range](components/time-range.md): The time range a page shows: a button that reads *Last hour · 08:42 – 09:42* and opens the presets (last 15 min, 1 h, 6 h, 24 h, 7 d, today) and a custom from/to (a date and a 24-hour time each, checked that the start comes first), with the time zone always on screen.
 - [Tool rail](components/tool-rail.md): A toolbar of tools, one of them active: an editor's Select, Hand, Pin, Line.
 - [Tour](components/tour.md): A guided walkthrough: one step at a time it dims the page, cuts out the part it is about and explains it in a card styled like Optimus's popover, beside the part: *Back*, *Next* (*Done* on the last) and *Skip*.

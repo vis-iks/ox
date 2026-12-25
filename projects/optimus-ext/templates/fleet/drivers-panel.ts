@@ -1,13 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Select } from '@openng/optimus-ui/select';
 import { OxEmptyState } from 'optimus-ext/empty-state';
 import { formatDistance } from 'optimus-ext/geo';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { Alarms } from './alarms';
 import type { Driver } from './data';
 import { DriverForm } from './driver-form';
@@ -18,12 +17,12 @@ import { LOOK } from './look';
 /** Who drives: their vehicle, licence and week, and how to reach them. */
 @Component({
   selector: 'ox-fleet-drivers',
-  imports: [Avatar, Button, DatePipe, DriverForm, FormsModule, InputText, OxEmptyState, OxNameColor, Select],
+  imports: [Button, DatePipe, DriverForm, FormsModule, InputText, OxEmptyState, OxPersonAvatar, Select],
   template: `
     @if (open(); as own) {
       <p-button class="back" size="small" severity="secondary" [text]="true" icon="pi pi-arrow-left" label="All drivers" (onClick)="back()" />
       <div class="line tight">
-        <p-avatar shape="circle" size="large" [label]="own.name.charAt(0)" [oxNameColor]="own.name" aria-hidden="true" />
+        <ox-person-avatar decorative size="large" [name]="own.name" />
         <span class="text"><h2>{{ own.name }}</h2><span class="muted">Badge {{ own.badge }}</span></span>
       </div>
       <div class="line">
@@ -52,7 +51,7 @@ import { LOOK } from './look';
       <ul class="rows">
         @for (own of shown(); track own.id) {
           <li class="row">
-            <p-avatar shape="circle" [label]="own.name.charAt(0)" [oxNameColor]="own.name" aria-hidden="true" />
+            <ox-person-avatar decorative [name]="own.name" />
             <span class="text"><button type="button" class="main" [attr.data-ox-return-focus]="own.id" (click)="openId.set(own.id)">{{ own.name }}</button><span class="muted">{{ vehicleOf(own)?.name ?? 'No vehicle' }}</span></span>
             @if (left(own) < 60) { <span class="muted" [class.soon]="left(own) >= 0" [class.late]="left(own) < 0">Licence {{ left(own) < 0 ? 'ended' : left(own) + ' days' }}</span> }
           </li>

@@ -2,11 +2,12 @@ import { Component, computed, inject, input, linkedSignal, signal } from '@angul
 import { Button } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
 import { OxDiff, splitLines } from 'optimus-ext/diff';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Code } from './code';
 import { Editor } from './editor';
 import { LOOK } from './look';
 import type { Thread } from './model';
-import { Ago, Face } from './parts';
+import { Face } from './parts';
 import { Pulls } from './pulls';
 import { Repo } from './repo';
 import { TextView } from './text';
@@ -15,7 +16,7 @@ import { Topics } from './topics';
 /** A talk under a line: answers, a suggestion to take over, and done when it is resolved. */
 @Component({
   selector: 'ox-code-host-thread',
-  imports: [Ago, Button, Editor, Face, OxDiff, Tag, TextView],
+  imports: [Button, Editor, Face, OxDiff, OxTimeAgo, Tag, TextView],
   template: `
     @let own = thread();
     <section class="box" [attr.aria-label]="'Talk on line ' + own.line + ' of ' + own.path">
@@ -33,7 +34,7 @@ import { Topics } from './topics';
             <li>
               <ox-code-host-face size="small" [id]="remark.author" />
               <div class="stack tight">
-                <span class="small"><span class="strong">{{ repo.person(remark.author).name }}</span>&ngsp;<ox-code-host-ago class="muted" [at]="remark.at" /></span>
+                <span class="small"><span class="strong">{{ repo.person(remark.author).name }}</span>&ngsp;<ox-time-ago class="muted" [at]="remark.at" /></span>
                 <ox-code-host-text [html]="remark.html" />
                 @if (remark.suggestion !== undefined) {
                   <div class="box">

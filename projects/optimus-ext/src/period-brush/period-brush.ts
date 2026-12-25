@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, InjectionToken, ViewEncapsulation, computed, inject, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, InjectionToken, ViewEncapsulation, computed, inject, input, model, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
@@ -143,7 +143,7 @@ export class OxPeriodBrush extends BaseComponent<PeriodBrushPassThrough> {
   /** The accessible name of the histogram and the slider; by default the translated "Histogram, {count} periods". */
   readonly ariaLabel = input<string | null>(null);
 
-  private dragFrom: number | null = null;
+  private readonly dragFrom = signal<number | null>(null);
 
   private readonly translated = toSignal(this.config.translationObserver.pipe(map(() => this.textsFromConfig())), {
     initialValue: this.textsFromConfig(),
@@ -226,16 +226,18 @@ export class OxPeriodBrush extends BaseComponent<PeriodBrushPassThrough> {
   protected down(event: PointerEvent): void {
     if (!this.buckets().length) return;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    this.dragFrom = this.columnAt(event);
-    this.commit(this.dragFrom, this.dragFrom);
+    const from = this.columnAt(event);
+    this.dragFrom.set(from);
+    this.commit(from, from);
   }
 
   protected move(event: PointerEvent): void {
-    if (this.dragFrom !== null) this.commit(this.dragFrom, this.columnAt(event));
+    const from = this.dragFrom();
+    if (from !== null) this.commit(from, this.columnAt(event));
   }
 
   protected up(): void {
-    this.dragFrom = null;
+    this.dragFrom.set(null);
   }
 
   /** The texts from Optimus's translation (spoken ones under `aria`), English where a key is missing. */

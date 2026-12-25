@@ -1,11 +1,12 @@
 import { Component, computed, inject, input, viewChild } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
 import { SplitButton } from '@openng/optimus-ui/splitbutton';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { CommentView } from './comment';
 import { Editor } from './editor';
 import { LOOK } from './look';
 import { ME, type Topic } from './model';
-import { Ago, Face, Go, linkTo } from './parts';
+import { Face, Go, linkTo } from './parts';
 import { Pulls } from './pulls';
 import { Repo } from './repo';
 import { TextView } from './text';
@@ -17,7 +18,7 @@ const VERDICTS = { approved: { icon: 'pi pi-check-circle good', text: 'approved 
 /** Everything that was said and done, the open talks in the files, and a field to answer. */
 @Component({
   selector: 'ox-code-host-talk',
-  imports: [Ago, Button, CommentView, Editor, Face, Go, SplitButton, TextView, ThreadView],
+  imports: [Button, CommentView, Editor, Face, Go, OxTimeAgo, SplitButton, TextView, ThreadView],
   template: `
     @let own = topic();
     <ox-code-host-comment first [key]="own.number + '-0'" verb="opened this" [author]="own.author" [at]="own.at" [html]="own.html" [reactions]="own.reactions ?? []" [edited]="!!own.edited" [locked]="!!own.locked" [link]="link()" (react)="topics.react(own.number, null, $event)" (changed)="topics.edit(own.number, null, $event)" (quote)="quote($event)" />
@@ -30,7 +31,7 @@ const VERDICTS = { approved: { icon: 'pi pi-check-circle good', text: 'approved 
             <div class="event small">
               <i [class]="entry.kind === 'review' ? verdicts[entry.verdict!].icon : entry.icon + ' muted'" aria-hidden="true"></i>
               <ox-code-host-face size="small" [id]="entry.author" />
-              <span class="grow words"><span class="strong">{{ repo.person(entry.author).name }}</span>&ngsp;@if (entry.kind === 'review') { <span>{{ verdicts[entry.verdict!].text }}</span> } @else { <ox-code-host-text class="flat" [html]="entry.text!" /> }<ox-code-host-ago class="muted" [at]="entry.at" />
+              <span class="grow words"><span class="strong">{{ repo.person(entry.author).name }}</span>&ngsp;@if (entry.kind === 'review') { <span>{{ verdicts[entry.verdict!].text }}</span> } @else { <ox-code-host-text class="flat" [html]="entry.text!" /> }<ox-time-ago class="muted" [at]="entry.at" />
                 @if (entry.kind === 'review' && entry.html) { <ox-code-host-text class="judged" [html]="entry.html" /> }
               </span>
             </div>
@@ -55,7 +56,7 @@ const VERDICTS = { approved: { icon: 'pi pi-check-circle good', text: 'approved 
         <ox-code-host-editor class="grow" send="Comment" placeholder="Write a comment, @ for a person and # for an issue" [key]="'talk-' + own.number" (sent)="say($event)">
           @if (own.state === 'open') {
             @if (own.change) { <p-button size="small" severity="secondary" [outlined]="true" [label]="written() ? 'Comment and close' : 'Close pull request'" (onClick)="close()" /> }
-            @else { <p-splitbutton size="small" severity="secondary" [outlined]="true" appendTo="body" menuButtonAriaLabel="Other ways to close" [label]="written() ? 'Comment and close' : 'Close as done'" [model]="ways" (onClick)="close()" /> }
+            @else { <p-splitbutton size="small" severity="secondary" [outlined]="true" appendTo="body" expandAriaLabel="Other ways to close" [label]="written() ? 'Comment and close' : 'Close as done'" [model]="ways" (onClick)="close()" /> }
           } @else if (own.state === 'closed') { <p-button size="small" severity="secondary" [outlined]="true" label="Open again" (onClick)="reopen()" /> }
         </ox-code-host-editor>
       </div>
@@ -71,7 +72,7 @@ const VERDICTS = { approved: { icon: 'pi pi-check-circle good', text: 'approved 
       .flat { display: inline; }
       .flat ::ng-deep ox-rich-text-view { display: inline; }
       .words { overflow-wrap: anywhere; }
-      .words > ox-code-host-ago { margin-inline-start: 0.25em; }
+      .words > ox-time-ago { margin-inline-start: 0.25em; }
       .judged { margin-top: 0.25rem; }
       .in, .answer { margin-inline-start: 2.75rem; }
       .answer { display: flex; gap: 0.75rem; margin-inline-start: 0; padding-top: 1.25rem; border-top: 1px solid var(--p-content-border-color); }

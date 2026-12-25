@@ -4,4 +4,5 @@ export * from './rich-text';
 export * from './rich-text-toolbar';
 export * from './rich-text-view';
 export * from './rich-text-style';
+export { type RichTextSetup, richTextExtensions } from './rich-text-extensions';
 export { richTextTokens } from './rich-text-tokens';

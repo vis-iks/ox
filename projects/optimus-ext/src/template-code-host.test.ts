@@ -96,7 +96,7 @@ describe('the code host', () => {
     expect(code.head('new-one')).toBe(code.head('marker-cache'));
     code.deleteBranch('new-one');
     expect(code.isBranch('new-one')).toBe(false);
-    repo.message()!.undo!();
+    repo.message()!.action!.run();
     expect(code.isBranch('new-one')).toBe(true);
   });
 
@@ -111,7 +111,7 @@ describe('the code host', () => {
     await fixture.whenStable();
     await press('Close');
     expect([topics.get(54)!.state, topics.get(45)!.state]).toEqual(['closed', 'closed']);
-    repo.message()!.undo!();
+    repo.message()!.action!.run();
     expect(topics.get(54)!.state).toBe('open');
   });
 
@@ -148,11 +148,11 @@ describe('the code host', () => {
     topics.edit(57, id, '<p>Changed.</p>');
     topics.remove(57, id);
     expect(topics.get(57)!.entries.some((entry) => entry.id === id)).toBe(false);
-    repo.message()!.undo!();
+    repo.message()!.action!.run();
     expect(topics.get(57)!.entries[1]).toMatchObject({ id, html: '<p>Changed.</p>', edited: true });
     topics.removeLabel(topics.label('design')!);
     expect(topics.get(57)!.labels).toEqual([]);
-    repo.message()!.undo!();
+    repo.message()!.action!.run();
     expect(topics.get(57)!.labels).toEqual(['design']);
   });
 
@@ -242,7 +242,8 @@ describe('the code host', () => {
   it('reads text: links, closing words, Markdown, colours and merges', () => {
     expect(withLinks('<p>See #5, @ada and <code>#5</code>, not #9</p>', (number) => number === 5)).toBe('<p>See <a href="#5">#5</a>, <a href="@ada" class="ox-rich-text-mention">@ada</a> and <code>#5</code>, not #9</p>');
     expect(closedBy('<li>Done</li><p>Closes #5, fixes #6</p>')).toEqual([5, 6]);
-    expect(markdownToHtml('# A <b>\n\n- one\n- `two`')).toBe('<h1>A &lt;b&gt;</h1><ul><li><p>one</p></li><li><p><code>two</code></p></li></ul>');
+    expect(markdownToHtml('# A & B\n\n- one\n- `<b>`')).toBe('<h1>A &amp; B</h1><ul><li><p>one</p></li><li><p><code>&lt;b&gt;</code></p></li></ul>');
+    expect(markdownToHtml('[x](javascript:alert(1))')).not.toContain('javascript');
     expect(highlight("const a = 'b'; // c", 'x.ts')[0].filter(({ tone }) => tone !== 'plain').map(({ tone }) => tone)).toEqual(['keyword', 'string', 'comment']);
     expect(mergeTexts('a\nb\nc\n', 'A\nb\nc\n', 'a\nb\nC\n')).toBe('A\nb\nC\n');
     expect(mergeTexts('a\nb\n', 'x\nb\n', 'y\nb\n')).toBeNull();

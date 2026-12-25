@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import type { RichTextTrigger } from 'optimus-ext/rich-text';
 import { richTextToPlain } from 'optimus-ext/rich-text';
 import { EMOJI } from './data';
@@ -23,7 +23,7 @@ export class Commands {
   private readonly messages = inject(Messages);
   private readonly view = inject(View);
 
-  triggers(): readonly RichTextTrigger[] {
+  readonly triggers = computed<readonly RichTextTrigger[]>(() => {
     const { places } = this;
     const members = places.space()?.members;
     const people = places.people().filter((person) => person.id !== ME && (!members || person.id in members));
@@ -33,7 +33,7 @@ export class Commands {
       { char: ':', asText: true, options: EMOJI.map(({ value, label }) => ({ value, label: `${value}  ${label}` })) },
       { char: '/', asText: true, options: COMMANDS },
     ];
-  }
+  });
 
   /** Does what a command says. Gives what is left to send, or `null` when nothing is. */
   run(html: string): string | null {

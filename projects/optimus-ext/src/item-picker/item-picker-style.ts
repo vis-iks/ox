@@ -5,6 +5,8 @@ import { itemPickerTokens } from './item-picker-tokens';
 /** The CSS of `ox-item-picker`, in Optimus's form: classes named per element, values as `dt()` tokens. */
 const style = `
   .ox-item-picker { display: inline-flex; }
+  .ox-item-picker, .ox-item-picker > p-button { min-width: 0; max-width: 100%; }
+  .ox-item-picker-value.p-button { gap: dt('oxitempicker.gap'); min-width: 0; max-width: 100%; padding: dt('oxitempicker.value.padding'); color: inherit; font-weight: inherit; text-align: start; }
   .ox-item-picker-panel { width: min(dt('oxitempicker.width'), calc(100vw - 1rem)); }
   .ox-item-picker-panel .p-popover-content { padding: 0; }
   .ox-item-picker-panel .p-listbox { border: 0 none; background: transparent; box-shadow: none; }
@@ -19,6 +21,7 @@ const style = `
 
 const classes = {
   root: 'ox-item-picker p-component',
+  value: 'ox-item-picker-value',
   panel: 'ox-item-picker-panel',
   item: 'ox-item-picker-item',
   dot: 'ox-item-picker-dot',
@@ -38,6 +41,7 @@ export class ItemPickerStyle extends OxStyle {
 /** The class of each element, for `pt` and for styling unstyled mode. */
 export enum ItemPickerClasses {
   root = 'ox-item-picker',
+  value = 'ox-item-picker-value',
   panel = 'ox-item-picker-panel',
   item = 'ox-item-picker-item',
   dot = 'ox-item-picker-dot',

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Button } from '@openng/optimus-ui/button';
 import { Rating } from '@openng/optimus-ui/rating';
 import { Textarea } from '@openng/optimus-ui/textarea';
+import { OxFileTarget } from 'optimus-ext/file-drop';
 import { type Photo, ME, type Spot } from './data';
 import { LOOK } from './look';
 import { Places } from './places';
@@ -10,9 +11,9 @@ import { Places } from './places';
 /** Stars, words and photos of your own. What you typed waits for you when you look at another place. */
 @Component({
   selector: 'ox-explore-review-form',
-  imports: [Button, FormsModule, Rating, Textarea],
+  imports: [Button, FormsModule, OxFileTarget, Rating, Textarea],
   template: `
-    <form class="fields" (ngSubmit)="send()">
+    <form class="fields" oxFileTarget #photos="oxFileTarget" accept="image/*" multiple dropLabel="Drop to add to your review" (onFiles)="add($event)" (ngSubmit)="send()">
       <span class="label" id="own-stars">{{ mine() ? 'Change your review' : 'How was it?' }}</span>
       <p-rating name="stars" ariaLabel="Your stars" [ngModel]="draft().stars" (ngModelChange)="patch({ stars: $event ?? 0 })" />
       <textarea pTextarea name="text" rows="4" placeholder="What would you tell a friend?" aria-label="Your review" [ngModel]="draft().text" (ngModelChange)="patch({ text: $event })"></textarea>
@@ -24,8 +25,7 @@ import { Places } from './places';
         </ul>
       }
       <div class="line">
-        <p-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-camera" label="Add photos" (onClick)="files.click()" />
-        <input #files type="file" accept="image/*" multiple hidden (change)="add(files)" />
+        <p-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-camera" label="Add photos" (onClick)="photos.choose()" />
         <span class="grow"></span>
         <p-button type="button" size="small" severity="secondary" [text]="true" label="Cancel" (onClick)="cancel()" />
         <p-button type="submit" size="small" label="Post" [disabled]="!draft().stars" />
@@ -54,10 +54,9 @@ export class ReviewForm {
   }
 
   /** The photos stay in this browser; your upload goes here. */
-  protected add(input: HTMLInputElement): void {
+  protected add(files: readonly File[]): void {
     const at = new Date().toISOString();
-    const photos = [...(input.files ?? [])].map((file, index): Photo => ({ id: `own-${Date.now()}-${index}`, src: URL.createObjectURL(file), by: ME, at }));
-    input.value = '';
+    const photos = files.map((file, index): Photo => ({ id: `own-${Date.now()}-${index}`, src: URL.createObjectURL(file), by: ME, at }));
     this.patch({ photos: [...this.draft().photos, ...photos] });
   }
 

@@ -33,7 +33,7 @@ describe('the community feed', () => {
     expect(heat({ score: 10, vote: 1, at: now - HOUR }, now)).toBeGreaterThan(heat({ score: 10, vote: 0, at: now - HOUR }, now));
     expect(heat({ score: 10, vote: 0, at: now - HOUR }, now)).toBeGreaterThan(heat({ score: 10, vote: 0, at: now - 9 * HOUR }, now));
     expect(sortPosts(feed.posts(), 'top', 1).every((post) => post.at > now - 25 * HOUR)).toBe(true);
-    expect(ageText(now - 3 * HOUR, now)).toBe('3 h ago');
+    expect(ageText(now - 3 * HOUR, now)).toBe('3h ago');
   });
 
   it('hides a post with a way back, and forgets who you block', async () => {

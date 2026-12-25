@@ -12,7 +12,7 @@ import { StopsEditor } from './stops-editor';
   selector: 'ox-ride-change',
   imports: [Button, Dialog, StopsEditor],
   template: `
-    <p-dialog header="Change your ride" modal [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="open()" (visibleChange)="open.set($event)">
+    <p-dialog closeAriaLabel="Close" header="Change your ride" modal [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="open()" (visibleChange)="open.set($event)">
       <div class="body">
         <ox-ride-stops [fixedStart]="rides.phase() !== 'finding'" [(stops)]="stops" />
         @if (next(); as next) {

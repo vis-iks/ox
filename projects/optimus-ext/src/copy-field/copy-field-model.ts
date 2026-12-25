@@ -20,8 +20,10 @@ export async function copyText(text: string): Promise<boolean> {
  */
 export async function copyAndClear(text: string, seconds = 30): Promise<boolean> {
   const ok = await copyText(text);
-  if (!ok || seconds <= 0) return ok;
+  if (!ok) return ok;
+  // What was copied before is gone from the clipboard, so its wait ends here.
   clearTimeout(pending);
+  if (seconds <= 0) return ok;
   pending = setTimeout(() => {
     pending = undefined;
     // Rejected when the tab has no focus by then; the secret then stays, as in any web app.

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { REWARDS } from './data';
 import { shortCount } from './model';
 import { Points } from './points';
@@ -13,7 +14,7 @@ type Reward = (typeof REWARDS)[number];
 /** Your points for this channel, the bonus when there is one, and the rewards you can take. */
 @Component({
   selector: 'ox-live-stream-points',
-  imports: [ButtonModule, FormsModule, InputText, Popover],
+  imports: [ButtonModule, FormsModule, InputText, OxFocusBack, Popover],
   template: `
     <button type="button" class="points" [attr.aria-label]="points.mine().toLocaleString('en') + ' points, see the rewards'" (click)="popover().toggle($event)"><i class="pi pi-bolt" aria-hidden="true"></i>{{ short(points.mine()) }}</button>
     @if (points.bonus()) { <p-button size="small" [text]="true" icon="pi pi-gift" label="Take 50" ariaLabel="Take the bonus of 50 points" (onClick)="points.claim()" /> }

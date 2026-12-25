@@ -7,6 +7,7 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { ChevronDownIcon } from '@openng/optimus-ui/icons/chevrondown';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { map } from 'rxjs';
 import { SavedViewsStyle } from './saved-views-style';
 
@@ -108,9 +109,9 @@ function fill(text: string, params: Readonly<Record<string, string>>): string {
  */
 @Component({
   selector: 'ox-saved-views',
-  imports: [Badge, Bind, ButtonModule, ChevronDownIcon, InputText, Popover],
+  imports: [Badge, Bind, ButtonModule, ChevronDownIcon, InputText, OxFocusBack, Popover],
   template: `
-    <p-button type="button" severity="secondary" [outlined]="true" [ariaLabel]="pickerLabel()" [styleClass]="cx('trigger')" [pt]="triggerPt()" (onClick)="popover.toggle($event)">
+    <p-button type="button" severity="secondary" [outlined]="true" [size]="size()" [ariaLabel]="pickerLabel()" [styleClass]="cx('trigger')" [pt]="triggerPt()" (onClick)="popover.toggle($event)">
       <i class="pi pi-bookmark" aria-hidden="true"></i>
       <span [class]="cx('current')" [pBind]="ptm('current')">{{ active()?.name ?? texts().oxSavedViewsNone }}</span>
       @if (modified()) {
@@ -195,6 +196,8 @@ export class OxSavedViews<S> extends BaseComponent<SavedViewsPassThrough> {
   readonly activeId = input<string | null>(null);
   /** The page's state no longer equals the active view's. */
   readonly modified = input(false, { transform: booleanAttribute });
+  /** The size of the button, for a toolbar with small buttons. */
+  readonly size = input<'small' | undefined>(undefined);
 
   /** A view was picked. */
   readonly onSelect = output<SavedView<S>>();

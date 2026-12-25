@@ -102,16 +102,6 @@ export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 
-/** `5 m`, `3 h`, `2 d`, `4 mo`: how long ago, short enough for a column. */
-export function shortAge(at: number, now = Date.now()): string {
-  const ago = Math.max(0, now - at);
-  if (ago < MINUTE) return 'now';
-  if (ago < HOUR) return `${Math.floor(ago / MINUTE)} m`;
-  if (ago < DAY) return `${Math.floor(ago / HOUR)} h`;
-  if (ago < 30 * DAY) return `${Math.floor(ago / DAY)} d`;
-  return ago < 365 * DAY ? `${Math.floor(ago / (30 * DAY))} mo` : `${Math.floor(ago / (365 * DAY))} y`;
-}
-
 /** The posts a reader counts: without what moderators did and what was deleted. */
 export const spoken = (topic: Topic): readonly Post[] => topic.posts.filter((post) => !post.deed && !post.deletedBy);
 export const lastPost = (topic: Topic): Post => spoken(topic).at(-1) ?? topic.posts[topic.posts.length - 1];

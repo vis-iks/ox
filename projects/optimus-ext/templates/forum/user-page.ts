@@ -1,27 +1,27 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { TabsModule } from '@openng/optimus-ui/tabs';
 import { Tag } from '@openng/optimus-ui/tag';
 import { ToggleSwitch } from '@openng/optimus-ui/toggleswitch';
 import { OxEmptyState } from 'optimus-ext/empty-state';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Drafts } from './drafts';
 import { type Level, type UserTab, excerpt } from './model';
-import { Ago, Labels, LevelPicker } from './parts';
+import { Labels, LevelPicker } from './parts';
 import { BADGES, ME, personOf } from './people';
 import { Forum } from './store';
 
 /** Somebody's page: what they did, what they wrote and which badges they have. Yours also has your preferences. */
 @Component({
   selector: 'ox-forum-user',
-  imports: [Ago, Avatar, Button, FormsModule, InputText, Labels, LevelPicker, OxEmptyState, OxNameColor, TabsModule, Tag, ToggleSwitch],
+  imports: [Button, FormsModule, InputText, Labels, LevelPicker, OxEmptyState, OxPersonAvatar, OxTimeAgo, TabsModule, Tag, ToggleSwitch],
   template: `
     @let who = person();
     <header>
-      <p-avatar shape="circle" size="xlarge" [label]="who.name.charAt(0)" [oxNameColor]="who.name" aria-hidden="true" />
+      <ox-person-avatar decorative size="xlarge" [name]="who.name" />
       <div>
         <h1>{{ who.name }} @if (who.title) { <p-tag severity="secondary" [value]="who.title" /> }</h1>
         <span class="muted">&#64;{{ who.handle }}, {{ who.place }}, last here {{ who.seen === 0 ? 'today' : who.seen === 1 ? 'yesterday' : who.seen + ' days ago' }}</span>
@@ -42,14 +42,14 @@ import { Forum } from './store';
             <ul>@for (own of best(); track own.post.id) { <li><button type="button" class="title" (click)="forum.go({ page: 'topic', id: own.topic.id, post: own.post.id })">{{ part(own.post.html, 70) }}</button><span class="muted likes"><i class="pi pi-heart" aria-hidden="true"></i> {{ own.post.likes.length }}</span></li> } @empty { <li class="muted">Nothing yet.</li> }</ul>
           </section>
           <section><h2>Topics started</h2>
-            <ul>@for (own of started(); track own.id) { <li><button type="button" class="title" (click)="forum.go({ page: 'topic', id: own.id })">{{ own.title }}</button><ox-forum-ago class="muted" [at]="own.posts[0].at" /></li> } @empty { <li class="muted">Nothing yet.</li> }</ul>
+            <ul>@for (own of started(); track own.id) { <li><button type="button" class="title" (click)="forum.go({ page: 'topic', id: own.id })">{{ own.title }}</button><ox-time-ago class="muted" [at]="own.posts[0].at" format="narrow" /></li> } @empty { <li class="muted">Nothing yet.</li> }</ul>
           </section>
         </div>
       }
       @case ('activity') {
         <ul class="posts">
           @for (own of written(); track own.post.id) {
-            <li><button type="button" class="title" (click)="forum.go({ page: 'topic', id: own.topic.id, post: own.post.id })">{{ own.topic.title }}</button><p>{{ part(own.post.html) }}</p><span class="under muted"><ox-forum-labels [category]="own.topic.category" /><ox-forum-ago [at]="own.post.at" /></span></li>
+            <li><button type="button" class="title" (click)="forum.go({ page: 'topic', id: own.topic.id, post: own.post.id })">{{ own.topic.title }}</button><p>{{ part(own.post.html) }}</p><span class="under muted"><ox-forum-labels [category]="own.topic.category" /><ox-time-ago [at]="own.post.at" format="narrow" /></span></li>
           }
         </ul>
         @if (!written().length) { <ox-empty-state icon="pi pi-comments" [title]="mine() ? 'You did not write yet' : 'Nothing written yet'" text="Posts and answers come here." [showActionButton]="false" /> }

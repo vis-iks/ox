@@ -24,7 +24,7 @@ Issues, tasks and mails (labels, assignees, folders), dashboards (which series),
 | `selected` | `string[]` (model) | `[]` | Ids |
 | `multiple`, `searchable`, `creatable`, `disabled` | `boolean` | `false`, `true`, `false`, `false` | |
 
-**Outputs:** `onCreate` (the name that was typed). **Slot:** `oxPickerItem` draws an option.
+**Outputs:** `onCreate` (the name that was typed). **Slots:** `oxPickerItem` draws an option, `oxPickerButton` the inside of the button.
 **Pure, exported:** `canCreateItem`, `idsOf`.
 **Tokens:** `oxitempicker.*`, in `item-picker-tokens.ts`.
 

@@ -15,8 +15,8 @@ interface Doc {
 @Component({
   imports: [OX_DOC_TABS_IMPORTS],
   template: `
-    <div [style.width.px]="width()">
-      <p-tabs [value]="active()" (valueChange)="active.set($any($event))" scrollable [showNavigators]="false" [selectOnFocus]="true">
+    <div [style.width.px]="width()" [style.display]="shrinking() ? 'flex' : 'block'">
+      <p-tabs [style.min-width.px]="0" [value]="active()" (valueChange)="active.set($any($event))" scrollable [showNavigators]="false" [selectOnFocus]="true">
         <p-tablist cdkDropList cdkDropListOrientation="horizontal" oxDocTabs [oxReorderList]="ids()" (onReorder)="move($event)">
           @for (doc of docs(); track doc.id) {
             <p-tab cdkDrag oxDocTab [value]="doc.id" [oxDocTabDirty]="doc.dirty ?? false" [oxDocTabClosable]="doc.closable ?? true" [oxDocTabPanelId]="'panel'" (onClose)="closed.push(doc.id)">
@@ -36,6 +36,8 @@ class Host {
   ]);
   readonly active = signal('a');
   readonly width = signal(600);
+  /** The strip is as wide as its tabs, as next to a button for a new one. */
+  readonly shrinking = signal(false);
   readonly closed: string[] = [];
   readonly moves: ReorderMove[] = [];
   readonly tabs = viewChild.required(OxDocTabs);
@@ -139,5 +141,17 @@ describe('p-tablist[oxDocTabs] and p-tab[oxDocTab]', () => {
     host.width.set(120);
     await settle(fixture);
     await vi.waitFor(() => expect(host.tabs().overflowing()).toBe(true), 5000);
+  });
+
+  it('no longer reports it when the tabs before the open one are closed', async () => {
+    const { fixture, host } = await render();
+    host.shrinking.set(true);
+    host.active.set('c');
+    host.width.set(200);
+    await settle(fixture);
+    await vi.waitFor(() => expect(host.tabs().overflowing()).toBe(true), 5000);
+    host.docs.update((docs) => docs.slice(2));
+    await settle(fixture);
+    await vi.waitFor(() => expect(host.tabs().overflowing()).toBe(false), 2000);
   });
 });

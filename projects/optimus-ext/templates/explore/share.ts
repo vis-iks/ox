@@ -12,7 +12,7 @@ import { Places } from './places';
   selector: 'ox-explore-share',
   imports: [Button, Dialog, OxCopyField, OxQrCode],
   template: `
-    <p-dialog header="Share" modal dismissableMask [draggable]="false" [style]="{ width: 'min(24rem, calc(100vw - 2rem))' }" [visible]="!!places.sharing()" (visibleChange)="places.sharing.set(null)">
+    <p-dialog closeAriaLabel="Close" header="Share" modal dismissableMask [draggable]="false" [style]="{ width: 'min(24rem, calc(100vw - 2rem))' }" [visible]="!!places.sharing()" (visibleChange)="places.sharing.set(null)">
       @if (places.sharing(); as it) {
         <div class="body">
           <span class="text"><strong>{{ it.title }}</strong><span class="muted">{{ it.text }}</span></span>

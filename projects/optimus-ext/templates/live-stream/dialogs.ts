@@ -15,7 +15,7 @@ import { type Dialog as Open, View } from './view';
   selector: 'ox-live-stream-dialogs',
   imports: [AskForm, ButtonModule, ClipForm, Dialog, GiftForm, InfoForm, RaidForm, ReportForm, SettingsPage, ShareForm, SubscribeForm],
   template: `
-    <p-dialog [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [header]="title()" [style]="{ width: large() ? 'min(56rem, 94vw)' : 'min(28rem, 94vw)' }" [contentStyle]="large() ? { height: 'min(28rem, 75vh)' } : undefined" [visible]="view.dialog() !== null" (visibleChange)="$event || close()" [focusOnShow]="false" (onShow)="focus()">
+    <p-dialog closeAriaLabel="Close" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [header]="title()" [style]="{ width: large() ? 'min(56rem, 94vw)' : 'min(28rem, 94vw)' }" [contentStyle]="large() ? { height: 'min(28rem, 75vh)' } : undefined" [visible]="view.dialog() !== null" (visibleChange)="$event || close()" [focusOnShow]="false" (onShow)="focus()">
       @switch (last()?.kind) {
         @case ('subscribe') { <ox-live-stream-subscribe [channelId]="channelId()" (done)="close()" /> }
         @case ('gift') { <ox-live-stream-gift [channelId]="channelId()" (done)="close()" /> }

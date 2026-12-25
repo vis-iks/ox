@@ -16,9 +16,9 @@ A divider per day, one where the new messages start, and a note from the system.
 
 ```typescript
 import { Component } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { OxMessageBubble } from 'optimus-ext/message-bubble';
 import { OxMessage, OxMessageThread, type ThreadMessage } from 'optimus-ext/message-thread';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 
 const NOW = Date.parse('2026-12-15T12:00:00Z');
 
@@ -38,13 +38,13 @@ const timeOf = (message: ThreadMessage): string => message.sentAt.slice(11, 16);
 
 @Component({
   selector: 'ox-demo-message-thread-basic',
-  imports: [Avatar, OxMessage, OxMessageBubble, OxMessageThread],
+  imports: [OxMessage, OxMessageBubble, OxMessageThread, OxPersonAvatar],
   template: `
     <ox-message-thread [messages]="messages" me="me" [now]="now" timeZone="UTC" [unread]="1" style="height: 26rem">
       <ng-template [oxMessage]="messages" let-message let-mine="mine" let-first="first" let-last="last">
         <ox-message-bubble [text]="message.text ?? ''" [mine]="mine" [first]="first" [last]="last" [author]="names[message.authorId]" [meta]="time(message)">
           @if (!mine) {
-            <p-avatar oxBubbleAvatar shape="circle" [label]="names[message.authorId].charAt(0)" aria-hidden="true" />
+            <ox-person-avatar oxBubbleAvatar decorative [name]="names[message.authorId]" />
           }
         </ox-message-bubble>
       </ng-template>

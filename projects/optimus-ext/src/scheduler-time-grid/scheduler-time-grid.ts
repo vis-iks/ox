@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, InjectionToken, type TemplateRef, ViewEncapsulation, afterNextRender, computed, contentChild, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, InjectionToken, type TemplateRef, ViewEncapsulation, afterNextRender, computed, contentChild, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
@@ -103,7 +103,7 @@ interface Drag {
   readonly column: number;
   /** The columns' left/right edges when the drag began, to tell which one the pointer is over. */
   readonly edges: readonly (readonly [number, number])[];
-  moved: boolean;
+  readonly moved: boolean;
 }
 
 const SCHEDULER_TIME_GRID_INSTANCE = new InjectionToken<OxSchedulerTimeGrid>('SCHEDULER_TIME_GRID_INSTANCE');
@@ -348,10 +348,10 @@ export class OxSchedulerTimeGrid extends BaseComponent<SchedulerTimeGridPassThro
     const event = placed && this.events().find((candidate) => candidate.id === placed.id);
     if (event && isSameChange(event, placed)) this.settling.set(null);
   });
-  private drag: Drag | null = null;
-  private suppressClick = false;
+  private readonly drag = signal<Drag | null>(null);
+  private readonly suppressClick = signal(false);
   /** Ends a drag in progress: removes its window listeners. */
-  private stopDrag: (() => void) | null = null;
+  private readonly stopDrag = signal<(() => void) | null>(null);
 
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
 
@@ -441,12 +441,12 @@ export class OxSchedulerTimeGrid extends BaseComponent<SchedulerTimeGridPassThro
   protected readonly hourLabel = (hour: number): string => clockHour(hour, this.locale(), this.hour12());
 
   /** Where the next zoom keeps its moment: the pointer (wheel), else the middle of the pane. */
-  private anchor: number | null = null;
-  private wheelSum = 0;
+  private readonly anchor = signal<number | null>(null);
+  private readonly wheelSum = signal(0);
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => this.stopDrag?.());
+    inject(DestroyRef).onDestroy(() => this.stopDrag()?.());
     afterNextRender(() => {
       this.scroller().nativeElement.scrollTop = (openingMinute(this.days(), this.today(), this.now()) / 60) * this.hourPx();
     });
@@ -459,9 +459,9 @@ export class OxSchedulerTimeGrid extends BaseComponent<SchedulerTimeGridPassThro
       previous = next;
       if (before === null || before === next) return;
       const scroller = this.scroller().nativeElement;
-      const anchor = this.anchor ?? scroller.clientHeight / 2;
+      const anchor = untracked(this.anchor) ?? scroller.clientHeight / 2;
       const target = anchoredScroll(scroller.scrollTop, anchor, before, next);
-      this.anchor = null;
+      this.anchor.set(null);
       // After the grid has its new height, or the browser would clamp the scroll to the old one.
       requestAnimationFrame(() => (scroller.scrollTop = target));
     });
@@ -471,10 +471,10 @@ export class OxSchedulerTimeGrid extends BaseComponent<SchedulerTimeGridPassThro
   protected onWheel(event: WheelEvent): void {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
-    const { sum, step } = wheelZoom(this.wheelSum, event.deltaY);
-    this.wheelSum = sum;
+    const { sum, step } = wheelZoom(this.wheelSum(), event.deltaY);
+    this.wheelSum.set(sum);
     if (step === 0) return;
-    this.anchor = event.clientY - this.scroller().nativeElement.getBoundingClientRect().top;
+    this.anchor.set(event.clientY - this.scroller().nativeElement.getBoundingClientRect().top);
     this.onZoom.emit(step);
   }
 
@@ -496,28 +496,28 @@ export class OxSchedulerTimeGrid extends BaseComponent<SchedulerTimeGridPassThro
     }
     if (mode === 'resize') event.preventDefault();
     const columns = [...this.scroller().nativeElement.querySelectorAll<HTMLElement>('.ox-scheduler-time-grid-column')];
-    this.drag = { event: target, mode, x: event.clientX, y: event.clientY, column, edges: columns.map((element) => [element.getBoundingClientRect().left, element.getBoundingClientRect().right] as const), moved: false };
+    this.drag.set({ event: target, mode, x: event.clientX, y: event.clientY, column, edges: columns.map((element) => [element.getBoundingClientRect().left, element.getBoundingClientRect().right] as const), moved: false });
     const move = (next: PointerEvent): void => this.onDragMove(next);
     const end = (): void => {
       body.userSelect = userSelect;
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
-      this.stopDrag = null;
+      this.stopDrag.set(null);
       this.endDrag();
     };
-    this.stopDrag?.();
+    this.stopDrag()?.();
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
-    this.stopDrag = end;
+    this.stopDrag.set(end);
   }
 
   private onDragMove(event: PointerEvent): void {
-    const drag = this.drag;
+    const drag = this.drag();
     if (!drag) return;
     if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_THRESHOLD_PX) return;
-    drag.moved = true;
+    if (!drag.moved) this.drag.set({ ...drag, moved: true });
     const over = drag.edges.findIndex(([left, right]) => event.clientX >= left && event.clientX < right);
     const column = over < 0 ? drag.column : over;
     const inResources = this.resources() !== null;
@@ -527,14 +527,14 @@ export class OxSchedulerTimeGrid extends BaseComponent<SchedulerTimeGridPassThro
   }
 
   private endDrag(): void {
-    const drag = this.drag;
+    const drag = this.drag();
     const preview = this.preview();
-    this.drag = null;
+    this.drag.set(null);
     this.preview.set(null);
     if (!drag?.moved || !preview) return;
-    this.suppressClick = true;
+    this.suppressClick.set(true);
     // The click that ends a drag arrives right after; if none does (the pointer left the event), forget it.
-    setTimeout(() => (this.suppressClick = false));
+    setTimeout(() => this.suppressClick.set(false));
     if (isSameChange(drag.event, preview)) return;
     this.commit(preview);
   }
@@ -547,8 +547,8 @@ export class OxSchedulerTimeGrid extends BaseComponent<SchedulerTimeGridPassThro
 
   protected eventClick(click: MouseEvent, view: SchedulerEventView): void {
     // The click that ends a drag must not also open the event.
-    if (this.suppressClick) {
-      this.suppressClick = false;
+    if (this.suppressClick()) {
+      this.suppressClick.set(false);
       click.preventDefault();
       click.stopPropagation();
       return;

@@ -18,7 +18,7 @@ import { Places } from './places';
   selector: 'ox-explore-place-form',
   imports: [Button, Checkbox, Dialog, FormsModule, InputText, OxMap, OxMapMarker, Select, Textarea],
   template: `
-    <p-dialog [header]="places.draft()?.id ? 'Suggest a change' : 'Add a missing place'" modal [draggable]="false" [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }" [visible]="!!places.draft()" (visibleChange)="places.draft.set(null)">
+    <p-dialog closeAriaLabel="Close" [header]="places.draft()?.id ? 'Suggest a change' : 'Add a missing place'" modal [draggable]="false" [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }" [visible]="!!places.draft()" (visibleChange)="places.draft.set(null)">
       @if (draft(); as it) {
         <form id="place-form" class="fields" (ngSubmit)="places.propose(it)">
           <label for="place-title">Name</label>

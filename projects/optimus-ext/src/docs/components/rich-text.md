@@ -127,6 +127,67 @@ export class RichTextComposerDemo {
 }
 ```
 
+## Menu of blocks
+
+A trigger with `run` does what you like with what was picked: here `/` opens the blocks, with `icon` and `group`. More kinds of blocks, as a table, come in through `extensions`.
+
+```typescript
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { OxRichText, type RichTextTrigger } from 'optimus-ext/rich-text';
+
+@Component({
+  selector: 'ox-demo-rich-text-blocks',
+  imports: [FormsModule, OxRichText],
+  template: `<ox-rich-text [(ngModel)]="text" ariaLabel="Page" placeholder="Write, or type / for more" [triggers]="triggers" />`,
+})
+export class RichTextBlocksDemo {
+  readonly text = signal('<h2>Open day</h2><p>Type a slash on the next line.</p><p></p>');
+  readonly triggers: readonly RichTextTrigger[] = [
+    {
+      char: '/',
+      limit: 20,
+      options: [
+        { value: 'heading', label: 'Heading', icon: 'pi pi-hashtag', group: 'Text' },
+        { value: 'quote', label: 'Quote', icon: 'pi pi-comment', group: 'Text' },
+        { value: 'list', label: 'List', icon: 'pi pi-list', group: 'Lists' },
+        { value: 'tasks', label: 'Tasks', icon: 'pi pi-check-square', group: 'Lists' },
+      ],
+      run: ({ value }, editor) => {
+        const chain = editor.chain().focus();
+        if (value === 'heading') chain.setHeading({ level: 2 }).run();
+        else if (value === 'quote') chain.toggleBlockquote().run();
+        else if (value === 'list') chain.toggleBulletList().run();
+        else chain.toggleTaskList().run();
+      },
+    },
+  ];
+}
+```
+
+## Tasks to tick
+
+With `checkable` the tasks can be ticked while reading: `onTask` gives the text to keep. `richTextTasks` counts them.
+
+```typescript
+import { Component, computed, signal } from '@angular/core';
+import { OxRichTextView, richTextTasks } from 'optimus-ext/rich-text';
+
+@Component({
+  selector: 'ox-demo-rich-text-tasks',
+  imports: [OxRichTextView],
+  template: `
+    <ox-rich-text-view checkable [html]="text()" (onTask)="text.set($event.html)" />
+    <p>{{ done() }} of {{ tasks().length }} done</p>
+  `,
+})
+export class RichTextTasksDemo {
+  readonly text = signal('<p>Before the open day:</p><ul data-type="taskList" class="ox-rich-text-tasks"><li data-type="taskItem" data-checked="true" class="ox-rich-text-done"><p>Order the chairs</p></li><li data-type="taskItem" data-checked="false"><p>Print the floor plan</p></li><li data-type="taskItem" data-checked="false"><p>Ask who bakes</p></li></ul>');
+  readonly tasks = computed(() => richTextTasks(this.text()));
+  readonly done = computed(() => this.tasks().filter(({ checked }) => checked).length);
+}
+```
+
 ## Accessibility
 
 - The field is a `textbox` with `aria-multiline` and a name; the suggestions are a `listbox`, the highlighted one its `aria-activedescendant`.
@@ -200,12 +261,14 @@ Selector: `ox-rich-text-view` · Component, standalone
 Shows what was written in `ox-rich-text`, with the same look, without loading Tiptap. Angular cleans the
 HTML, so text of somebody else is safe to show.
 
-With `mentionLinks` a mention can be pressed, by keyboard as well: `(onMention)` says who or what it is.
+With `mentionLinks` a mention can be pressed, by keyboard as well: `(onMention)` says who or what it is. With
+`checkable` the tasks can be ticked: `(onTask)` gives the new text to keep.
 
 #### Inputs
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `checkable` | `boolean` | `false` | Tasks can be ticked while reading: `onTask` fires, and you give the new `html`. |
 | `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
 | `html` | `string` | - | The rich text, as `ox-rich-text` gave it. **Required.** |
 | `mentionLinks` | `boolean` | `false` | Mentions are links: they take the focus, and `onMention` fires. |
@@ -218,15 +281,19 @@ With `mentionLinks` a mention can be pressed, by keyboard as well: `(onMention)`
 | Name | Payload | Description |
 |---|---|---|
 | `onMention` | `RichTextMentionPress` | A mention was pressed. Fires only with `mentionLinks`. |
+| `onTask` | `RichTextTaskEvent` | A task was ticked. Fires only with `checkable`. |
 
 ### Functions
 
 | Name | Signature | Description |
 |---|---|---|
+| `checkRichTextTask` | `(html: string, index: number, checked: boolean): string` | `html` with the task at `index` checked or not. |
 | `isRichTextEmpty` | `(html: string): boolean` | Whether nothing was written: no words, no picture, no line. |
 | `linkAddress` | `(typed: string): string \| null` | An address as typed (`optimus.dev`, `ada@example.org`) as one that can be opened, or `null` for one that must not be (`javascript:`). |
 | `plainToRichText` | `(text: string): string` | Plain text as rich text: its special characters made safe, a paragraph per line. |
+| `richTextExtensions` | `(setup?: RichTextSetup): Extensions` | What the field can hold: the starter kit, tasks, pictures and mentions, with the classes the style draws. Without a field they turn other text into what `ox-rich-text-view` shows: Markdown with `@tiptap/markdown`, or JSON. |
 | `richTextMentions` | `(html: string): readonly RichTextMention[]` | The mentions of `html`, in the order they are written. |
+| `richTextTasks` | `(html: string): readonly RichTextTask[]` | The tasks in `html`: for "3 of 5 done", or a list of what is left. |
 | `richTextToPlain` | `(html: string): string` | The words of `html` as plain text, a line per paragraph or list item: for a preview, a search or a notification. |
 
 ### RichTextChangeEvent
@@ -259,6 +326,48 @@ A mention that was pressed, with its place on the page: a card can open beside i
 | `id` | `string` | - |
 | `label` | `string` | - |
 
+### RichTextOption
+
+What a character completes, or a command behind it.
+
+| Name | Type | Description |
+|---|---|---|
+| `icon?` | `string \| undefined` | The icon's classes (`pi pi-table`). |
+| `group?` | `string \| undefined` | The heading it stands under, as long as nothing is typed. |
+| `value` | `string` | - |
+| `label` | `string` | - |
+| `description?` | `string \| undefined` | A second, muted line or word next to the label (`@anouk`). |
+
+### RichTextSetup
+
+What the field tells its extensions; each is asked at the moment it is needed, so it may change.
+
+| Name | Type | Description |
+|---|---|---|
+| `placeholder` | `() => string` | - |
+| `enter` | `(mod: boolean) => boolean` | Enter was pressed, or with `mod` Ctrl or Command with Enter; `true` when it was used. |
+| `link` | `() => boolean` | Ctrl or Command with K; `true` when it was used. |
+| `suggestions` | `readonly Omit<SuggestionOptions<any, any>, "editor">[]` | One per character that completes something. |
+
+### RichTextTask
+
+One task of a text, in the order they are written.
+
+| Name | Type | Description |
+|---|---|---|
+| `text` | `string` | - |
+| `checked` | `boolean` | - |
+
+### RichTextTaskEvent
+
+A task that was ticked, and the text as it is now.
+
+| Name | Type | Description |
+|---|---|---|
+| `index` | `number` | Which task, from the top. |
+| `checked` | `boolean` | - |
+| `html` | `string` | - |
+
 ### RichTextTool
 
 One button of the toolbar; `|` is a line between two groups, `style` the menu with the headings.
@@ -273,9 +382,11 @@ A character that completes something: a person or tag as one unit, or with `asTe
 
 | Name | Type | Description |
 |---|---|---|
+| `options` | `readonly RichTextOption[]` | - |
 | `asText?` | `boolean \| undefined` | - |
+| `run?` | `((option: RichTextOption, editor: Editor) => boolean \| void) \| undefined` | Does something of its own with what was picked (`/` for a menu of blocks). What was typed is gone by then, and the caret is there. `false` still puts the mention in. |
+| `limit?` | `number \| undefined` | The most options shown for this character, in place of the field's `limit`. |
 | `char` | `string` | One character. |
-| `options` | `readonly OxMentionOption[]` | - |
 
 ## Translation
 
@@ -297,6 +408,8 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `field` | `Record<string, unknown>` | Used to pass attributes to the field's DOM element. |
 | `list` | `Record<string, unknown>` | Used to pass attributes to the list's DOM element. |
 | `option` | `Record<string, unknown>` | Used to pass attributes to the option's DOM element. |
+| `optionGroup` | `Record<string, unknown>` | Used to pass attributes to the option group's DOM element. |
+| `optionIcon` | `Record<string, unknown>` | Used to pass attributes to the option icon's DOM element. |
 | `optionLabel` | `Record<string, unknown>` | Used to pass attributes to the option label's DOM element. |
 | `optionDescription` | `Record<string, unknown>` | Used to pass attributes to the option description's DOM element. |
 
@@ -329,6 +442,8 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-rich-text-mention` | Class name of the mention element |
 | `ox-rich-text-list` | Class name of the list element |
 | `ox-rich-text-option` | Class name of the option element |
+| `ox-rich-text-option-group` | Class name of the option group element |
+| `ox-rich-text-option-icon` | Class name of the option icon element |
 | `ox-rich-text-option-label` | Class name of the option label element |
 | `ox-rich-text-option-description` | Class name of the option description element |
 | `ox-rich-text-toolbar` | Class name of the toolbar element |
@@ -336,6 +451,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `ox-rich-text-separator` | Class name of the separator element |
 | `ox-rich-text-link` | Class name of the link element |
 | `ox-rich-text-view` | Class name of the view element |
+| `ox-rich-text-box` | Class name of the box element |
 
 ### Design Tokens
 
@@ -393,7 +509,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxrichtext.overlay.color` | `--p-oxrichtext-overlay-color` | `{overlay.select.color}` | Color of overlay |
 | `oxrichtext.overlay.shadow` | `--p-oxrichtext-overlay-shadow` | `{overlay.select.shadow}` | Shadow of overlay |
 | `oxrichtext.overlay.width` | `--p-oxrichtext-overlay-width` | `18rem` | Width of overlay |
-| `oxrichtext.overlay.max.height` | `--p-oxrichtext-overlay-max-height` | `16rem` | Max height of overlay |
+| `oxrichtext.overlay.max.height` | `--p-oxrichtext-overlay-max-height` | `min(20rem, 45vh)` | Max height of overlay |
 | `oxrichtext.overlay.padding` | `--p-oxrichtext-overlay-padding` | `{list.padding}` | Padding of overlay |
 | `oxrichtext.overlay.gap` | `--p-oxrichtext-overlay-gap` | `{list.gap}` | Gap of overlay |
 | `oxrichtext.option.padding` | `--p-oxrichtext-option-padding` | `{list.option.padding}` | Padding of option |
@@ -402,3 +518,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxrichtext.option.focus.background` | `--p-oxrichtext-option-focus-background` | `{list.option.focus.background}` | Focus background of option |
 | `oxrichtext.option.focus.color` | `--p-oxrichtext-option-focus-color` | `{list.option.focus.color}` | Focus color of option |
 | `oxrichtext.option.description.color` | `--p-oxrichtext-option-description-color` | `{text.muted.color}` | Description color of option |
+| `oxrichtext.option.icon.color` | `--p-oxrichtext-option-icon-color` | `{text.muted.color}` | Icon color of option |
+| `oxrichtext.option.group.padding` | `--p-oxrichtext-option-group-padding` | `{list.option.group.padding}` | Group padding of option |
+| `oxrichtext.option.group.color` | `--p-oxrichtext-option-group-color` | `{list.option.group.color}` | Group color of option |

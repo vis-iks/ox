@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
 import type { LngLat } from 'optimus-ext/geo';
 import { OxMap } from 'optimus-ext/map';
@@ -77,9 +77,7 @@ export class MapCalloutMarkersDemo {
     { id: 'station', position: [4.9003, 52.3791] as LngLat, label: 'Station', icon: 'pi-flag' },
   ];
   readonly selected = signal<string | null>('museum');
-  protected current() {
-    return this.places.find((place) => place.id === this.selected()) ?? null;
-  }
+  protected readonly current = computed(() => this.places.find((place) => place.id === this.selected()) ?? null);
 }
 
 /**

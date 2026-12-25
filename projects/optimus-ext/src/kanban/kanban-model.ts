@@ -1,3 +1,5 @@
+import { personInitials } from 'optimus-ext/person-avatar';
+
 /**
  * The model of `ox-kanban`, pure functions with no Angular: cards per column, applying a move,
  * work-in-progress limit state and the keyboard moves (Ctrl+Arrow). The board emits a `KanbanMove`;
@@ -102,7 +104,5 @@ export function moveToColumn(columns: readonly KanbanColumn[], cards: readonly K
 
 /** Up to two capital letters for a name (`Robin Vermeulen` is `RV`), for the default card's avatar. */
 export function kanbanInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const letters = words.length > 1 ? [words[0], words[words.length - 1]] : words.slice(0, 1);
-  return letters.map((word) => word.charAt(0)).join('').toUpperCase();
+  return personInitials(name);
 }

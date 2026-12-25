@@ -1,5 +1,4 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Badge } from '@openng/optimus-ui/badge';
 import { Button } from '@openng/optimus-ui/button';
 import { Drawer } from '@openng/optimus-ui/drawer';
@@ -8,9 +7,11 @@ import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
 import { type ChannelGroup, OxChannelList } from 'optimus-ext/channel-list';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { OxNotificationList } from 'optimus-ext/notification-list';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxShortcuts, type Shortcut, isTypingTarget } from 'optimus-ext/shortcuts';
+import { OxSnackbar } from 'optimus-ext/snackbar';
 import { CommunityAbout, Discover } from './community-feed/community-about';
 import { CommunityPage } from './community-feed/community-page';
 import { AskDialog, CustomFeedDialog, NewCommunity } from './community-feed/dialogs';
@@ -48,7 +49,7 @@ const SHORTCUTS: readonly Shortcut[] = [
  */
 @Component({
   selector: 'ox-community-feed-page',
-  imports: [AskDialog, Avatar, Badge, Button, CommunityAbout, CommunityPage, CustomFeedDialog, Discover, Drawer, FeedPage, IconField, InputIcon, InputText, NewCommunity, OxChannelList, OxNameColor, OxNotificationList, OxShortcuts, Popover, PostPage, SearchPage, UserPage, WritePage],
+  imports: [AskDialog, Badge, Button, CommunityAbout, CommunityPage, CustomFeedDialog, Discover, Drawer, FeedPage, IconField, InputIcon, InputText, NewCommunity, OxChannelList, OxFocusBack, OxNotificationList, OxPersonAvatar, OxShortcuts, OxSnackbar, Popover, PostPage, SearchPage, UserPage, WritePage],
   providers: [Feed, Drafts],
   host: { '(document:keydown)': 'key($event)' },
   template: `
@@ -65,7 +66,7 @@ const SHORTCUTS: readonly Shortcut[] = [
           @if (feed.unread(); as count) { <p-badge [value]="count" aria-hidden="true" /> }
         </span>
         <p-popover #news ariaLabel="Notifications"><div class="news"><ox-notification-list [items]="feed.news()" (onOpen)="news.hide(); read($any($event.item))" (onMarkRead)="feed.read($event.id)" (onMarkAllRead)="feed.read()" /></div></p-popover>
-        <button type="button" class="me" aria-label="Your page" (click)="feed.go({ page: 'user', name: me, tab: 'overview' })"><p-avatar shape="circle" [label]="me.charAt(0).toUpperCase()" [oxNameColor]="me" aria-hidden="true" /></button>
+        <button type="button" class="me" aria-label="Your page" (click)="feed.go({ page: 'user', name: me, tab: 'overview' })"><ox-person-avatar decorative [name]="me" /></button>
       </span>
     </header>
     <div class="body">
@@ -87,10 +88,8 @@ const SHORTCUTS: readonly Shortcut[] = [
           </aside>
         </div>
       </main>
-      @if (feed.snack(); as snack) {
-        <div class="snack" role="status"><span>{{ snack.text }}</span>@if (snack.undo) { <button type="button" (click)="snack.undo(); feed.snack.set(null)">Undo</button> }<button type="button" class="pi pi-times" aria-label="Close" (click)="feed.snack.set(null)"></button></div>
-      }
     </div>
+    <ox-snackbar [(message)]="feed.snack" />
     <p-drawer [(visible)]="menu" header="Town square" [style]="{ width: '18rem' }"><ox-channel-list ariaLabel="Feeds and communities" [groups]="groups()" [selectedId]="selected()" (onSelect)="menu.set(false); open($event.id)" /></p-drawer>
     <ox-community-feed-ask />
     <ox-community-feed-new-community [(visible)]="founding" />
@@ -116,10 +115,6 @@ const SHORTCUTS: readonly Shortcut[] = [
     .page { display: grid; grid-template-columns: minmax(0, 44rem) 18rem; justify-content: center; gap: 2rem; padding: 1.25rem 1.5rem 5rem; }
     .middle { min-width: 0; }
     aside { position: sticky; top: 1.25rem; align-self: start; }
-    .snack { position: absolute; inset-block-end: 1rem; inset-inline-start: 1rem; z-index: 6; display: flex; align-items: center; gap: 1rem; box-sizing: border-box; max-width: calc(100% - 2rem); padding: 0.625rem 1rem; border-radius: var(--p-content-border-radius); background: var(--p-text-color); color: var(--p-content-background); }
-    .snack button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-    .snack .pi { font: 0.75rem 'openng-icons'; opacity: 0.7; }
-    .snack button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
     @media (max-width: 72rem) { .page { grid-template-columns: minmax(0, 44rem); } aside { display: none; } }
     @media (max-width: 60rem) { .side { display: none; } .menu { display: block; } }
     @media (max-width: 40rem) { .top { flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem 0.5rem 0; } .find { order: 1; flex-basis: 100%; margin-bottom: 0.625rem; } .own { margin-inline-start: auto; } .keys { display: none; } .new ::ng-deep .p-button-label { display: none; } .page { padding: 0.875rem 0.75rem 5rem; } }
@@ -135,7 +130,7 @@ export class CommunityFeedPage {
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('find');
   private readonly openCommunity = viewChild<CommunityPage>('community');
   /** `g` was pressed; the next key says where to. */
-  private chord = 0;
+  private readonly chord = signal(0);
 
   /** The community the open page belongs to. */
   protected readonly beside = computed(() => {
@@ -195,12 +190,12 @@ export class CommunityFeedPage {
 
   protected key(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
-    if (Date.now() - this.chord < 1200) {
-      this.chord = 0;
+    if (Date.now() - this.chord() < 1200) {
+      this.chord.set(0);
       const feed = ({ h: 'home', p: 'popular', a: 'all' } as Readonly<Record<string, string>>)[event.key];
       if (feed) this.open(feed);
       else if (event.key === 'u') this.feed.go({ page: 'user', name: ME, tab: 'overview' });
-    } else if (event.key === 'g') this.chord = Date.now();
+    } else if (event.key === 'g') this.chord.set(Date.now());
     else if (event.key === '/') this.field().nativeElement.focus();
     else if (event.key === 'c') this.write();
     else if (event.key === 'u' && this.feed.canGoBack()) this.feed.back();

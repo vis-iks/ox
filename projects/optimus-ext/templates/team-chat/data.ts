@@ -15,8 +15,6 @@ export const PEOPLE: readonly Person[] = [
   { id: 'sam', name: 'Sam Okafor', presence: 'online', status: 'Tapering', about: 'Runs marathons for fun', since: 2025 },
   { id: 'iris', name: 'Iris Kok', presence: 'offline', about: 'Bakes for everyone', since: 2026 },
 ];
-/** People who can be found but are not friends yet. */
-export const STRANGERS = ['iris', 'pim'] as const;
 export const FRIENDS: Readonly<Record<string, 'friend' | 'incoming' | 'outgoing'>> = { ada: 'friend', bo: 'friend', mei: 'friend', cleo: 'friend', finn: 'friend', sam: 'incoming', lotte: 'incoming', yara: 'outgoing' };
 
 const text = (id: string, name: string, topic?: string, extra: Partial<Room> = {}): Room => ({ id, name, kind: 'text', icon: extra.locked ? 'pi pi-lock' : 'pi pi-hashtag', topic, ...extra });
@@ -173,4 +171,3 @@ export function olderPage(before: string, page: number): readonly ChatMessage[] 
 export const EMOJI: readonly { readonly value: string; readonly label: string }[] = [
   ['😀', 'grin'], ['😂', 'joy'], ['😅', 'sweat smile'], ['😊', 'blush'], ['😍', 'heart eyes'], ['🤩', 'star eyes'], ['😎', 'cool'], ['🤔', 'thinking'], ['😴', 'sleeping'], ['😢', 'cry'], ['🙈', 'see no evil'], ['👍', 'thumbs up'], ['👎', 'thumbs down'], ['👏', 'clap'], ['🙏', 'thanks'], ['💪', 'strong'], ['👋', 'wave'], ['👀', 'eyes'], ['❤️', 'heart'], ['🧡', 'orange heart'], ['🔥', 'fire'], ['🎉', 'party'], ['✨', 'sparkles'], ['✅', 'done'], ['❓', 'question'], ['☕', 'coffee'], ['🍲', 'soup'], ['🥖', 'bread'], ['🍰', 'cake'], ['🎸', 'guitar'], ['🎧', 'headphones'], ['🥁', 'drum'], ['⚓', 'anchor'], ['⛵', 'boat'], ['🌧️', 'rain'], ['☀️', 'sun'], ['🏃', 'running'], ['🚚', 'van'], ['🔑', 'key'], ['📸', 'photo'],
 ].map(([value, label]) => ({ value, label }));
-

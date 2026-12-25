@@ -68,7 +68,7 @@ export class ClipForm {
   protected readonly link = signal<string | null>(null);
   protected readonly channel = computed(() => this.channels.of(this.channelId()));
   protected readonly still = computed(() => scene(this.channels.category(this.channel().categoryId).scene, this.channel().hue));
-  private made = '';
+  private readonly made = signal('');
 
   protected ago(at: number): string {
     return at === REACH ? 'now' : `${REACH - at} s ago`;
@@ -87,14 +87,14 @@ export class ClipForm {
     this.timers.after(1100, () => {
       this.busy.set(false);
       const { id } = this.channels.record(this.channelId(), { kind: 'clip', title: this.title().trim(), seconds: this.range()[1] - this.range()[0], views: 1, daysAgo: 0, hue: this.channel().hue, by: ME });
-      this.made = id;
+      this.made.set(id);
       this.link.set(`${SITE}/${this.channelId()}/${id}`);
     });
   }
 
   protected watch(): void {
     this.done.emit();
-    this.view.go({ page: 'channel', id: this.channelId(), recording: this.made });
+    this.view.go({ page: 'channel', id: this.channelId(), recording: this.made() });
   }
 }
 

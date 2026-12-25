@@ -46,8 +46,8 @@ export class Messages {
   /** A channel you marked as unread stays that way while it is open. */
   private readonly held = signal<string | null>(null);
   private readonly started = new Date().toISOString();
-  private made = 0;
-  private spoken = 0;
+  private readonly made = signal(0);
+  private readonly spoken = signal(0);
 
   readonly shown = computed(() => this.of(this.places.roomId()));
   readonly hasOlder = computed(() => this.places.roomId() === 'general' && (this.pages()['general'] ?? 0) < 3);
@@ -135,7 +135,7 @@ export class Messages {
 
   /** Sends to a channel, or with `rootId` to the thread of a message. */
   send(roomId: string, draft: Draft, rootId?: string): string {
-    const message: ChatMessage = { id: `new-${++this.made}`, authorId: ME, sentAt: new Date().toISOString(), sending: true, ...draft };
+    const message: ChatMessage = { id: `new-${this.next()}`, authorId: ME, sentAt: new Date().toISOString(), sending: true, ...draft };
     this.put(roomId, message, rootId);
     if (this.fresh()?.roomId === roomId && !rootId) this.fresh.set(null);
     if (this.places.roomOf(roomId)?.kind === 'person') this.places.raise(roomId);
@@ -146,7 +146,7 @@ export class Messages {
 
   /** A note of the app itself: somebody pinned something, the topic changed. */
   tell(roomId: string, text: string): void {
-    this.put(roomId, { id: `note-${++this.made}`, authorId: 'app', html: '', text, system: true, sentAt: new Date().toISOString() });
+    this.put(roomId, { id: `note-${this.next()}`, authorId: 'app', html: '', text, system: true, sentAt: new Date().toISOString() });
   }
 
   put(roomId: string, message: ChatMessage, rootId?: string): void {
@@ -205,7 +205,7 @@ export class Messages {
       type(true);
       this.timers.after(1400 + Math.min(1600, html.length * 12), () => {
         type(false);
-        const message: ChatMessage = { id: `heard-${++this.made}`, authorId, html, replyTo, sentAt: new Date().toISOString() };
+        const message: ChatMessage = { id: `heard-${this.next()}`, authorId, html, replyTo, sentAt: new Date().toISOString() };
         this.put(roomId, message, rootId);
         this.heard.set({ roomId, message, rootId });
         if (this.places.roomOf(roomId)?.kind === 'person') this.places.raise(roomId);
@@ -216,10 +216,16 @@ export class Messages {
   private answer(roomId: string, rootId?: string): void {
     const room = this.places.roomOf(roomId);
     const lines = room?.kind === 'person' ? ANSWERS['person'] : (ANSWERS[roomId] ?? ANSWERS['*']);
-    const [who, words] = lines[this.spoken++ % lines.length];
+    const [who, words] = lines[this.spoken() % lines.length];
+    this.spoken.update((own) => own + 1);
     const members = this.places.spaces().find((space) => space.id === this.places.spaceOf(roomId))?.members ?? {};
     const authorId = room?.kind === 'person' ? roomId : who in members ? who : Object.keys(members).find((id) => id !== ME);
     if (authorId) this.hear(roomId, authorId, plainToRichText(words), { rootId });
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }
 

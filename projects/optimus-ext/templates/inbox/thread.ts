@@ -72,7 +72,7 @@ import { InboxWriter } from './writer';
         </div>
       </div>
       <ox-lightbox [(open)]="looking" [(index)]="picture" [items]="pictures()" [infoOpen]="false" />
-      <p-dialog header="As it came in" [modal]="true" [dismissableMask]="true" [visible]="!!source()" (visibleChange)="source.set(null)" [style]="{ width: 'min(44rem, calc(100vw - 2rem))' }" appendTo="body">
+      <p-dialog closeAriaLabel="Close" header="As it came in" [modal]="true" [dismissableMask]="true" [visible]="!!source()" (visibleChange)="source.set(null)" [style]="{ width: 'min(44rem, calc(100vw - 2rem))' }" appendTo="body">
         @if (source(); as letter) {
           <pre>{{ raw(item, letter) }}</pre>
         }

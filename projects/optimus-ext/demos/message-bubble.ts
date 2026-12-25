@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { OxMessageBubble } from 'optimus-ext/message-bubble';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxReactions } from 'optimus-ext/reactions';
 
 /**
@@ -10,14 +10,14 @@ import { OxReactions } from 'optimus-ext/reactions';
  */
 @Component({
   selector: 'ox-demo-message-bubble-basic',
-  imports: [Avatar, OxMessageBubble],
+  imports: [OxMessageBubble, OxPersonAvatar],
   template: `
     <div style="display: grid; gap: 0.125rem">
       <ox-message-bubble text="The release branch is cut." author="Ada" meta="16:05" [last]="false">
-        <p-avatar oxBubbleAvatar label="A" shape="circle" aria-hidden="true" />
+        <ox-person-avatar oxBubbleAvatar decorative name="Ada Vermeer" />
       </ox-message-bubble>
       <ox-message-bubble text="Can someone check the changelog?" author="Ada" meta="16:06" [first]="false">
-        <p-avatar oxBubbleAvatar label="A" shape="circle" aria-hidden="true" />
+        <ox-person-avatar oxBubbleAvatar decorative name="Ada Vermeer" />
       </ox-message-bubble>
       <ox-message-bubble mine text="On it." meta="edited 16:20" style="margin-top: 0.75rem" />
     </div>

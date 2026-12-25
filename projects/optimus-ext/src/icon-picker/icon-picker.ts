@@ -31,6 +31,7 @@ import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { map } from 'rxjs';
 import { ICON_PICKER_PAGE, type IconSet, browseIcons, iconGridTarget, iconPickerValue, parseIconPickerValue, searchIcons, ICON_PICKER_COLUMNS } from './icon-picker-model';
 import { IconPickerStyle } from './icon-picker-style';
@@ -159,7 +160,7 @@ function fill(text: string, params: Readonly<Record<string, string | number>>): 
  */
 @Component({
   selector: 'ox-icon-picker',
-  imports: [Bind, ChevronDownIcon, FormsModule, IconField, InputIcon, InputText, NgTemplateOutlet, PlusIcon, Popover, SearchIcon, SelectButton, TimesIcon],
+  imports: [Bind, ChevronDownIcon, FormsModule, IconField, InputIcon, InputText, NgTemplateOutlet, OxFocusBack, PlusIcon, Popover, SearchIcon, SelectButton, TimesIcon],
   template: `
     <ng-template #draw let-name="name" let-set="set" let-size="size">
       @if (ownIcon(); as slot) {
@@ -426,9 +427,6 @@ export class OxIconPicker extends BaseEditableHolder<IconPickerPassThrough> {
   protected closed(): void {
     this.open.set(false);
     this.onModelTouched();
-    // Where a pick or Escape leaves focus: the field, not the page's top.
-    const focused = document.activeElement;
-    if (!focused || focused === document.body || this.panel()?.nativeElement.contains(focused)) this.trigger().nativeElement.focus();
     this.onHide.emit();
   }
 

@@ -55,7 +55,7 @@ import { Playback } from './playback';
         @for (own of sent(); track own.id) { <li class="line between"><span>{{ own.text }}</span><span class="muted">{{ own.state === 'sent' ? 'Waiting for an answer…' : 'Done at ' + (own.at | date: 'HH:mm') }}</span></li> }
       </ul>
     }
-    <p-dialog header="Stop the engine?" modal [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [(visible)]="stopping">
+    <p-dialog closeAriaLabel="Close" header="Stop the engine?" modal [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [(visible)]="stopping">
       <p>{{ it.name }}{{ now.speed ? ' drives ' + now.speed + ' km/h now. The engine goes off when it stands still, so nobody gets hurt.' : ' stands still. It cannot start until you allow it again.' }}</p>
       <ng-template #footer>
         <p-button severity="secondary" [text]="true" label="Leave it on" (onClick)="stopping.set(false)" />

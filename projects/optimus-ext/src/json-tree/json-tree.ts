@@ -231,8 +231,8 @@ export class OxJsonTree extends BaseComponent<JsonTreePassThrough> {
   });
   protected readonly activeLine = computed<JsonLine | null>(() => this.lines()[Math.min(this.activeIndex(), this.lines().length - 1)] ?? null);
   protected readonly copied = signal<'path' | 'value' | null>(null);
-  private timer: ReturnType<typeof setTimeout> | undefined;
-  private readonly stopTimer = inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
+  private readonly stopTimer = inject(DestroyRef).onDestroy(() => clearTimeout(this.timer()));
 
   override onAfterViewChecked(): void {
     this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
@@ -328,8 +328,8 @@ export class OxJsonTree extends BaseComponent<JsonTreePassThrough> {
     this.onCopy.emit({ what, text, ok });
     if (!ok) return;
     this.copied.set(what);
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.copied.set(null), 1500);
+    clearTimeout(this.timer());
+    this.timer.set(setTimeout(() => this.copied.set(null), 1500));
   }
 
   private toggle(path: string): void {

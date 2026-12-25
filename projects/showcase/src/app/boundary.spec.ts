@@ -34,9 +34,9 @@ const ALLOWED = [
 /** The map's library, for the entries that are about a map only: `maplibre` and `map…`, as Optimus's own Chart imports `chart.js`. */
 const MAP_LIBRARY = /^(maplibre-gl|geojson)$/;
 const MAP_ENTRY = /^projects\/optimus-ext\/(src\/(maplibre|map|map-[a-z-]+)\/|demos\/map[a-z-]*\.ts$)/;
-/** The editor's library, for the rich text field only. */
+/** The editor's library, for the rich text field, and for example apps with more kinds of blocks or Markdown. */
 const EDITOR_LIBRARY = /^@tiptap\//;
-const EDITOR_ENTRY = /^projects\/optimus-ext\/src\/rich-text\//;
+const EDITOR_ENTRY = /^projects\/optimus-ext\/(src\/rich-text|templates)\//;
 /** A test may also import its runner and Angular's testing helpers. */
 const ALLOWED_IN_TESTS = [/^vitest$/, /^@angular\/[a-z-]+\/testing$/];
 /** What the package may list as a peer dependency. */

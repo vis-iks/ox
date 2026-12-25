@@ -1,25 +1,22 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
+import { timeAgo } from 'optimus-ext/time-ago';
 import { seenAs } from './model';
 import { Places } from './places';
 
 /** Somebody's picture, with a dot that says whether they are there. */
 @Component({
   selector: 'ox-team-chat-face',
-  imports: [Avatar, OxNameColor],
+  imports: [OxPersonAvatar],
   template: `
-    <p-avatar shape="circle" [label]="who().name.charAt(0)" [oxNameColor]="who().name" />
-    @if (presence()) {
-      <span class="dot" [class]="who().presence" role="img" [attr.aria-label]="label()"></span>
-    }
+    <ox-person-avatar decorative [name]="who().name" [size]="size()" />
+    @if (presence()) { <span class="dot" [class]="who().presence" role="img" [attr.aria-label]="label()"></span> }
   `,
   host: { '[style.--size]': 'size()' },
   styles: `
     :host { position: relative; display: inline-flex; flex: none; }
-    p-avatar { width: var(--size); height: var(--size); font-size: calc(var(--size) * 0.44); }
     .dot { position: absolute; right: -2px; bottom: -2px; box-sizing: border-box; width: max(0.75rem, calc(var(--size) * 0.3)); height: max(0.75rem, calc(var(--size) * 0.3)); border: 2px solid var(--p-content-background); border-radius: 50%; background: var(--p-surface-400); }
     .online { background: var(--p-green-500); }
     .away { background: var(--p-orange-400); }
@@ -52,15 +49,7 @@ export class Tool {
   protected readonly pt = computed(() => ({ root: { 'aria-pressed': this.on() } }));
 }
 
-const RELATIVE = new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto', style: 'narrow' });
-/** `5 min ago`, `yesterday`, `12 Mar`: short, for a list. */
-export function when(iso: string, now = Date.now()): string {
-  const minutes = Math.round((now - Date.parse(iso)) / 60_000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return RELATIVE.format(-minutes, 'minute');
-  if (minutes < 24 * 60) return RELATIVE.format(-Math.round(minutes / 60), 'hour');
-  if (minutes < 7 * 24 * 60) return RELATIVE.format(-Math.round(minutes / 1440), 'day');
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-}
+/** `5m ago`, `yesterday`, `12 Mar`: short, for a list. */
+export const when = (iso: string, now?: number): string => timeAgo(iso, now, { locale: 'en-GB', format: 'narrow', dateAfter: 7 });
 /** The whole date, for a title. */
 export const fullDate = (iso: string): string => new Date(iso).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' });

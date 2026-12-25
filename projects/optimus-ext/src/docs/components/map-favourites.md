@@ -53,28 +53,28 @@ export class MapFavouritesBasicDemo {
   readonly items = signal(ITEMS);
   readonly lists = signal(LISTS);
   readonly views = signal(VIEWS);
-  private gone: FavouriteItem | FavouriteList | FavouriteView | undefined;
+  private readonly gone = signal<FavouriteItem | FavouriteList | FavouriteView | undefined>(undefined);
   readonly move = applyReorder<FavouriteList>;
   rename(lists: readonly FavouriteList[], change: { id: string | null; name: string; color: string; icon: string }): readonly FavouriteList[] {
     return lists.map((list) => (list.id === change.id ? { ...list, name: change.name, color: change.color, icon: change.icon } : list));
   }
   remove(change: FavouriteChange): void {
     if (change.kind === 'place') {
-      this.gone = this.items().find((item) => item.id === change.id);
+      this.gone.set(this.items().find((item) => item.id === change.id));
       this.items.update((items) => items.filter((item) => item.id !== change.id));
     } else if (change.kind === 'view') {
-      this.gone = this.views().find((view) => view.id === change.id);
+      this.gone.set(this.views().find((view) => view.id === change.id));
       this.views.update((views) => views.filter((view) => view.id !== change.id));
     } else {
-      this.gone = this.lists().find((list) => list.id === change.id);
+      this.gone.set(this.lists().find((list) => list.id === change.id));
       this.lists.update((lists) => lists.filter((list) => list.id !== change.id));
     }
   }
   undo(change: FavouriteChange): void {
-    if (!this.gone) return;
-    if (change.kind === 'place') this.items.update((items) => [...items, this.gone as FavouriteItem]);
-    else if (change.kind === 'view') this.views.update((views) => [...views, this.gone as FavouriteView]);
-    else this.lists.update((lists) => [...lists, this.gone as FavouriteList]);
+    if (!this.gone()) return;
+    if (change.kind === 'place') this.items.update((items) => [...items, this.gone() as FavouriteItem]);
+    else if (change.kind === 'view') this.views.update((views) => [...views, this.gone() as FavouriteView]);
+    else this.lists.update((lists) => [...lists, this.gone() as FavouriteList]);
   }
 }
 ```
@@ -272,7 +272,7 @@ Draws what is inside a saved place's row, in place of the icon, title and subtit
 | `listCounts` | `(items: readonly FavouriteItem<unknown>[], lists: readonly FavouriteList[]): Readonly<Record<string, number>>` | How many places each list holds. |
 | `nextListLook` | `(lists: readonly FavouriteList[]): { readonly color: string; readonly icon: string; }` | The next colour and icon for a new list: those the fewest lists use, in order. |
 | `placesInList` | `<T>(items: readonly FavouriteItem<T>[], listId: string \| null): readonly FavouriteItem<T>[]` | The saved places in a list (all of them for `null`). |
-| `readFavouriteTexts` | `(translation: unknown): Readonly<Record<"label" \| "removed" \| "tabPlaces" \| "tabLists" \| "tabViews" \| "allPlaces" \| "emptyPlaces" \| "emptyLists" \| "emptyViews" \| "newList" \| "listName" \| "viewName" \| "saveView" \| "save" \| "cancel" \| "undo" \| "count" \| "rename" \| "remove" \| "edit" \| "reorder" \| "colour" \| "icon" \| "star" \| "unstar" \| "chooseLists", string>>` | The texts from Optimus's translation (`config.translation`), English where a key is missing. |
+| `readFavouriteTexts` | `(translation: unknown): Readonly<Record<"label" \| "removed" \| "count" \| "icon" \| "tabPlaces" \| "tabLists" \| "tabViews" \| "allPlaces" \| "emptyPlaces" \| "emptyLists" \| "emptyViews" \| "newList" \| "listName" \| "viewName" \| "saveView" \| "save" \| "cancel" \| "undo" \| "rename" \| "remove" \| "edit" \| "reorder" \| "colour" \| "star" \| "unstar" \| "chooseLists", string>>` | The texts from Optimus's translation (`config.translation`), English where a key is missing. |
 | `savedIn` | `(items: readonly FavouriteItem<unknown>[], placeId: string): readonly string[]` | The lists a place is saved in. |
 | `viewSummary` | `(view: FavouriteView): string` | A view in a few words: "Zoom 12.3 · 52.370, 4.895". |
 

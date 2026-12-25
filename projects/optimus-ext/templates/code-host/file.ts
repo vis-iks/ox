@@ -4,12 +4,13 @@ import { Button } from '@openng/optimus-ui/button';
 import { Menu } from '@openng/optimus-ui/menu';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Code } from './code';
 import { CommitList } from './commit-list';
 import { Lines } from './lines';
 import { LOOK } from './look';
 import { markdownToHtml } from './markdown';
-import { Ago, Face, Go, linkTo } from './parts';
+import { Face, Go, linkTo } from './parts';
 import { Repo } from './repo';
 import { TextView } from './text';
 import { copyText, count, sizeOf } from './text-tools';
@@ -19,7 +20,7 @@ type Mode = 'read' | 'code' | 'blame' | 'history';
 /** One file: as text, as a page when it is Markdown, with who wrote each line, or with its history. */
 @Component({
   selector: 'ox-code-host-file',
-  imports: [Ago, Button, CommitList, Face, FormsModule, Go, Lines, Menu, OxEmptyState, SelectButton, TextView],
+  imports: [Button, CommitList, Face, FormsModule, Go, Lines, Menu, OxEmptyState, OxTimeAgo, SelectButton, TextView],
   template: `
     @if (text() === undefined) {
       <ox-empty-state kind="empty" icon="pi pi-file" title="This file is not here" [text]="path() + ' is not on ' + code.ref() + '.'" actionLabel="Show all files" (onAction)="repo.go({ tab: 'code', ref: repo.place().ref })" />
@@ -28,7 +29,7 @@ type Mode = 'read' | 'code' | 'blame' | 'history';
         <div class="line small last">
           <ox-code-host-face size="small" [id]="last.author" />
           <span class="grow cut"><span class="strong">{{ repo.person(last.author).name }}</span>&ngsp;<a class="link" [oxGo]="{ tab: 'code', view: 'commit', sha: last.sha }">{{ last.message }}</a></span>
-          <ox-code-host-ago class="muted" [at]="last.at" />
+          <ox-time-ago class="muted" [at]="last.at" />
         </div>
       }
       <section class="box" [attr.aria-label]="path()">

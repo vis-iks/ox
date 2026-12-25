@@ -205,7 +205,7 @@ export class OxSelectGrid extends BaseComponent<SelectGridPassThrough> {
   private readonly width = signal(0);
   private readonly near = signal<ReadonlySet<string>>(new Set());
   private readonly activeIndex = signal(0);
-  private anchor = 0;
+  private readonly anchor = signal(0);
 
   /** How many columns there are now. */
   readonly columns = computed(() => gridColumns(this.width(), this.minTileWidth(), this.gap()));
@@ -247,13 +247,11 @@ export class OxSelectGrid extends BaseComponent<SelectGridPassThrough> {
     this.near.set(new Set(this.near()).add(id));
   }
 
-  private state(): SelectGridState {
-    return { ids: this.items().map((item) => item.id), selected: this.selectedIds(), anchor: this.anchor, columns: this.columns() };
-  }
+  private readonly state = computed<SelectGridState>(() => ({ ids: this.items().map((item) => item.id), selected: this.selectedIds(), anchor: this.anchor(), columns: this.columns() }));
 
   private apply(change: { readonly selected?: readonly string[]; readonly anchor?: number; readonly active?: number }): void {
     if (change.active !== undefined) this.activeIndex.set(change.active);
-    if (change.anchor !== undefined) this.anchor = change.anchor;
+    if (change.anchor !== undefined) this.anchor.set(change.anchor);
     if (change.selected) this.selectedIds.set(change.selected);
   }
 

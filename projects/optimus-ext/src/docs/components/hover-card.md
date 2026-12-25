@@ -16,18 +16,17 @@ Rest on the name, or reach it with Tab. The pointer can go into the card, and Es
 
 ```typescript
 import { Component } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { OxHoverCard } from 'optimus-ext/hover-card';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 
 @Component({
   selector: 'ox-demo-hover-card-basic',
-  imports: [Avatar, OxHoverCard, OxNameColor],
+  imports: [OxHoverCard, OxPersonAvatar],
   template: `
     <p style="margin: 0; min-height: 9rem">Reviewed by <a href="#ada" [oxHoverCard]="card" (click)="$event.preventDefault()" style="color: var(--p-primary-color); font-weight: 600">Ada Vermeer</a> this morning.</p>
     <ng-template #card>
       <div style="display: flex; gap: 0.75rem">
-        <p-avatar label="AV" shape="circle" size="large" oxNameColor="Ada Vermeer" />
+        <ox-person-avatar decorative size="large" name="Ada Vermeer" />
         <div>
           <strong>Ada Vermeer</strong>
           <div style="color: var(--p-text-muted-color); font-size: 0.875rem">Designer · Utrecht</div>

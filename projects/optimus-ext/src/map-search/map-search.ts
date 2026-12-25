@@ -303,7 +303,7 @@ export class OxMapSearch<T = unknown> extends BaseComponent<MapSearchPassThrough
   protected readonly focused = signal(false);
   protected readonly dismissed = signal(false);
   protected readonly active = signal(-1);
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
   protected readonly texts$ = toSignal(this.config.translationObserver.pipe(mapTo(() => this.readTexts())), { initialValue: this.readTexts() });
 
   private readonly defaultRow = viewChild.required<TemplateRef<MapSearchRow<T>>>('defaultRow');
@@ -332,7 +332,7 @@ export class OxMapSearch<T = unknown> extends BaseComponent<MapSearchPassThrough
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer()));
   }
 
   /** Each section with its rows, numbered over the whole list. */
@@ -367,9 +367,9 @@ export class OxMapSearch<T = unknown> extends BaseComponent<MapSearchPassThrough
     this.value.set(text);
     this.dismissed.set(false);
     this.active.set(-1);
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     this.pending.set(text.trim().length >= this.minLength());
-    this.timer = setTimeout(() => this.ask(text.trim()), text.trim() ? this.debounceMs() : 0);
+    this.timer.set(setTimeout(() => this.ask(text.trim()), text.trim() ? this.debounceMs() : 0));
   }
 
   protected onKey(event: KeyboardEvent): void {
@@ -388,7 +388,7 @@ export class OxMapSearch<T = unknown> extends BaseComponent<MapSearchPassThrough
           this.pick(this.options()[Math.max(0, this.active())]);
         } else if (this.value().trim()) {
           // No suggestion to take: ask now instead of after the pause.
-          clearTimeout(this.timer);
+          clearTimeout(this.timer());
           this.ask(this.value().trim());
         }
         return;
@@ -432,7 +432,7 @@ export class OxMapSearch<T = unknown> extends BaseComponent<MapSearchPassThrough
 
   /** Empties the box and the list, and says so. */
   clear(): void {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     this.value.set('');
     this.active.set(-1);
     this.onClear.emit();

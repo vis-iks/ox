@@ -55,7 +55,7 @@ const GROUPS: readonly OxSettingsGroup[] = [
         }
       }
     </ox-settings-layout>
-    <p-dialog header="Delete this repository?" [modal]="true" [draggable]="false" [resizable]="false" [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" [visible]="asking()" (visibleChange)="asking.set($event)">
+    <p-dialog closeAriaLabel="Close" header="Delete this repository?" [modal]="true" [draggable]="false" [resizable]="false" [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" [visible]="asking()" (visibleChange)="asking.set($event)">
       <form class="stack" (ngSubmit)="destroy()">
         <p>All code, issues and pull requests go away, also for the others. This cannot be undone.</p>
         <div class="field"><label for="typed">Type <code>{{ full() }}</code> to go on</label><input pInputText id="typed" name="typed" autocomplete="off" autofocus [ngModel]="typed()" (ngModelChange)="typed.set($event)" /></div>

@@ -167,7 +167,7 @@ One part of the journey on the card: a ride, or a walk worth showing.
 
 | Name | Type | Description |
 |---|---|---|
-| `mode` | `"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other"` | - |
+| `mode` | `"plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "metro" \| "tram" \| "walk" \| "bike" \| "run"` | - |
 | `line?` | `string \| null \| undefined` | The line, or for a walk how long it is (`6 min`); the vehicle's name without one. |
 | `color?` | `string \| null \| undefined` | The line's own colour, as `ox-transit-line` takes it. |
 | `textColor?` | `string \| null \| undefined` | - |

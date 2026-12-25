@@ -7,10 +7,12 @@ import { Menu } from '@openng/optimus-ui/menu';
 import { Popover } from '@openng/optimus-ui/popover';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { OxRichTextView } from 'optimus-ext/rich-text';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Drafts } from './drafts';
 import { type Post, type Topic, excerpt } from './model';
-import { Ago, Face, Name } from './parts';
+import { Face, Name } from './parts';
 import { ME, personOf } from './people';
 import { PollCard } from './poll';
 import { Forum } from './store';
@@ -29,12 +31,12 @@ const DEEDS: Readonly<Record<NonNullable<Post['deed']>, { readonly icon: string;
 /** One post of a topic with everything you can do to it. */
 @Component({
   selector: 'ox-forum-post',
-  imports: [Ago, Button, Checkbox, Face, FormsModule, Menu, Name, OxRichTextView, PollCard, Popover, Tag, Tooltip],
+  imports: [Button, Checkbox, Face, FormsModule, Menu, Name, OxFocusBack, OxRichTextView, OxTimeAgo, PollCard, Popover, Tag, Tooltip],
   host: { '[class.answer]': 'topic().solution === post().id', '[class.deed]': '!!post().deed' },
   template: `
     @let own = post();
     @if (own.deed; as deed) {
-      <p class="line"><i [class]="deeds[deed].icon" aria-hidden="true"></i><span><ox-forum-name [name]="own.author" /> {{ deeds[deed].text }} {{ own.html }}</span><ox-forum-ago class="muted" [at]="own.at" /></p>
+      <p class="line"><i [class]="deeds[deed].icon" aria-hidden="true"></i><span><ox-forum-name [name]="own.author" /> {{ deeds[deed].text }} {{ own.html }}</span><ox-time-ago class="muted" [at]="own.at" format="narrow" /></p>
     } @else if (own.deletedBy) {
       <p class="line muted"><i class="pi pi-trash" aria-hidden="true"></i>{{ own.author === me ? 'You deleted this post.' : 'A moderator deleted this post.' }}<p-button size="small" severity="secondary" [text]="true" label="Bring it back" (onClick)="forum.recover(topic().id, own.id)" /></p>
     } @else {
@@ -55,7 +57,7 @@ const DEEDS: Readonly<Record<NonNullable<Post['deed']>, { readonly icon: string;
             @if (own.revisions?.length) {
               <button type="button" class="quiet" [attr.aria-label]="'Changed ' + own.revisions!.length + ' times, show the history'" (click)="onAsk.emit('history')"><i class="pi pi-pencil" aria-hidden="true"></i> {{ own.revisions!.length }}</button>
             }
-            <button type="button" class="quiet" title="Share this post" (click)="forum.copyLink(topic().id, number())"><ox-forum-ago [at]="own.at" /></button>
+            <button type="button" class="quiet" title="Share this post" (click)="forum.copyLink(topic().id, number())"><ox-time-ago [at]="own.at" format="narrow" /></button>
           </span>
         </header>
         @if (showParent() && parent(); as parent) {
@@ -94,7 +96,7 @@ const DEEDS: Readonly<Record<NonNullable<Post['deed']>, { readonly icon: string;
         @if (showReplies()) {
           <div class="under">
             @for (reply of replies(); track reply.id) {
-              <div class="other"><span class="line"><ox-forum-name [name]="reply.author" /><ox-forum-ago class="muted" [at]="reply.at" /><button type="button" class="quiet muted" (click)="onJump.emit(reply.id)">Go to it</button></span>{{ part(reply.html) }}</div>
+              <div class="other"><span class="line"><ox-forum-name [name]="reply.author" /><ox-time-ago class="muted" [at]="reply.at" format="narrow" /><button type="button" class="quiet muted" (click)="onJump.emit(reply.id)">Go to it</button></span>{{ part(reply.html) }}</div>
             }
           </div>
         }
@@ -110,7 +112,7 @@ const DEEDS: Readonly<Record<NonNullable<Post['deed']>, { readonly icon: string;
     header, .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin: 0; }
     :host(.deed) { padding: 0.75rem 0; color: var(--p-text-muted-color); font-size: 0.875rem; }
     :host(.deed) .line { width: 100%; }
-    :host(.deed) .line > ox-forum-ago { margin-inline-start: auto; }
+    :host(.deed) .line > ox-time-ago { margin-inline-start: auto; }
     header > i { color: var(--p-primary-color); font-size: 0.875rem; }
     .end { display: flex; align-items: center; gap: 0.75rem; margin-inline-start: auto; }
     .quiet { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0; border: 0; border-radius: var(--p-border-radius-sm); background: none; color: inherit; font: inherit; cursor: pointer; }

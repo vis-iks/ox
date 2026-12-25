@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Optimus } from '@openng/optimus-ui/config';
 import { OxDockHandle } from 'optimus-ext/dock-splitter';
-import { OxDockBottom, OxDockLayout, OxDockLeft, OxDockRight } from './dock-layout';
+import { OxDockLayout, OxDockLeft, OxDockRight } from './dock-layout';
 import { DOCK_NONE_COLLAPSED, type DockCollapsed, type DockSizes, applySplit, clampDock, dockSizes, glideEnd, glideStart, presetTarget, shownDocks } from './dock-layout-model';
 
 const BOUNDS = { left: { size: 260, min: 200, max: 400 }, right: { size: 300, min: 260, max: 420 }, bottom: { size: 220, min: 140, max: 480 } };
@@ -41,7 +41,7 @@ describe('dock layout model', () => {
 });
 
 @Component({
-  imports: [OxDockLayout, OxDockLeft, OxDockRight, OxDockBottom, OxDockHandle],
+  imports: [OxDockLayout, OxDockLeft, OxDockRight, OxDockHandle],
   template: `
     <div style="height: 500px; width: 900px">
       <ox-dock-layout [hideAll]="bare()" [narrowBelow]="narrowBelow()" [(collapsed)]="collapsed" (onResize)="resized = $event" (onCommit)="commits = commits + 1">

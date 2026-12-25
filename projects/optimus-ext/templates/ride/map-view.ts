@@ -26,7 +26,7 @@ const AROUND = STREETS.filter((street) => street.kind < 3 && street.metres > 350
       <ox-map-route [routes]="routes()" [arrows]="false" />
       @if (!booking.aiming()) { <ox-map-markers [cluster]="false" [items]="ends()" /> }
       @if (!rides.live()) {
-        @for (car of around(); track car.id) { <ox-map-marker [position]="car.position" label="A free car"><span class="car small" [style.rotate.deg]="car.bearing"></span></ox-map-marker> }
+        @for (car of around(); track car.id) { <div><ox-map-marker [position]="car.position" label="A free car"><span class="car small" [style.rotate.deg]="car.bearing"></span></ox-map-marker></div> }
       }
       @if (rides.carAt(); as at) {
         <ox-map-marker [position]="at.position" [label]="rides.live()?.driver?.car ?? 'Your car'"><span class="car" [style.rotate.deg]="at.bearing"></span></ox-map-marker>

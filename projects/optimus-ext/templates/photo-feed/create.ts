@@ -6,6 +6,7 @@ import { Dialog } from '@openng/optimus-ui/dialog';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { ToggleSwitch } from '@openng/optimus-ui/toggleswitch';
+import { OxFileDrop } from 'optimus-ext/file-drop';
 import { type ImageCropRect, OxImageCropper } from 'optimus-ext/image-cropper';
 import { OxItemPicker } from 'optimus-ext/item-picker';
 import { OxRichText } from 'optimus-ext/rich-text';
@@ -25,15 +26,12 @@ const RATIOS = [{ id: 1, label: 'Square' }, { id: 4 / 5, label: 'Portrait' }, { 
 /** A new post or story: choose, cut and colour, then the words. */
 @Component({
   selector: 'ox-photo-create',
-  imports: [AutoComplete, Button, Dialog, FormsModule, InputText, OxImageCropper, OxItemPicker, OxRichText, SelectButton, ToggleSwitch],
+  imports: [AutoComplete, Button, Dialog, FormsModule, InputText, OxFileDrop, OxImageCropper, OxItemPicker, OxRichText, SelectButton, ToggleSwitch],
   template: `
-    <p-dialog [header]="store.creating() === 'story' ? 'Add to your story' : 'New post'" [modal]="true" [draggable]="false" [style]="{ width: 'min(34rem, calc(100vw - 2rem))' }" [visible]="!!store.creating()" (visibleChange)="store.creating.set(null)" appendTo="body">
+    <p-dialog closeAriaLabel="Close" [header]="store.creating() === 'story' ? 'Add to your story' : 'New post'" [modal]="true" [draggable]="false" [style]="{ width: 'min(34rem, calc(100vw - 2rem))' }" [visible]="!!store.creating()" (visibleChange)="store.creating.set(null)" appendTo="body">
       @switch (step()) {
         @case ('choose') {
-          <label class="drop" [class.over]="over()" (dragover)="$event.preventDefault(); over.set(true)" (dragleave)="over.set(false)" (drop)="dropped($event)">
-            <i class="pi pi-images" aria-hidden="true"></i><strong>Drag photos here, or pick them</strong><span class="muted">{{ story() ? 'One photo' : 'Up to ten in one post' }}</span>
-            <input type="file" accept="image/*" aria-label="Photos of your own" [multiple]="!story()" (change)="picked($event)" />
-          </label>
+          <ox-file-drop accept="image/*" icon="pi pi-images" [multiple]="!story()" [label]="story() ? 'Choose a photo' : 'Choose photos'" [hint]="story() ? undefined : 'Up to ten in one post'" (onFiles)="files($event)" />
           <span class="muted">Or try it with a drawing</span>
           <div class="samples">
             @for (sample of samples; track sample.src) {
@@ -81,11 +79,7 @@ const RATIOS = [{ id: 1, label: 'Square' }, { id: 4 / 5, label: 'Portrait' }, { 
     </p-dialog>
   `,
   styles: `
-    .drop { position: relative; display: grid; justify-items: center; gap: 0.25rem; margin-bottom: 1.25rem; padding: 2.5rem 1rem; border: 1px dashed var(--p-content-border-color); border-radius: var(--p-content-border-radius); text-align: center; cursor: pointer; }
-    .drop i { margin-bottom: 0.5rem; color: var(--p-text-muted-color); font-size: 2rem; }
-    .drop:is(:hover, .over) { background: var(--p-content-hover-background); }
-    .drop:focus-within { outline: 2px solid var(--p-primary-color); }
-    .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    ox-file-drop { margin-bottom: 1.25rem; }
     .muted { color: var(--p-text-muted-color); font-size: 0.875rem; }
     .samples { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
     .samples button, .filters button { position: relative; padding: 0; border: 0; border-radius: var(--p-content-border-radius); background: none; color: inherit; font: inherit; font-size: 0.875rem; cursor: pointer; }
@@ -129,7 +123,6 @@ export class PhotoCreate {
   protected readonly tagged = linkedSignal<unknown, readonly string[]>({ source: this.start, computation: () => [] });
   protected readonly hideLikes = linkedSignal({ source: this.start, computation: () => false });
   protected readonly noComments = linkedSignal({ source: this.start, computation: () => false });
-  protected readonly over = signal(false);
   protected readonly busy = signal(false);
   protected readonly now = computed(() => this.drafts()[this.at()]);
   protected readonly size = computed(() => (this.ratio() > 1 ? 416 : this.ratio() === 1 ? 336 : 256));
@@ -149,16 +142,6 @@ export class PhotoCreate {
   toggle(sample: Picture): void {
     if (this.has(sample)) this.drafts.update((drafts) => drafts.filter((draft) => draft.src !== sample.src));
     else this.add([{ src: sample.src, alt: sample.alt, filter: '' }]);
-  }
-
-  protected picked(event: Event): void {
-    this.files([...((event.target as HTMLInputElement).files ?? [])]);
-  }
-
-  protected dropped(event: DragEvent): void {
-    event.preventDefault();
-    this.over.set(false);
-    this.files([...(event.dataTransfer?.files ?? [])]);
   }
 
   protected edit(change: Partial<Draft>): void {
@@ -186,10 +169,8 @@ export class PhotoCreate {
     this.store.publish({ pictures: this.made().map((picture, index) => ({ ...picture, alt: this.drafts()[index].alt })), ratio: this.ratio(), place: (this.where() ?? '').trim(), caption: this.caption(), people: this.tagged(), hideLikes: this.hideLikes(), noComments: this.noComments() });
   }
 
-  private files(files: readonly File[]): void {
-    const pictures = files.filter((file) => file.type.startsWith('image/')).map((file) => ({ src: this.store.address(file), alt: file.name.replace(/\.\w+$/, ''), filter: '' }));
-    if (!pictures.length) return;
-    this.add(pictures);
+  protected files(files: readonly File[]): void {
+    this.add(files.map((file) => ({ src: this.store.address(file), alt: file.name.replace(/\.\w+$/, ''), filter: '' })));
     this.step.set('edit');
   }
 

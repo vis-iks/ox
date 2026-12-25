@@ -31,7 +31,7 @@ export class Whispers {
   readonly names = computed(() => Object.keys(this.all()).sort((a, b) => (this.all()[b].at(-1)?.at ?? Infinity) - (this.all()[a].at(-1)?.at ?? Infinity)));
   /** People you follow, other than channels. */
   readonly friends = signal<ReadonlySet<string>>(new Set(['lotte_b', 'noor']));
-  private made = 10;
+  private readonly made = signal(10);
 
   open(name: string): void {
     if (name && !this.all()[name]) this.all.update((all) => ({ ...all, [name]: [] }));
@@ -55,7 +55,7 @@ export class Whispers {
     this.timers.after(1400, () => this.typing.set(name));
     this.timers.after(3600, () => {
       this.typing.set(null);
-      this.add(name, name, ANSWERS[this.made % ANSWERS.length]);
+      this.add(name, name, ANSWERS[this.made() % ANSWERS.length]);
       if (this.view.whisper() === name) return;
       this.unread.update((all) => new Set([...all, name]));
       if (this.prefs.whispers()) this.view.say(`${name} whispered to you`, { label: 'Read', run: () => this.open(name) });
@@ -63,6 +63,11 @@ export class Whispers {
   }
 
   private add(name: string, from: string, text: string): void {
-    this.all.update((all) => ({ ...all, [name]: [...(all[name] ?? []), { id: ++this.made, from, text, at: Date.now() }] }));
+    this.all.update((all) => ({ ...all, [name]: [...(all[name] ?? []), { id: this.next(), from, text, at: Date.now() }] }));
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

@@ -43,6 +43,13 @@ describe('copy field model', () => {
     expect(written).toEqual(['one', 'two', '']);
   });
 
+  it('does not empty the clipboard for an earlier secret after a copy that stays', async () => {
+    await copyAndClear('one', 10);
+    await copyAndClear('keep', 0);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(written).toEqual(['one', 'keep']);
+  });
+
   it('keeps the clipboard with 0 seconds and says when the browser refused', async () => {
     expect(await copyAndClear('keep', 0)).toBe(true);
     await vi.advanceTimersByTimeAsync(60_000);

@@ -67,7 +67,7 @@ describe('OxKanban', () => {
     expect(host.querySelector('ox-kanban')?.classList.contains('ox-kanban')).toBe(true);
     expect(host.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Board');
     expect([...host.querySelectorAll('h3')].map((h) => h.textContent?.trim())).toEqual(['To do', 'Doing', 'Done']);
-    expect([...host.querySelectorAll('.ox-kanban-count')].map((c) => c.textContent)).toEqual(['2', '2 /2', '0']);
+    expect([...host.querySelectorAll('.ox-kanban-count')].map((c) => c.textContent)).toEqual(['2', '2/2', '0']);
     expect(host.querySelector('.ox-kanban-limit')?.textContent?.trim()).toBe('At limit');
     expect(host.querySelectorAll('[role="listbox"]')).toHaveLength(3);
     expect(cards().map((c) => c.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['K-1AlphaxRV', 'Beta', 'Gamma', 'Delta']);

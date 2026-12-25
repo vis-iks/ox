@@ -48,7 +48,7 @@ export class Channels {
   readonly mine = computed(() => this.all().filter((channel) => channel.id in this.followed()).sort((a, b) => b.viewers - a.viewers));
   readonly recommended = computed(() => this.live().filter((channel) => !(channel.id in this.followed())));
   readonly tags = computed(() => [...new Set(this.live().flatMap((channel) => channel.tags))].sort());
-  private made = 10;
+  private readonly made = signal(10);
 
   constructor() {
     // People come and go.
@@ -109,7 +109,7 @@ export class Channels {
   }
 
   record(channelId: string, recording: Omit<Recording, 'id'>): Recording {
-    const made = { ...recording, id: `${channelId}-m${++this.made}` };
+    const made = { ...recording, id: `${channelId}-m${this.next()}` };
     this.edit(channelId, { recordings: [made, ...this.of(channelId).recordings] });
     return made;
   }
@@ -122,7 +122,7 @@ export class Channels {
   }
 
   tell(told: Omit<Told, 'id' | 'at'>): void {
-    this.told.update((all) => [{ ...told, id: ++this.made, at: Date.now() }, ...all]);
+    this.told.update((all) => [{ ...told, id: this.next(), at: Date.now() }, ...all]);
   }
 
   remember(words: string): void {
@@ -140,5 +140,10 @@ export class Channels {
       categories: this.categories().filter((category) => has(category.name, ...category.tags)),
       recordings: others.flatMap((channel) => channel.recordings.filter((recording) => recording.kind !== 'clip' && has(recording.title, channel.name)).map((recording) => ({ channel, recording }))),
     };
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

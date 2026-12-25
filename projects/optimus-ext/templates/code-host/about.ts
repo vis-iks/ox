@@ -1,16 +1,17 @@
 import { Component, computed, inject } from '@angular/core';
 import { MeterGroup } from '@openng/optimus-ui/metergroup';
 import { Tag } from '@openng/optimus-ui/tag';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Code } from './code';
 import { LANGUAGES, kindOf } from './highlight';
 import { LOOK } from './look';
-import { Ago, Face, Go } from './parts';
+import { Face, Go } from './parts';
 import { Repo } from './repo';
 
 /** Beside the files: what this is, its last release, who made it and in which languages. */
 @Component({
   selector: 'ox-code-host-about',
-  imports: [Ago, Face, Go, MeterGroup, Tag],
+  imports: [Face, Go, MeterGroup, OxTimeAgo, Tag],
   template: `
     <section>
       <h3>About</h3>
@@ -27,7 +28,7 @@ import { Repo } from './repo';
     @if (code.releases()[0]; as last) {
       <section>
         <h3><a class="link" [oxGo]="{ tab: 'code', view: 'releases' }">Releases</a>&ngsp;<span class="muted small">{{ code.releases().length }}</span></h3>
-        <a class="link line" [oxGo]="{ tab: 'code', view: 'releases' }"><i class="pi pi-tag good" aria-hidden="true"></i><span class="strong">{{ last.tag }}</span><ox-code-host-ago class="muted small" [at]="last.at" /></a>
+        <a class="link line" [oxGo]="{ tab: 'code', view: 'releases' }"><i class="pi pi-tag good" aria-hidden="true"></i><span class="strong">{{ last.tag }}</span><ox-time-ago class="muted small" [at]="last.at" /></a>
       </section>
     }
     <section>

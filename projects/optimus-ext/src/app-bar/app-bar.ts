@@ -116,7 +116,7 @@ export class OxAppBar extends BaseComponent<AppBarPassThrough> {
   private readonly focusFrame = afterFrame();
   private readonly menuElement = viewChild<ElementRef<HTMLElement>>('menuButton');
   private readonly rows = signal<BarRows>(ONE_ROW);
-  private strips: readonly HTMLElement[] = [];
+  private readonly strips = signal<readonly HTMLElement[]>([]);
 
   protected readonly texts = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
   protected readonly onPhone = computed(() => this.phone() ?? this.screen.phone());
@@ -169,7 +169,7 @@ export class OxAppBar extends BaseComponent<AppBarPassThrough> {
     const content = new MutationObserver(measure);
     content.observe(this.host, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-current'] });
     const scroll = (event: Event): void => {
-      if (event.target instanceof HTMLElement && this.strips.includes(event.target)) this.fade(event.target);
+      if (event.target instanceof HTMLElement && this.strips().includes(event.target)) this.fade(event.target);
     };
     this.host.addEventListener('scroll', scroll, { capture: true, passive: true });
     inject(DestroyRef).onDestroy(() => {
@@ -181,8 +181,8 @@ export class OxAppBar extends BaseComponent<AppBarPassThrough> {
 
   private measure(): void {
     const strips = Array.from(this.host.querySelectorAll<HTMLElement>('.ox-app-bar-tabs'));
-    const changed = strips.length !== this.strips.length || strips.some((strip, i) => strip !== this.strips[i]);
-    this.strips = strips;
+    const changed = strips.length !== this.strips().length || strips.some((strip, i) => strip !== this.strips()[i]);
+    this.strips.set(strips);
     if (changed && this.rows().stacked) return this.recheck();
     const short = Math.max(0, ...strips.map((strip) => strip.scrollWidth - strip.clientWidth));
     const next = strips.length ? nextRows(this.rows(), short, window.innerWidth) : ONE_ROW;

@@ -1,10 +1,9 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { InputText } from '@openng/optimus-ui/inputtext';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { plainToRichText } from 'optimus-ext/rich-text';
 import { PhotoStore } from './store';
 import { copy } from './talk';
@@ -12,15 +11,15 @@ import { copy } from './talk';
 /** Sends a post to one or more people, or puts it in your story. */
 @Component({
   selector: 'ox-photo-share',
-  imports: [Avatar, Button, Dialog, FormsModule, InputText, OxNameColor],
+  imports: [Button, Dialog, FormsModule, InputText, OxPersonAvatar],
   template: `
-    <p-dialog header="Send to" [modal]="true" [draggable]="false" [dismissableMask]="true" [style]="{ width: 'min(27rem, calc(100vw - 2rem))' }" [visible]="!!store.sharing()" (visibleChange)="store.sharing.set(null)" appendTo="body">
+    <p-dialog closeAriaLabel="Close" header="Send to" [modal]="true" [draggable]="false" [dismissableMask]="true" [style]="{ width: 'min(27rem, calc(100vw - 2rem))' }" [visible]="!!store.sharing()" (visibleChange)="store.sharing.set(null)" appendTo="body">
       <input pInputText type="search" [fluid]="true" placeholder="Search" aria-label="Search" [(ngModel)]="text" />
       <div class="people" role="group" aria-label="People">
         @for (person of people(); track person.id) {
           @let on = chosen().includes(person.id);
           <button type="button" [attr.aria-pressed]="on" (click)="toggle(person.id)">
-            <span class="face"><p-avatar shape="circle" size="large" [label]="person.name.charAt(0)" [oxNameColor]="person.name" />@if (on) {<i class="pi pi-check" aria-hidden="true"></i>}</span>{{ person.name }}
+            <span class="face"><ox-person-avatar decorative size="large" [name]="person.name" />@if (on) {<i class="pi pi-check" aria-hidden="true"></i>}</span>{{ person.name }}
           </button>
         }
       </div>

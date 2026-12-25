@@ -135,7 +135,7 @@ itself through its skeleton or spinner, once it shows.
 | `icon` | `string \| null` | - | Replaces the kind's default icon (an icon class, `pi pi-bell`). |
 | `kind` | `"error" \| "empty" \| "loading" \| "no-results" \| "permission" \| "offline" \| "stale"` | `'empty'` | Which state: its icon, texts, action and live-region role come from it; `empty` by default. |
 | `lines` | `number` | `4` | How many bars the `lines` and `table` loading skeletons draw. |
-| `loadingShape` | `"lines" \| "table" \| "spinner"` | `'lines'` | Loading as `lines` or `table` skeleton, or a `spinner`. |
+| `loadingShape` | `"table" \| "lines" \| "spinner"` | `'lines'` | Loading as `lines` or `table` skeleton, or a `spinner`. |
 | `pt` | `EmptyStatePassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
 | `showActionButton` | `boolean` | `true` | `false` hides the action (a page with nothing to retry). |

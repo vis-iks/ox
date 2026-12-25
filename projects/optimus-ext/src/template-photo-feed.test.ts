@@ -69,7 +69,7 @@ describe('the photo feed app', () => {
     store.addSlide(SAMPLES[0]);
     expect(store.storyOf('me')?.slides.length).toBe(2);
     store.dropSlide(store.storyOf('me')!.slides[1]);
-    store.notice()?.undo?.();
+    store.notice()?.action?.run();
     expect(store.storyOf('me')?.slides.length).toBe(2);
   });
 
@@ -110,7 +110,7 @@ describe('the photo feed app', () => {
     expect(store.visible().some((own) => own.id === 'mine-1')).toBe(false);
     store.block('tom');
     expect(store.feed().some((own) => own.by === 'tom')).toBe(false);
-    store.notice()?.undo?.();
+    store.notice()?.action?.run();
     expect(store.feed().some((own) => own.by === 'tom')).toBe(true);
   });
 });

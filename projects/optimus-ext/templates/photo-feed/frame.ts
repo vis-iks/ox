@@ -56,13 +56,13 @@ export class PhotoFrame {
   protected readonly named = signal(false);
   protected readonly heart = signal(false);
   private readonly strip = viewChild.required<ElementRef<HTMLElement>>('strip');
-  private timer?: ReturnType<typeof setTimeout>;
-  private wait?: ReturnType<typeof setTimeout>;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
+  private readonly wait = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.timer);
-      clearTimeout(this.wait);
+      clearTimeout(this.timer());
+      clearTimeout(this.wait());
     });
   }
 
@@ -78,15 +78,15 @@ export class PhotoFrame {
 
   /** One click shows the names, unless a second one follows. */
   protected tap(): void {
-    clearTimeout(this.wait);
-    if (this.post().people.length) this.wait = setTimeout(() => this.named.update((named) => !named), 260);
+    clearTimeout(this.wait());
+    if (this.post().people.length) this.wait.set(setTimeout(() => this.named.update((named) => !named), 260));
   }
 
   protected love(): void {
-    clearTimeout(this.wait);
-    clearTimeout(this.timer);
+    clearTimeout(this.wait());
+    clearTimeout(this.timer());
     this.store.like(this.post(), true);
     this.heart.set(true);
-    this.timer = setTimeout(() => this.heart.set(false), 800);
+    this.timer.set(setTimeout(() => this.heart.set(false), 800));
   }
 }

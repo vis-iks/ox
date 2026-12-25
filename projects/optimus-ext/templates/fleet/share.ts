@@ -14,7 +14,7 @@ import { LOOK } from './look';
   selector: 'ox-fleet-share',
   imports: [Button, DatePipe, Dialog, FormsModule, OxCopyField, OxQrCode, SelectButton],
   template: `
-    <p-dialog [header]="'Share where ' + name() + ' is'" modal dismissableMask [draggable]="false" [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" [visible]="!!fleet.sharing()" (visibleChange)="fleet.sharing.set(null)">
+    <p-dialog closeAriaLabel="Close" [header]="'Share where ' + name() + ' is'" modal dismissableMask [draggable]="false" [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" [visible]="!!fleet.sharing()" (visibleChange)="fleet.sharing.set(null)">
       <div class="body">
         <p class="muted">Whoever has the link sees the position, not the driver or the history.</p>
         <span class="label">The link works for</span>

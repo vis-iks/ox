@@ -1,20 +1,11 @@
+import { timeAgo } from 'optimus-ext/time-ago';
+
 /** Words about time, small numbers and links, in one place. */
-const RELATIVE = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 const DAY = new Intl.DateTimeFormat('en', { weekday: 'long', day: 'numeric', month: 'long' });
-const FULL = new Intl.DateTimeFormat('en', { dateStyle: 'full', timeStyle: 'short' });
 const SHORT = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** `3 hours ago`, `yesterday`, `2 months ago`. */
-export function since(iso: string, now = Date.now()): string {
-  const minutes = Math.round((Date.parse(iso) - now) / 60_000);
-  if (minutes > -1) return 'just now';
-  if (minutes > -60) return RELATIVE.format(minutes, 'minute');
-  if (minutes > -60 * 24) return RELATIVE.format(Math.round(minutes / 60), 'hour');
-  if (minutes > -1440 * 45) return RELATIVE.format(Math.round(minutes / 1440), 'day');
-  return RELATIVE.format(Math.round(minutes / 43_800), 'month');
-}
-/** `Thursday, December 24, 2026 at 10:26 AM`, to show on hover. */
-export const fullDate = (iso: string): string => FULL.format(Date.parse(iso));
+export const since = (at: string, now?: number): string => timeAgo(at, now, { locale: 'en' });
 export const shortDate = (iso: string): string => SHORT.format(Date.parse(iso));
 export const dayOf = (iso: string): string => DAY.format(Date.parse(iso));
 /** `1 file`, `3 files`. */

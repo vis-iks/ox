@@ -153,7 +153,7 @@ its kind, or on the line's own colour from the timetable (`color`). Without a li
 | `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
 | `iconOnly` | `boolean` | `false` | The icon alone when there is no line to name; the vehicle is still read aloud. |
 | `line` | `string \| null` | - | The line's name or number (`Intercity`, `51`); the vehicle's name without one. |
-| `mode` | `"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other"` | - | The vehicle: it picks the icon and the colour. **Required.** |
+| `mode` | `"plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "metro" \| "tram" \| "walk" \| "bike" \| "run"` | - | The vehicle: it picks the icon and the colour. **Required.** |
 | `pt` | `TransitLinePassThrough \| undefined` | - | Used to pass attributes to DOM elements inside the component. |
 | `ptOptions` | `PassThroughOptions \| undefined` | - | Used to configure passthrough(pt) options of the component. |
 | `size` | `"small" \| "normal"` | `'normal'` | `small` for a row of them on a card. |
@@ -170,7 +170,7 @@ A way to travel as an icon in the colour of the text, used the way Optimus's own
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `mode` | `"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other"` | - | Which way to travel. **Required.** |
+| `mode` | `"plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "metro" \| "tram" \| "walk" \| "bike" \| "run"` | - | Which way to travel. **Required.** |
 
 ### OxTransitTime
 
@@ -213,10 +213,10 @@ struck through beside it.
 | Name | Signature | Description |
 |---|---|---|
 | `delayText` | `(delay: number \| null \| undefined): string` | `+3` for three minutes late, `−1` for a minute early, empty when on time or unknown. |
-| `durationText` | `(minutes: number, texts: Pick<Readonly<Record<"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other" \| "minutes" \| "platform" \| "hours" \| "late" \| "early" \| "cancelled" \| "platformWas" \| "to", string>>, "minutes" \| "hours">): string` | How long a journey takes, in words: `52 min`, `1 h 7 min`. |
-| `injectTransitTexts` | `(): Signal<Readonly<Record<"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other" \| "minutes" \| "platform" \| "hours" \| "late" \| "early" \| "cancelled" \| "platformWas" \| "to", string>>>` | The words the transit components share, in the language Optimus has now. Call it in an injection context. |
-| `isTransitMode` | `(value: string): value is "train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other"` | Whether a feed's word is one of `TRANSIT_MODES`. |
-| `readTransitTexts` | `(translation: unknown): Readonly<Record<"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other" \| "minutes" \| "platform" \| "hours" \| "late" \| "early" \| "cancelled" \| "platformWas" \| "to", string>>` | The shared words from Optimus's translation, English where one is missing. |
+| `durationText` | `(minutes: number, texts: Pick<Readonly<Record<"to" \| "plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "cancelled" \| "metro" \| "tram" \| "walk" \| "bike" \| "run" \| "minutes" \| "platform" \| "hours" \| "late" \| "early" \| "platformWas", string>>, "minutes" \| "hours">): string` | How long a journey takes, in words: `52 min`, `1 h 7 min`. |
+| `injectTransitTexts` | `(): Signal<Readonly<Record<"to" \| "plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "cancelled" \| "metro" \| "tram" \| "walk" \| "bike" \| "run" \| "minutes" \| "platform" \| "hours" \| "late" \| "early" \| "platformWas", string>>>` | The words the transit components share, in the language Optimus has now. Call it in an injection context. |
+| `isTransitMode` | `(value: string): value is "plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "metro" \| "tram" \| "walk" \| "bike" \| "run"` | Whether a feed's word is one of `TRANSIT_MODES`. |
+| `readTransitTexts` | `(translation: unknown): Readonly<Record<"to" \| "plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "cancelled" \| "metro" \| "tram" \| "walk" \| "bike" \| "run" \| "minutes" \| "platform" \| "hours" \| "late" \| "early" \| "platformWas", string>>` | The shared words from Optimus's translation, English where one is missing. |
 | `trackChanged` | `(track: string \| null \| undefined, planned: string \| null \| undefined): boolean` | Whether a vehicle leaves from another track or platform than planned. |
 | `transitColor` | `(color: string): string` | A colour of a timetable feed as CSS: `009FE3` gets its `#`, anything else stays as it is. |
 | `transitInk` | `(color: string): "#000000" \| "#ffffff"` | Black or white, whichever reads best on a line's own colour (`#009fe3`, as a timetable feed gives it, with or without the `#`); white for a colour that is not in hex. |

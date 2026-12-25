@@ -1,7 +1,6 @@
 import { Component, ElementRef, computed, inject, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { MenuItem } from '@openng/optimus-ui/api';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import type { ContextMenu } from '@openng/optimus-ui/contextmenu';
@@ -9,7 +8,7 @@ import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { OX_CONTEXT_MENU_IMPORTS } from 'optimus-ext/context-menu';
 import { OxEmptyState } from 'optimus-ext/empty-state';
 import { OxItemPicker } from 'optimus-ext/item-picker';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxQueryInput } from 'optimus-ext/query-input';
 import { richTextToPlain } from 'optimus-ext/rich-text';
 import { OxSelectionBar } from 'optimus-ext/selection-bar';
@@ -31,7 +30,7 @@ const EMPTY: Readonly<Record<string, readonly [string, string, string]>> = {
 /** The list of a box or a search: tick, star, sort out. */
 @Component({
   selector: 'ox-inbox-list',
-  imports: [Avatar, Button, Checkbox, FormsModule, LaterMenu, OX_CONTEXT_MENU_IMPORTS, OxEmptyState, OxItemPicker, OxNameColor, OxQueryInput, OxSelectionBar, Tooltip],
+  imports: [Button, Checkbox, FormsModule, LaterMenu, OX_CONTEXT_MENU_IMPORTS, OxEmptyState, OxItemPicker, OxPersonAvatar, OxQueryInput, OxSelectionBar, Tooltip],
   template: `
     <header>
       <div class="search"><ox-query-input #search placeholder="Search mail" [fields]="mailbox.fields()" [(query)]="mailbox.query" /></div>
@@ -80,7 +79,7 @@ const EMPTY: Readonly<Record<string, readonly [string, string, string]>> = {
               @if (item.kind === 'task') {
                 <i class="pi pi-check-square" aria-hidden="true"></i>
               } @else {
-                <p-avatar shape="circle" [label]="first(item).charAt(0)" [oxNameColor]="first(item)" aria-hidden="true" />
+                <ox-person-avatar decorative [name]="first(item)" />
               }
               <p-checkbox [binary]="true" [ngModel]="picked" (onChange)="mailbox.toggle(item.id)" [ariaLabel]="'Pick ' + item.title" />
             </span>

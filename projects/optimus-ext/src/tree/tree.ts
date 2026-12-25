@@ -460,9 +460,9 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
 
   protected readonly focusId = signal<string | null>(null);
   /** The last node picked without Shift: where a Shift range starts (`extended`). */
-  private anchorId: string | null = null;
-  private typed = '';
-  private typedAt = 0;
+  private readonly anchorId = signal<string | null>(null);
+  private readonly typed = signal('');
+  private readonly typedAt = signal(0);
 
   private readonly shown = computed(() => filterTree(this.nodes(), this.filter()));
   private readonly openIds = computed(() => {
@@ -515,12 +515,12 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
   protected readonly refusedId = signal<string | null>(null);
   protected readonly dataOverId = signal<string | null>(null);
   protected readonly announcement = signal('');
-  private pointer: { readonly x: number; readonly y: number } | null = null;
-  private cancelled = false;
-  private expandTimer: ReturnType<typeof setTimeout> | undefined;
-  private expandFor: string | null = null;
-  private scroller: HTMLElement | null = null;
-  private scrollFrame = 0;
+  private readonly pointer = signal<{ readonly x: number; readonly y: number } | null>(null);
+  private readonly cancelled = signal(false);
+  private readonly expandTimer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
+  private readonly expandFor = signal<string | null>(null);
+  private readonly scroller = signal<HTMLElement | null>(null);
+  private readonly scrollFrame = signal(0);
 
   constructor() {
     super();
@@ -621,7 +621,7 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
     this.focusId.set(row.node.id);
     if (row.node.selectable === false || this.selectedSet().has(row.node.id)) return;
     this.selected.set([row.node.id]);
-    this.anchorId = row.node.id;
+    this.anchorId.set(row.node.id);
   }
 
   /** A click on a row's own button does not activate (or follow) the row. */
@@ -682,9 +682,9 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
     }
     if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && /\S/.test(event.key)) {
       const now = Date.now();
-      this.typed = now - this.typedAt > TYPE_AHEAD_RESET_MS ? event.key : this.typed + event.key;
-      this.typedAt = now;
-      const found = typeAheadIndex(rows, index, this.typed);
+      this.typed.set(now - this.typedAt() > TYPE_AHEAD_RESET_MS ? event.key : this.typed() + event.key);
+      this.typedAt.set(now);
+      const found = typeAheadIndex(rows, index, this.typed());
       if (found !== -1) move(found);
     }
   }
@@ -700,20 +700,20 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
   }
 
   protected onDragStarted(row: TreeRow<T>): void {
-    this.cancelled = false;
+    this.cancelled.set(false);
     this.draggingId.set(row.node.id);
-    this.scroller = scrollParent(this.list()?.nativeElement ?? null);
+    this.scroller.set(scrollParent(this.list()?.nativeElement ?? null));
   }
 
   protected onDragMoved(event: CdkDragMove<string>): void {
-    this.pointer = event.pointerPosition;
+    this.pointer.set(event.pointerPosition);
     this.hitTest();
-    if (!this.scrollFrame) this.autoScroll();
+    if (!this.scrollFrame()) this.autoScroll();
   }
 
   /** The drag is over (dropped, or cancelled with Escape): move the node if the last spot was valid. */
   protected onDropped(): void {
-    const target = this.cancelled ? null : this.dropTarget();
+    const target = this.cancelled() ? null : this.dropTarget();
     this.stopDragEffects();
     if (target) this.commit(target.move);
   }
@@ -721,7 +721,7 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
   /** Escape during a drag: forget the target and end the drag where it is, without a move. */
   protected cancelDrag(): void {
     if (!this.draggingId()) return;
-    this.cancelled = true;
+    this.cancelled.set(true);
     this.dropTarget.set(null);
     this.announce('cancelled');
     // The drag ends on the pointer's release; release it now.
@@ -732,8 +732,9 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
   private hitTest(): void {
     const dragged = this.draggingId();
     const list = this.list()?.nativeElement;
-    if (!dragged || !list || !this.pointer || this.cancelled) return;
-    const { x, y } = this.pointer;
+    const pointer = this.pointer();
+    if (!dragged || !list || !pointer || this.cancelled()) return;
+    const { x, y } = pointer;
     const bounds = list.getBoundingClientRect();
     let found: { readonly id: string; readonly fraction: number } | null = null;
     if (x >= bounds.left - SCROLL_EDGE_PX && x <= bounds.right + SCROLL_EDGE_PX && y >= bounds.top && y <= bounds.bottom) {
@@ -769,24 +770,25 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
     if (current?.rowId !== target?.rowId || current?.position !== target?.position || current?.move.index !== target?.move.index) this.dropTarget.set(target);
     // A closed node opens after a moment's hover over its middle.
     const opens = target?.position === 'inside' && row?.expandable && !row.expanded ? row.node.id : null;
-    if (opens === this.expandFor) return;
-    clearTimeout(this.expandTimer);
-    this.expandFor = opens;
+    if (opens === this.expandFor()) return;
+    clearTimeout(this.expandTimer());
+    this.expandFor.set(opens);
     if (opens)
-      this.expandTimer = setTimeout(() => {
-        this.expandFor = null;
+      this.expandTimer.set(setTimeout(() => {
+        this.expandFor.set(null);
         this.expandIds([opens]);
         afterNextRender(() => this.hitTest(), { injector: this.injector });
-      }, AUTO_EXPAND_MS);
+      }, AUTO_EXPAND_MS));
   }
 
   /** Near the top or bottom of the scrolling container the list scrolls, faster closer to the edge. */
   private autoScroll(): void {
-    this.scrollFrame = 0;
-    const scroller = this.scroller;
-    if (!scroller || !this.pointer || !this.draggingId()) return;
+    this.scrollFrame.set(0);
+    const scroller = this.scroller();
+    const pointer = this.pointer();
+    if (!scroller || !pointer || !this.draggingId()) return;
     const rect = scroller === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
-    const { y } = this.pointer;
+    const { y } = pointer;
     const depth = y < rect.top + SCROLL_EDGE_PX ? y - rect.top - SCROLL_EDGE_PX : y > rect.bottom - SCROLL_EDGE_PX ? y - rect.bottom + SCROLL_EDGE_PX : 0;
     if (depth === 0) return;
     const step = Math.sign(depth) * Math.ceil((Math.min(Math.abs(depth), SCROLL_EDGE_PX) / SCROLL_EDGE_PX) * SCROLL_MAX_STEP_PX);
@@ -794,16 +796,16 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
     scroller.scrollTop += step;
     if (scroller.scrollTop === before) return;
     this.hitTest();
-    this.scrollFrame = requestAnimationFrame(() => this.autoScroll());
+    this.scrollFrame.set(requestAnimationFrame(() => this.autoScroll()));
   }
 
   private stopDragEffects(): void {
-    clearTimeout(this.expandTimer);
-    cancelAnimationFrame(this.scrollFrame);
-    this.scrollFrame = 0;
-    this.expandFor = null;
-    this.pointer = null;
-    this.scroller = null;
+    clearTimeout(this.expandTimer());
+    cancelAnimationFrame(this.scrollFrame());
+    this.scrollFrame.set(0);
+    this.expandFor.set(null);
+    this.pointer.set(null);
+    this.scroller.set(null);
     this.draggingId.set(null);
     this.dropTarget.set(null);
     this.refusedId.set(null);
@@ -863,8 +865,9 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
       return;
     }
     const key = event instanceof KeyboardEvent && event.key === 'Enter';
-    if (mode === 'extended' && !key && event.shiftKey && this.anchorId) {
-      const range = treeRangeSelection(this.rows(), this.anchorId, node.id, max);
+    const anchor = this.anchorId();
+    if (mode === 'extended' && !key && event.shiftKey && anchor) {
+      const range = treeRangeSelection(this.rows(), anchor, node.id, max);
       if (range) {
         this.selected.set(range);
         if (!range.includes(node.id)) this.refuse(node);
@@ -878,7 +881,7 @@ export class OxTree<T = unknown> extends BaseComponent<TreePassThrough> {
     } else {
       this.selected.set([node.id]);
     }
-    this.anchorId = node.id;
+    this.anchorId.set(node.id);
   }
 
   private refuse(node: OxTreeNode<T>): void {

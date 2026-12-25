@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal, untracked } from '@angular/core';
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import type { LngLat, MapCamera, MapController, MapFrame, MapInset } from 'optimus-ext/geo';
 
@@ -48,45 +48,47 @@ export class MapLibreController implements MapController {
   readonly camera = this.cameraState.asReadonly();
   readonly pointer = this.pointerState.asReadonly();
   readonly canFit = this.fitState.asReadonly();
-  private map: MapLibreMap | null = null;
-  private frame = 0;
-  private fitter: (() => void) | null = null;
+  private readonly map = signal<MapLibreMap | null>(null);
+  private readonly frame = signal(0);
+  private readonly fitter = signal<(() => void) | null>(null);
 
   /** Starts reading `map`; `fit` frames the page's data (omit when there is no such thing). */
   attach(map: MapLibreMap, fit?: () => void): void {
-    this.map = map;
-    this.fitter = fit ?? null;
+    this.map.set(map);
+    this.fitter.set(fit ?? null);
     this.fitState.set(!!fit);
     const read = (): void => {
-      this.frame = 0;
+      this.frame.set(0);
       const center = map.getCenter();
       this.cameraState.set({ center: [center.lng, center.lat], zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() });
     };
     const schedule = (): void => {
-      if (this.frame) return;
-      this.frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(read) : (read(), 0);
+      if (this.frame()) return;
+      this.frame.set(typeof requestAnimationFrame === 'function' ? requestAnimationFrame(read) : (read(), 0));
     };
     map.on('move', schedule);
     map.on('load', schedule);
     map.on('mousemove', (event: MapMouseEvent) => this.pointerState.set([event.lngLat.lng, event.lngLat.lat]));
     map.on('mouseout', () => this.pointerState.set(null));
     map.once('remove', () => {
-      if (this.frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.frame);
-      this.map = null;
+      if (this.frame() && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.frame());
+      this.map.set(null);
     });
     read();
   }
 
   zoomBy(delta: number): void {
-    this.map?.easeTo({ zoom: this.map.getZoom() + delta, duration: reducedMotion() ? 0 : 250 }, CONTROL_MOVE);
+    const map = this.map();
+    map?.easeTo({ zoom: map.getZoom() + delta, duration: reducedMotion() ? 0 : 250 }, CONTROL_MOVE);
   }
 
   resetNorth(): void {
-    this.map?.easeTo({ bearing: 0, pitch: 0, duration: reducedMotion() ? 0 : 400 }, CONTROL_MOVE);
+    this.map()?.easeTo({ bearing: 0, pitch: 0, duration: reducedMotion() ? 0 : 400 }, CONTROL_MOVE);
   }
 
   flyTo(center: LngLat, zoom?: number): void {
-    this.map?.easeTo({ center: [center[0], center[1]], zoom: zoom ?? this.map.getZoom(), duration: reducedMotion() ? 0 : 600 }, CONTROL_MOVE);
+    const map = this.map();
+    map?.easeTo({ center: [center[0], center[1]], zoom: zoom ?? map.getZoom(), duration: reducedMotion() ? 0 : 600 }, CONTROL_MOVE);
   }
 
   /**
@@ -96,7 +98,7 @@ export class MapLibreController implements MapController {
    * centre goes to the middle of that free part at the stored zoom. `duration: 0` jumps.
    */
   frameCamera(target: MapFrame, options: MapFrameOptions = {}): void {
-    const map = this.map;
+    const map = untracked(this.map);
     if (!map) return;
     const inset = options.inset ?? NO_INSET;
     const duration = reducedMotion() ? 0 : (options.duration ?? 1200);
@@ -121,32 +123,32 @@ export class MapLibreController implements MapController {
 
   /** Eases to a point, zooming in to at least `minZoom`: picking something to follow. */
   glideTo(center: LngLat, minZoom: number, inset: MapInset = NO_INSET): void {
-    const map = this.map;
+    const map = this.map();
     if (!map) return;
     map.easeTo({ center: [center[0], center[1]], zoom: Math.max(map.getZoom(), minZoom), padding: inset, duration: reducedMotion() ? 0 : 700 }, CONTROL_MOVE);
   }
 
   /** Puts a point in the middle at once; called on every frame it keeps a moving thing centred. */
   centerOn(center: LngLat, inset: MapInset = NO_INSET): void {
-    this.map?.jumpTo({ center: [center[0], center[1]], padding: inset }, CONTROL_MOVE);
+    this.map()?.jumpTo({ center: [center[0], center[1]], padding: inset }, CONTROL_MOVE);
   }
 
   /** Where a map position is on screen now, in px from the map's top left; `null` before the map exists. For overlays that follow something on the map. */
   project(position: LngLat): { readonly x: number; readonly y: number } | null {
-    const at = this.map?.project([position[0], position[1]]);
+    const at = this.map()?.project([position[0], position[1]]);
     return at ? { x: at.x, y: at.y } : null;
   }
 
   /** Calls back when the viewer starts dragging the map; returns the function that stops listening. */
   onDragStart(callback: () => void): () => void {
-    const map = this.map;
+    const map = untracked(this.map);
     if (!map) return () => undefined;
     map.on('dragstart', callback);
     return () => map.off('dragstart', callback);
   }
 
   fit(): void {
-    this.fitter?.();
+    this.fitter()?.();
   }
 
   /**
@@ -156,10 +158,10 @@ export class MapLibreController implements MapController {
    * while the frame is still there; `whenIdle` waits for the map to settle first.
    */
   async snapshot(options: MapSnapshotOptions = {}): Promise<string | null> {
-    const map = this.map;
+    const map = this.map();
     if (!map || typeof document === 'undefined') return null;
     if (options.whenIdle && (!map.loaded() || map.isMoving())) await new Promise<void>((resolve) => map.once('idle', () => resolve()));
-    if (this.map !== map) return null;
+    if (this.map() !== map) return null;
     const width = options.width ?? 320;
     const height = options.height ?? 180;
     const still = await new Promise<HTMLCanvasElement | null>((resolve) => {
@@ -191,7 +193,5 @@ export class MapLibreController implements MapController {
     return null;
   }
 
-  element(): HTMLElement | null {
-    return this.map?.getContainer() ?? null;
-  }
+  readonly element = computed<HTMLElement | null>(() => this.map()?.getContainer() ?? null);
 }

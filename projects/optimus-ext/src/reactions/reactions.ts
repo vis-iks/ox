@@ -4,6 +4,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent
 import { Bind } from '@openng/optimus-ui/bind';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { map } from 'rxjs';
 import { type Reaction, type ReactionEvent, hasReacted } from './reactions-model';
 import { ReactionsStyle } from './reactions-style';
@@ -118,7 +119,7 @@ export class OxReactions extends BaseComponent<ReactionsPassThrough> {
  */
 @Component({
   selector: 'ox-reaction-picker',
-  imports: [Bind, ButtonModule, Popover],
+  imports: [Bind, ButtonModule, OxFocusBack, Popover],
   template: `
     <p-button type="button" size="small" severity="secondary" [rounded]="true" [text]="true" icon="pi pi-face-smile" [class]="cx('button')" [pt]="buttonPt()" [disabled]="disabled()" [ariaLabel]="texts().react" (onClick)="panel.toggle($event)" />
     <p-popover #panel [ariaLabel]="texts().react">

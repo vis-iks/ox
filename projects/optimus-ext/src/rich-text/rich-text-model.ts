@@ -1,8 +1,22 @@
-import type { OxMentionTrigger } from 'optimus-ext/mention';
+import type { Editor } from '@tiptap/core';
+import type { OxMentionOption, OxMentionTrigger } from 'optimus-ext/mention';
 
 /** A character that completes something: a person or tag as one unit, or with `asText` the option's `value` as plain text (an emoji). */
 export interface RichTextTrigger extends OxMentionTrigger {
+  readonly options: readonly RichTextOption[];
   readonly asText?: boolean;
+  /** Does something of its own with what was picked (`/` for a menu of blocks). What was typed is gone by then, and the caret is there. `false` still puts the mention in. */
+  readonly run?: (option: RichTextOption, editor: Editor) => boolean | void;
+  /** The most options shown for this character, in place of the field's `limit`. */
+  readonly limit?: number;
+}
+
+/** What a character completes, or a command behind it. */
+export interface RichTextOption extends OxMentionOption {
+  /** The icon's classes (`pi pi-table`). */
+  readonly icon?: string;
+  /** The heading it stands under, as long as nothing is typed. */
+  readonly group?: string;
 }
 
 /** One button of the toolbar; `|` is a line between two groups, `style` the menu with the headings. */
@@ -36,6 +50,34 @@ export function richTextToPlain(html: string): string {
   };
   walk(new DOMParser().parseFromString(html, 'text/html').body);
   return out.trim();
+}
+
+/** One task of a text, in the order they are written. */
+export interface RichTextTask {
+  readonly text: string;
+  readonly checked: boolean;
+}
+const TASK = 'li[data-type="taskItem"]';
+
+/** The tasks in `html`: for "3 of 5 done", or a list of what is left. */
+export function richTextTasks(html: string): readonly RichTextTask[] {
+  if (typeof DOMParser === 'undefined' || !html.includes('taskItem')) return [];
+  return [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll<HTMLElement>(TASK)].map((item) => {
+    const own = item.cloneNode(true) as HTMLElement;
+    own.querySelectorAll('ul, ol, label').forEach((inner) => inner.remove());
+    return { text: (own.textContent ?? '').replace(/\s+/g, ' ').trim(), checked: item.getAttribute('data-checked') === 'true' };
+  });
+}
+
+/** `html` with the task at `index` checked or not. */
+export function checkRichTextTask(html: string, index: number, checked: boolean): string {
+  const { body } = new DOMParser().parseFromString(html, 'text/html');
+  const item = body.querySelectorAll<HTMLElement>(TASK)[index];
+  if (!item) return html;
+  item.setAttribute('data-checked', String(checked));
+  item.classList.toggle('ox-rich-text-done', checked);
+  if (!item.classList.length) item.removeAttribute('class');
+  return body.innerHTML;
 }
 
 /** Whether nothing was written: no words, no picture, no line. */

@@ -49,7 +49,7 @@ const METHODS: Readonly<Record<Method, { readonly label: string; readonly text: 
             </div>
             @if (failed()) { <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh" label="Run failed checks again" (onClick)="again()" /> }
             @if (change.draft) { <p-button size="small" label="Ready for review" (onClick)="pulls.draft(own.number, false)" /> }
-            @else { <p-splitbutton size="small" appendTo="body" menuButtonAriaLabel="Another way to merge" [label]="methods[method()].label" [model]="ways" [buttonDisabled]="blocked().length > 0" (onClick)="open()" /> }
+            @else { <p-splitbutton size="small" appendTo="body" expandAriaLabel="Another way to merge" [label]="methods[method()].label" [model]="ways" [buttonDisabled]="blocked().length > 0" (onClick)="open()" /> }
           </div>
         }
       } @else {

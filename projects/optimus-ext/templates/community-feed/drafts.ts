@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { isRichTextEmpty } from 'optimus-ext/rich-text';
-import { DAY, type Kind, type Picture, type Post } from './model';
+import { DAY, type Kind, type Picture } from './model';
 import { Feed } from './store';
 
 export interface Draft {
@@ -34,10 +34,10 @@ export class Drafts {
   readonly scheduled = computed(() => this.all().filter((draft) => draft.due).sort((a, b) => a.due! - b.due!));
   /** The one you were writing when you left the page. */
   readonly last = signal<string | null>(null);
-  private made = 0;
+  private readonly made = signal(0);
 
   fresh(community: string | null = null, from: string | null = null): Draft {
-    return { id: `draft-${++this.made}`, at: Date.now(), kind: 'text', community, title: this.feed.post(from ?? '')?.title ?? '', html: '', pictures: [], video: '', address: '', options: ['', ''], days: 3, flair: null, spoiler: false, sensitive: false, from, due: null };
+    return { id: `draft-${this.next()}`, at: Date.now(), kind: 'text', community, title: this.feed.post(from ?? '')?.title ?? '', html: '', pictures: [], video: '', address: '', options: ['', ''], days: 3, flair: null, spoiler: false, sensitive: false, from, due: null };
   }
 
   written(draft: Draft): boolean {
@@ -100,5 +100,10 @@ export class Drafts {
         if (own?.due === due) this.post(own);
       }, due - Date.now());
     }
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

@@ -49,12 +49,12 @@ export class OxCollapsibleSelectButton extends BaseComponent {
   /** Whether the select shows instead of the buttons. */
   readonly collapsed = computed(() => !this.selectButton.multiple && (this.oxCollapsible() === 'always' || (this.oxCollapsible() === 'auto' && this.tooWide())));
 
-  private select: ComponentRef<Select> | undefined;
-  private naturalWidth = 0;
-  private observer: ResizeObserver | undefined;
-  private watched = new Set<Element>();
-  private emitted: boolean | undefined;
-  private pushedValue: unknown;
+  private readonly select = signal<ComponentRef<Select> | undefined>(undefined);
+  private readonly naturalWidth = signal(0);
+  private readonly observer = signal<ResizeObserver | undefined>(undefined);
+  private readonly watched = signal(new Set<Element>());
+  private readonly emitted = signal<boolean | undefined>(undefined);
+  private readonly pushedValue = signal<unknown>(undefined);
 
   constructor() {
     super();
@@ -63,31 +63,31 @@ export class OxCollapsibleSelectButton extends BaseComponent {
       untracked(() => {
         if (collapsed) this.showSelect();
         else this.hideSelect();
-        if (this.emitted !== collapsed && (this.emitted !== undefined || collapsed)) this.onCollapse.emit(collapsed);
-        this.emitted = collapsed;
+        if (this.emitted() !== collapsed && (this.emitted() !== undefined || collapsed)) this.onCollapse.emit(collapsed);
+        this.emitted.set(collapsed);
       });
     });
     // The select follows the buttons' disabled state.
     effect(() => {
       const disabled = this.selectButton.$disabled();
-      untracked(() => this.select?.instance.setDisabledState(disabled));
+      untracked(() => this.select()?.instance.setDisabledState(disabled));
     });
     afterNextRender(() => {
       if (!this.isBrowser || typeof ResizeObserver === 'undefined') return;
-      this.observer = new ResizeObserver(() => this.measure());
-      this.destroyRef.onDestroy(() => this.observer?.disconnect());
+      this.observer.set(new ResizeObserver(() => this.measure()));
+      this.destroyRef.onDestroy(() => this.observer()?.disconnect());
       this.measure();
     });
     this.destroyRef.onDestroy(() => this.hideSelect());
   }
 
   override onDoCheck(): void {
-    const select = this.select;
+    const select = this.select();
     if (!select) return;
     // The buttons' value and options are plain fields, set by ngModel or by a pick: copy them over when they change.
-    if (this.selectButton.value !== this.pushedValue) {
-      this.pushedValue = this.selectButton.value;
-      select.instance.writeValue(this.pushedValue);
+    if (this.selectButton.value !== this.pushedValue()) {
+      this.pushedValue.set(this.selectButton.value);
+      select.instance.writeValue(this.pushedValue());
     }
     if (select.instance.options !== this.selectButton.options) this.syncOptions(select);
   }
@@ -95,16 +95,16 @@ export class OxCollapsibleSelectButton extends BaseComponent {
   /** Measures the room and decides; called whenever the buttons, their container or its other children change size. */
   private measure(): void {
     const el = this.el.nativeElement as HTMLElement;
-    if (!this.collapsed() && el.offsetWidth > 0) this.naturalWidth = el.offsetWidth;
+    if (!this.collapsed() && el.offsetWidth > 0) this.naturalWidth.set(el.offsetWidth);
     this.watch(el);
-    if (this.oxCollapsible() !== 'auto' || this.naturalWidth === 0) return;
+    if (this.oxCollapsible() !== 'auto' || this.naturalWidth() === 0) return;
     const room = this.room(el);
-    if (room !== undefined) this.tooWide.set(this.naturalWidth > room + 0.5);
+    if (room !== undefined) this.tooWide.set(this.naturalWidth() > room + 0.5);
   }
 
   /** Observes the buttons, their container and the container's children, so a sibling that grows is noticed. */
   private watch(el: HTMLElement): void {
-    const observer = this.observer;
+    const observer = this.observer();
     if (!observer) return;
     const { container } = this.container(el);
     const wanted = new Set<Element>([el]);
@@ -113,9 +113,9 @@ export class OxCollapsibleSelectButton extends BaseComponent {
       for (const child of Array.from(container.children)) wanted.add(child);
     }
     // Only what changed: observing an element again would deliver a notification and loop.
-    for (const watched of this.watched) if (!wanted.has(watched)) observer.unobserve(watched);
-    for (const element of wanted) if (!this.watched.has(element)) observer.observe(element);
-    this.watched = wanted;
+    for (const watched of this.watched()) if (!wanted.has(watched)) observer.unobserve(watched);
+    for (const element of wanted) if (!this.watched().has(element)) observer.observe(element);
+    this.watched.set(wanted);
   }
 
   private container(el: HTMLElement): { container: HTMLElement | null; branch: HTMLElement } {
@@ -147,9 +147,9 @@ export class OxCollapsibleSelectButton extends BaseComponent {
   }
 
   private showSelect(): void {
-    if (this.select) return;
+    if (this.select()) return;
     const select = this.viewContainer.createComponent(Select);
-    this.select = select;
+    this.select.set(select);
     const host = this.selectButton;
     const el = this.el.nativeElement as HTMLElement;
     select.setInput('appendTo', 'body');
@@ -162,12 +162,12 @@ export class OxCollapsibleSelectButton extends BaseComponent {
     select.setInput('ariaLabelledBy', host.ariaLabelledBy);
     select.setInput('styleClass', CollapsibleSelectButtonClasses.select);
     this.syncOptions(select);
-    this.pushedValue = host.value;
+    this.pushedValue.set(host.value);
     select.instance.writeValue(host.value);
     select.instance.setDisabledState(host.$disabled());
     select.instance.onChange.subscribe((event) => {
       host.value = event.value;
-      this.pushedValue = event.value;
+      this.pushedValue.set(event.value);
       host.writeModelValue(event.value);
       host.onModelChange(event.value);
       host.onChange.emit({ originalEvent: event.originalEvent, value: event.value });
@@ -177,8 +177,8 @@ export class OxCollapsibleSelectButton extends BaseComponent {
   }
 
   private hideSelect(): void {
-    this.select?.destroy();
-    this.select = undefined;
+    this.select()?.destroy();
+    this.select.set(undefined);
   }
 
   private syncOptions(select: ComponentRef<Select>): void {

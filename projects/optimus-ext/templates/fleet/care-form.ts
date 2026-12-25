@@ -15,7 +15,7 @@ import { LOOK } from './look';
   selector: 'ox-fleet-care-form',
   imports: [Button, Dialog, FormsModule, InputNumber, InputText, Select],
   template: `
-    <p-dialog [header]="job() === 'new' ? 'Add service' : 'Change service'" modal [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="!!job()" (visibleChange)="job.set(null)">
+    <p-dialog closeAriaLabel="Close" [header]="job() === 'new' ? 'Add service' : 'Change service'" modal [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="!!job()" (visibleChange)="job.set(null)">
       @if (draft(); as it) {
         <form id="care-form" class="fields" (ngSubmit)="save()">
           <label for="care-what">What</label>

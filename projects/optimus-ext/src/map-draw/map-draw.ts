@@ -123,7 +123,7 @@ export class OxMapDraw {
   private readonly drag = signal<{ readonly feature: DrawFeature; readonly handle: DrawHandle; readonly at: LngLat; readonly moved: boolean } | null>(null);
   private readonly moving = signal<{ readonly feature: DrawFeature; readonly from: LngLat; readonly by: LngLat } | null>(null);
   /** What this component last wrote: a different list is the page's own and starts the history over. */
-  private known: readonly DrawFeature[] = [];
+  private readonly known = signal<readonly DrawFeature[]>([]);
 
   /** The shapes as shown: with the one being dragged or moved where it is now. */
   private readonly shown = computed(() => {
@@ -145,8 +145,8 @@ export class OxMapDraw {
     effect(() => {
       const features = this.features();
       untracked(() => {
-        if (features !== this.known) {
-          this.known = features;
+        if (features !== this.known()) {
+          this.known.set(features);
           this.history.set(NO_DRAW_HISTORY);
         }
         const selected = this.selected();
@@ -168,7 +168,7 @@ export class OxMapDraw {
   // ── What can be done ──
 
   private set(features: readonly DrawFeature[]): void {
-    this.known = features;
+    this.known.set(features);
     this.features.set(features);
   }
 

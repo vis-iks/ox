@@ -81,7 +81,7 @@ export class MapCalloutClosableDemo {
 Open a callout for the place that was picked, and take it away on `onClose`.
 
 ```typescript
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import type { LngLat } from 'optimus-ext/geo';
 import { OxMap } from 'optimus-ext/map';
 import { OxMapCallout } from 'optimus-ext/map-callout';
@@ -113,9 +113,7 @@ export class MapCalloutMarkersDemo {
     { id: 'station', position: [4.9003, 52.3791] as LngLat, label: 'Station', icon: 'pi-flag' },
   ];
   readonly selected = signal<string | null>('museum');
-  protected current() {
-    return this.places.find((place) => place.id === this.selected()) ?? null;
-  }
+  protected readonly current = computed(() => this.places.find((place) => place.id === this.selected()) ?? null);
 }
 ```
 

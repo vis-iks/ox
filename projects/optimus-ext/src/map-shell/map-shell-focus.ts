@@ -1,4 +1,4 @@
-import { type Injector, type Signal, afterNextRender, effect, untracked } from '@angular/core';
+import { type Injector, type Signal, afterNextRender, effect, signal, untracked } from '@angular/core';
 
 /** The shell's two panels: the side sheet on the left and the inspector on the right. */
 export type ShellPanel = 'sidebar' | 'inspector';
@@ -35,7 +35,7 @@ export class ShellFocus {
   /** What opened each sidebar view (by key) and the inspector. */
   private readonly triggers = new Map<string, Trigger>();
   /** A close asked for focus to go back to this, once the panels have changed. */
-  private returning: Trigger | null = null;
+  private readonly returning = signal<Trigger | null>(null);
 
   constructor(
     private readonly host: HTMLElement,
@@ -53,8 +53,8 @@ export class ShellFocus {
         const changed = shown !== view;
         shown = view;
         if (first || !changed) return;
-        const back = this.returning;
-        this.returning = null;
+        const back = this.returning();
+        this.returning.set(null);
         if (back) return this.after(() => this.restore(back, 'sidebar'));
         if (view === null) return;
         this.triggers.set(view, this.capture());
@@ -95,7 +95,7 @@ export class ShellFocus {
 
   /** The sidebar's view `key` is about to close: focus goes back to what opened it. */
   closing(key: string | null): void {
-    this.returning = (key !== null ? this.triggers.get(key) : undefined) ?? { element: null, key: null };
+    this.returning.set((key !== null ? this.triggers.get(key) : undefined) ?? { element: null, key: null });
   }
 
   /** Escape in a rail panel: focus to its rail icon; the panel stays open. */

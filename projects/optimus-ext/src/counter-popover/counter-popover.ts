@@ -6,6 +6,7 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { MinusIcon } from '@openng/optimus-ui/icons/minus';
 import { PlusIcon } from '@openng/optimus-ui/icons/plus';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { map } from 'rxjs';
 import { type CounterItem, type CounterRule, type CounterValues, stepCounter } from './counter-popover-model';
 import { CounterPopoverStyle } from './counter-popover-style';
@@ -55,7 +56,7 @@ function fill(text: string, params: Readonly<Record<string, string>>): string {
  */
 @Component({
   selector: 'ox-counter-popover',
-  imports: [Bind, ButtonModule, MinusIcon, PlusIcon, Popover],
+  imports: [Bind, ButtonModule, MinusIcon, OxFocusBack, PlusIcon, Popover],
   template: `
     <p-button
       type="button"

@@ -162,7 +162,7 @@ export class Timeline {
     const cities = [...new Set(visits.flat().map((visit) => visit.city))];
     return { modes, metres: modes.reduce((sum, own) => sum + own.metres, 0), places: [...places.values()].sort((a, b) => b.count - a.count || b.minutes - a.minutes), cities };
   });
-  private made = 0;
+  private readonly made = signal(0);
 
   rangeOf(period: Period, day: string): readonly [string, string] {
     if (period === 'day') return [day, day];
@@ -183,7 +183,7 @@ export class Timeline {
   save(visit: Omit<Visit, 'id'> & { readonly id?: string }): string {
     const before = this.days();
     const day = this.day();
-    const own: Visit = { ...visit, id: visit.id ?? `own-${this.made++}` };
+    const own: Visit = { ...visit, id: visit.id ?? `own-${this.next()}` };
     this.days.update((days) => ({ ...days, [day]: fitIn((days[day] ?? []).filter((one) => one.id !== own.id), own) }));
     this.editing.set(null);
     this.notices.say(visit.id ? 'Visit changed' : 'Visit added', () => this.days.set(before));
@@ -204,5 +204,11 @@ export class Timeline {
     const day = this.day();
     this.days.update(({ [day]: _, ...rest }) => rest);
     this.notices.say('This day is empty now', () => this.days.set(before));
+  }
+
+  private next(): number {
+    const own = this.made();
+    this.made.set(own + 1);
+    return own;
   }
 }

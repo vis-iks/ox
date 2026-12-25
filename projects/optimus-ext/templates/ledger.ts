@@ -1,168 +1,126 @@
-import { CurrencyPipe } from '@angular/common';
-import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
-import { InputNumber } from '@openng/optimus-ui/inputnumber';
-import { InputText } from '@openng/optimus-ui/inputtext';
-import { Select } from '@openng/optimus-ui/select';
-import { TableModule } from '@openng/optimus-ui/table';
-
-interface LedgerLine {
-  readonly id: number;
-  readonly text: string;
-  readonly account: string | null;
-  readonly quantity: number | null;
-  readonly price: number | null;
-  readonly vat: number;
-}
-
-/** Cents, so that totals never drift. */
-export function lineCents(line: Pick<LedgerLine, 'quantity' | 'price'>): number {
-  return Math.round((line.quantity ?? 0) * (line.price ?? 0) * 100);
-}
-
-/** The VAT per rate over the rate's whole base, as an invoice rounds it. */
-export function vatPerRate(lines: readonly LedgerLine[]): readonly { readonly rate: number; readonly base: number; readonly vat: number }[] {
-  const bases = new Map<number, number>();
-  for (const line of lines) bases.set(line.vat, (bases.get(line.vat) ?? 0) + lineCents(line));
-  return [...bases].filter(([, base]) => base !== 0).sort(([a], [b]) => b - a).map(([rate, base]) => ({ rate, base, vat: Math.round((base * rate) / 100) }));
-}
+import { OX_APP_BAR_IMPORTS } from 'optimus-ext/app-bar';
+import { OX_APP_SHELL_IMPORTS } from 'optimus-ext/app-shell';
+import { OX_NAV_RAIL_IMPORTS } from 'optimus-ext/nav-rail';
+import { OxPagerStepper } from 'optimus-ext/pager-stepper';
+import { OxShortcuts } from 'optimus-ext/shortcuts';
+import { OxSnackbar } from 'optimus-ext/snackbar';
+import { BankPage } from './ledger/bank-page';
+import { Books } from './ledger/books';
+import { BooksPage } from './ledger/books-page';
+import { CustomerDialog } from './ledger/customer-dialog';
+import { Desk } from './ledger/desk';
+import { EntryDialog } from './ledger/entry-dialog';
+import { InvoiceView } from './ledger/invoice-view';
+import { InvoicesPage } from './ledger/invoices-page';
+import { JumpPalette, PAGES, SHORTCUTS, isForPage } from './ledger/jump';
+import { PayDialog } from './ledger/pay-dialog';
+import { ReceiptsPage } from './ledger/receipts-page';
+import { SendDialog } from './ledger/send-dialog';
+import { VatPage } from './ledger/vat-page';
 
 /**
- * The lines of an invoice, quote or journal entry: typed in a table, with the VAT per rate and the
- * total under it. Enter in the last field adds a line, an emptied line is skipped. Replace `lines`,
- * `accounts` and `rates` with your own, and store the lines in `save()`.
+ * The books of a small company: invoices you type on the sheet itself, receipts you drop in, lines of the bank that
+ * find what they are for, and the bookings, results and VAT return that follow from them. This file only puts the
+ * pages together. What they show and change is in the stores (`desk` and `books`): put your API there, and `Desk.place` in your router.
  */
 @Component({
   selector: 'ox-ledger-page',
-  imports: [Button, CurrencyPipe, FormsModule, InputNumber, InputText, Select, TableModule],
-  styles: `
-    :host { display: grid; gap: 1rem; align-content: start; height: 100%; overflow: auto; padding: 1rem; box-sizing: border-box; }
-    .scroll { overflow-x: auto; }
-    th.number, td.number { text-align: end; font-variant-numeric: tabular-nums; }
-    td input, td p-select { width: 100%; }
-    tr.wrong td { background: color-mix(in srgb, var(--p-red-500) 8%, transparent); }
-    .foot { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; justify-content: space-between; }
-    dl { display: grid; grid-template-columns: auto minmax(7rem, auto); gap: 0.375rem 1.5rem; margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
-    dt { color: var(--p-text-muted-color); }
-    dd { margin: 0; }
-    .total { padding-top: 0.5rem; border-top: 1px solid var(--p-content-border-color); color: var(--p-text-color); font-weight: 600; }
-    .actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
-    .problem { margin: 0; color: var(--p-red-600); font-size: 0.875rem; }
-  `,
+  imports: [BankPage, BooksPage, Button, CustomerDialog, EntryDialog, InvoiceView, InvoicesPage, JumpPalette, OX_APP_BAR_IMPORTS, OX_APP_SHELL_IMPORTS, OX_NAV_RAIL_IMPORTS, OxPagerStepper, OxShortcuts, OxSnackbar, PayDialog, ReceiptsPage, SendDialog, VatPage],
+  providers: [Books, Desk],
   template: `
-    <div class="scroll">
-      <p-table [value]="rows()" dataKey="id" [rowTrackBy]="byId" size="small" [tableStyle]="{ 'min-width': '52rem', 'table-layout': 'fixed' }">
-        <ng-template #header>
-          <tr>
-            <th scope="col">Description</th>
-            <th scope="col" style="width: 11rem">Account</th>
-            <th scope="col" class="number" style="width: 6rem">Quantity</th>
-            <th scope="col" class="number" style="width: 8rem">Price</th>
-            <th scope="col" style="width: 7.5rem">VAT</th>
-            <th scope="col" class="number" style="width: 8rem">Amount</th>
-            <th scope="col" style="width: 3.5rem"><span class="p-hidden-accessible">Remove</span></th>
-          </tr>
-        </ng-template>
-        <ng-template #body let-line let-index="rowIndex">
-          <tr [class.wrong]="tried() && incomplete(line)">
-            <td><input pInputText pSize="small" data-first [attr.aria-label]="'Description of line ' + (index + 1)" [ngModel]="line.text" (ngModelChange)="set(line.id, { text: $event })" /></td>
-            <td><p-select size="small" appendTo="body" [options]="accounts" optionLabel="name" optionValue="id" placeholder="Choose" [ariaLabel]="'Account of line ' + (index + 1)" [ngModel]="line.account" (ngModelChange)="set(line.id, { account: $event })" /></td>
-            <td class="number"><p-inputnumber size="small" [fluid]="true" [inputStyle]="{ 'text-align': 'end' }" [maxFractionDigits]="2" [ariaLabel]="'Quantity of line ' + (index + 1)" [ngModel]="line.quantity" (ngModelChange)="set(line.id, { quantity: $event })" /></td>
-            <td class="number"><p-inputnumber size="small" [fluid]="true" [inputStyle]="{ 'text-align': 'end' }" [minFractionDigits]="2" [maxFractionDigits]="2" [ariaLabel]="'Price of line ' + (index + 1)" [ngModel]="line.price" (ngModelChange)="set(line.id, { price: $event })" (keydown.enter)="next(index)" /></td>
-            <td><p-select size="small" appendTo="body" [options]="rates" optionLabel="label" optionValue="rate" [ariaLabel]="'VAT of line ' + (index + 1)" [ngModel]="line.vat" (ngModelChange)="set(line.id, { vat: $event })" /></td>
-            <td class="number">{{ cents(line) / 100 | currency: 'EUR' }}</td>
-            <td><p-button size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-trash" [ariaLabel]="'Remove line ' + (index + 1)" (onClick)="remove(line.id)" /></td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-    <div class="foot">
-      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-plus" label="Add a line" (onClick)="add()" />
-      <dl aria-live="polite">
-        <dt>Subtotal</dt><dd>{{ subtotal() / 100 | currency: 'EUR' }}</dd>
-        @for (part of vat(); track part.rate) {
-          <dt>{{ part.rate }}% VAT over {{ part.base / 100 | currency: 'EUR' }}</dt><dd>{{ part.vat / 100 | currency: 'EUR' }}</dd>
+    @let place = desk.place();
+    <ox-app-shell content="bleed">
+      <ox-nav-rail oxAppShellNav label="Studio Linden">
+        <a oxNavRailBrand href="#/invoices" (click)="$event.preventDefault(); desk.show('invoices')"><i class="pi pi-calculator" aria-hidden="true"></i><span class="ox-nav-rail-hide">Studio Linden</span></a>
+        @for (page of pages; track page.id) { <a oxNavItem [attr.href]="'#/' + page.id" [icon]="page.icon" [label]="page.name" [badge]="counts()[page.id] || null" [active]="place.page === page.id" (click)="$event.preventDefault(); desk.show(page.id)"></a> }
+      </ox-nav-rail>
+      <ox-app-bar oxAppShellBar>
+        <div oxAppBarTitle>
+          @if (invoice(); as own) { <p-button size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-arrow-left" ariaLabel="Back to the invoices" title="Back to the invoices" (onClick)="desk.show('invoices')" /><h1>{{ own.invoice.number ?? 'New invoice' }}</h1> }
+          @else { <i [class]="page().icon" aria-hidden="true"></i><h1>{{ page().name }}</h1> }
+        </div>
+        <div oxAppBarActions>
+          @if (invoice()) { <ox-pager-stepper label="invoice" [index]="at()" [total]="books.standings().length" (onChange)="desk.show('invoices', books.standings()[$event].invoice.id)" /> }
+          @else if (place.page === 'invoices') { <p-button size="small" icon="pi pi-plus" label="New invoice" (onClick)="books.add()" /> }
+        </div>
+        <button type="button" oxAppBarEnd oxAppBarButton icon="pi pi-search" aria-label="Search or go to" title="Search or go to" (click)="desk.searching.set(true)"></button>
+        <ox-shortcuts oxAppBarEnd class="keys" [shortcuts]="shortcuts" />
+      </ox-app-bar>
+      <div #main class="page" tabindex="-1" [class.full]="place.page === 'receipts' || place.page === 'books'">
+        @switch (place.page) {
+          @case ('invoices') { @if (invoice(); as own) { <ox-ledger-invoice [id]="own.invoice.id" /> } @else { <ox-ledger-invoices /> } }
+          @case ('receipts') { <ox-ledger-receipts /> }
+          @case ('bank') { <ox-ledger-bank /> }
+          @case ('books') { <ox-ledger-books /> }
+          @case ('vat') { <ox-ledger-vat /> }
         }
-        <dt class="total">Total</dt><dd class="total">{{ total() / 100 | currency: 'EUR' }}</dd>
-      </dl>
-    </div>
-    <div class="actions">
-      @if (tried() && wrong() > 0) {
-        <p class="problem" role="alert">{{ wrong() === 1 ? 'One line needs' : wrong() + ' lines need' }} a description, an account, a quantity and a price.</p>
-      } @else if (saved()) {
-        <span role="status">Saved</span>
-      }
-      <p-button label="Save" (onClick)="save()" />
-    </div>
+      </div>
+    </ox-app-shell>
+    <ox-ledger-send />
+    <ox-ledger-pay />
+    <ox-ledger-customer />
+    <ox-ledger-booking />
+    <ox-ledger-jump />
+    <ox-snackbar [(message)]="desk.message" />
   `,
+  styles: `
+    :host { position: relative; display: block; height: 100%; min-height: 0; overflow: clip; --ox-app-height: 100%; }
+    ox-app-shell { height: 100%; }
+    .page { container-type: inline-size; box-sizing: border-box; height: 100%; min-width: 0; padding: 1.25rem 1.5rem; overflow: auto; outline: none; }
+    /* These have a column of their own at the side, each part with its own scroll. */
+    .page.full { padding: 0; overflow: hidden; }
+    @media (max-width: 40rem) { .page { padding: 1rem; } .keys { display: none; } }
+  `,
+  host: { '(document:keydown)': 'keys($event)' },
 })
 export class LedgerPage {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
-  private nextId = 4;
+  protected readonly desk = inject(Desk);
+  protected readonly books = inject(Books);
+  protected readonly pages = PAGES;
+  protected readonly shortcuts = SHORTCUTS;
+  protected readonly page = computed(() => PAGES.find(({ id }) => id === this.desk.place().page)!);
+  protected readonly invoice = computed(() => (this.desk.place().page === 'invoices' ? this.books.standing(this.desk.place().id) : undefined));
+  protected readonly at = computed(() => this.books.standings().findIndex(({ invoice }) => invoice.id === this.desk.place().id));
+  /** What waits for you on each page. */
+  protected readonly counts = computed<Partial<Record<string, number>>>(() => ({ receipts: this.books.waiting(), bank: this.books.unmatched().length }));
+  private readonly main = viewChild<ElementRef<HTMLElement>>('main');
+  /** Set for a moment after `g`: the next letter says where to. */
+  private readonly going = signal(0);
 
-  readonly accounts = [
-    { id: '4000', name: '4000 Travel' },
-    { id: '4100', name: '4100 Office' },
-    { id: '8000', name: '8000 Services' },
-  ];
-  readonly rates = [21, 9, 0].map((rate) => ({ rate, label: `${rate}%` }));
-  readonly lines = signal<readonly LedgerLine[]>([
-    { id: 1, text: 'Workshop, two days', account: '8000', quantity: 2, price: 950, vat: 21 },
-    { id: 2, text: 'Train to Utrecht', account: '4000', quantity: 4, price: 18.4, vat: 9 },
-    { id: 3, text: 'Printed handouts', account: '4100', quantity: 24, price: 1.95, vat: 21 },
-  ]);
-  readonly tried = signal(false);
-  readonly saved = signal(false);
-  readonly cents = lineCents;
-  /** Keeps a line's fields, and the focus in them, while its values change. */
-  readonly byId = (_: number, line: LedgerLine): number => line.id;
-
-  /** A copy: the table sorts and writes into the array it is given. */
-  readonly rows = computed(() => [...this.lines()]);
-  readonly subtotal = computed(() => this.lines().reduce((sum, line) => sum + lineCents(line), 0));
-  readonly vat = computed(() => vatPerRate(this.lines()));
-  readonly total = computed(() => this.subtotal() + this.vat().reduce((sum, part) => sum + part.vat, 0));
-  readonly wrong = computed(() => this.lines().filter((line) => this.incomplete(line)).length);
-
-  private empty(line: LedgerLine): boolean {
-    return line.text.trim() === '' && line.price === null;
+  constructor() {
+    // Another page or invoice starts at its top, and the keyboard goes on from there.
+    let before = '';
+    afterRenderEffect(() => {
+      const { page, id } = this.desk.place();
+      const now = page === 'invoices' ? `${page}/${id ?? ''}` : page;
+      const main = this.main()?.nativeElement;
+      if (before && now !== before && main) {
+        main.scrollTop = 0;
+        setTimeout(() => (!document.activeElement || document.activeElement === document.body) && main.focus({ preventScroll: true }));
+      }
+      before = now;
+    });
   }
 
-  incomplete(line: LedgerLine): boolean {
-    return !this.empty(line) && (line.text.trim() === '' || line.account === null || line.quantity === null || line.price === null);
-  }
-
-  set(id: number, change: Partial<LedgerLine>): void {
-    this.saved.set(false);
-    this.lines.update((lines) => lines.map((line) => (line.id === id ? { ...line, ...change } : line)));
-  }
-
-  add(): void {
-    this.lines.update((lines) => [...lines, { id: this.nextId++, text: '', account: null, quantity: 1, price: null, vat: lines.at(-1)?.vat ?? 21 }]);
-    this.focusLine(this.lines().length - 1);
-  }
-
-  /** Enter in the price goes down a line, and makes one after the last. */
-  next(index: number): void {
-    if (index === this.lines().length - 1) this.add();
-    else this.focusLine(index + 1);
-  }
-
-  remove(id: number): void {
-    this.saved.set(false);
-    this.lines.update((lines) => lines.filter((line) => line.id !== id));
-  }
-
-  save(): void {
-    this.tried.set(true);
-    if (this.wrong() > 0) return;
-    this.lines.update((lines) => lines.filter((line) => !this.empty(line)));
-    this.saved.set(true);
-  }
-
-  private focusLine(index: number): void {
-    afterNextRender(() => this.host.nativeElement.querySelectorAll<HTMLElement>('[data-first]')[index]?.focus(), { injector: this.injector });
+  protected keys(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.desk.searching.set(true);
+      return;
+    }
+    if (!isForPage(event)) return;
+    const key = event.key.toLowerCase();
+    const to = Date.now() - this.going() < 1500 ? PAGES.find((own) => own.key === key) : undefined;
+    this.going.set(key === 'g' ? Date.now() : 0);
+    if (to) this.desk.show(to.id);
+    else if (key === 'n') this.books.add();
+    else if (key === '/') {
+      this.desk.show('invoices');
+      setTimeout(() => document.querySelector<HTMLElement>('ox-ledger-page [data-find]')?.focus());
+    } else if (key === 'escape' && this.invoice()) this.desk.show('invoices');
+    else return;
+    event.preventDefault();
   }
 }

@@ -24,6 +24,7 @@ import { BaseEditableHolder } from '@openng/optimus-ui/baseeditableholder';
 import { Bind } from '@openng/optimus-ui/bind';
 import { Button } from '@openng/optimus-ui/button';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { OxMiniMonth } from 'optimus-ext/mini-month';
 import { dateOf, timeOf, todayLocal, type LocalDate, type LocalDateTime } from 'optimus-ext/scheduler';
 import { map } from 'rxjs';
@@ -123,7 +124,7 @@ export const DATETIME_PICKER_VALUE_ACCESSOR = {
  */
 @Component({
   selector: 'ox-datetime-picker',
-  imports: [Bind, Button, NgTemplateOutlet, OxMiniMonth, Popover],
+  imports: [Bind, Button, NgTemplateOutlet, OxFocusBack, OxMiniMonth, Popover],
   template: `
     <button
       #trigger
@@ -149,7 +150,7 @@ export const DATETIME_PICKER_VALUE_ACCESSOR = {
       }
     </button>
 
-    <p-popover #popover appendTo="body" [ariaLabel]="ariaLabel() ?? texts().dialog" (onShow)="opened($event)" (onHide)="closed($event)">
+    <p-popover #popover appendTo="body" [ariaLabel]="ariaLabel() ?? texts().dialog" (onShow)="opened($event)" (onHide)="closed()">
       <div #panel [class]="cx('panel')" [pBind]="ptm('panel')">
         <div [class]="cx('body')" [pBind]="ptm('body')">
           <ox-mini-month [date]="day()" [today]="today()" [locale]="locale()" [disabledDay]="isBlocked" (onDayClick)="pickDay($event.date, $event.originalEvent)" />
@@ -303,10 +304,8 @@ export class OxDatetimePicker extends BaseEditableHolder<DatetimePickerPassThrou
     }
   }
 
-  protected closed(event: unknown): void {
-    void event;
+  protected closed(): void {
     this.onModelTouched();
-    this.trigger().nativeElement.focus();
     this.onHide.emit();
   }
 

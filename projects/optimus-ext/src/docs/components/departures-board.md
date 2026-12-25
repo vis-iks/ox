@@ -159,7 +159,7 @@ One departure on the board.
 |---|---|---|
 | `id` | `string` | - |
 | `time` | `TransitTime` | - |
-| `mode` | `"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other"` | - |
+| `mode` | `"plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "metro" \| "tram" \| "walk" \| "bike" \| "run"` | - |
 | `line?` | `string \| null \| undefined` | The line, with its own colour when it has one (`ox-transit-line`). |
 | `color?` | `string \| null \| undefined` | - |
 | `textColor?` | `string \| null \| undefined` | - |

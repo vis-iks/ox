@@ -45,7 +45,7 @@ import { Topics } from './topics';
         </li>
       } @empty { <li><ox-empty-state class="grow" icon="pi pi-flag" title="No milestones here" text="A milestone is a day with the issues that should be done by then." actionLabel="New milestone" (onAction)="edit()" /></li> }
     </ul>
-    <p-dialog [header]="id() ? 'Change milestone' : 'New milestone'" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" [visible]="asking()" (visibleChange)="asking.set($event)">
+    <p-dialog closeAriaLabel="Close" [header]="id() ? 'Change milestone' : 'New milestone'" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" [visible]="asking()" (visibleChange)="asking.set($event)">
       <form class="stack" (ngSubmit)="save()">
         <div class="field"><label for="milestone-title">Title</label><input pInputText id="milestone-title" name="title" autocomplete="off" autofocus [ngModel]="title()" (ngModelChange)="title.set($event)" /></div>
         <div class="field"><label for="milestone-due">Ready by (optional)</label><p-datepicker inputId="milestone-due" name="due" appendTo="body" dateFormat="d M yy" [showIcon]="true" [showButtonBar]="true" [ngModel]="due()" (ngModelChange)="due.set($event)" /></div>

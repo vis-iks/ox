@@ -16,7 +16,7 @@ import { LOOK } from './look';
   selector: 'ox-fleet-vehicle-form',
   imports: [Button, Dialog, FormsModule, InputNumber, InputText, Select, Textarea, ToggleSwitch],
   template: `
-    <p-dialog [header]="known() ? 'Change ' + known()!.name : 'Add a vehicle'" modal [draggable]="false" [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }" [visible]="!!fleet.editing()" (visibleChange)="fleet.editing.set(null)">
+    <p-dialog closeAriaLabel="Close" [header]="known() ? 'Change ' + known()!.name : 'Add a vehicle'" modal [draggable]="false" [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }" [visible]="!!fleet.editing()" (visibleChange)="fleet.editing.set(null)">
       @if (draft(); as it) {
         <form id="vehicle-form" class="fields" (ngSubmit)="save()">
           <div class="two">

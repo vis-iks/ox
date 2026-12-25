@@ -268,7 +268,8 @@ One marker at a position, with HTML of your own in it: a photo, a badge, a butto
 Put whatever you like inside, or nothing for a dot. It is a real element, so it can be focused,
 clicked (`(click)` on it) and styled. With `draggable` it moves by pointer and, once focused,
 with the arrow keys (shift for bigger steps); `position` is two-way and `onDragEnd` says when a
-move is done. For many places use `ox-map-markers`: this is one element each.
+move is done. For many places use `ox-map-markers`: this is one element each. The map takes the
+element to itself, so in an `@for` whose order can change, put each marker in a `<div>` of its own.
 
 #### Inputs
 

@@ -17,7 +17,7 @@ export class Topics {
   readonly milestones = signal<readonly Milestone[]>(MILESTONES);
   readonly issues = computed(() => this.all().filter((topic) => !topic.change));
   readonly pulls = computed(() => this.all().filter((topic) => topic.change));
-  private made = 0;
+  private readonly made = signal(0);
 
   get(number: number | undefined): Topic | undefined {
     return this.all().find((topic) => topic.number === number);
@@ -40,7 +40,7 @@ export class Topics {
   }
   add(number: number, entry: Omit<Entry, 'id' | 'at' | 'author'> & { readonly author?: string }): void {
     const topic = this.get(number)!;
-    this.patch(number, { entries: [...topic.entries, { author: ME, ...entry, id: `own${++this.made}`, at: new Date().toISOString() }] });
+    this.patch(number, { entries: [...topic.entries, { author: ME, ...entry, id: `own${this.next()}`, at: new Date().toISOString() }] });
   }
   did(number: number, icon: string, text: string, author = ME): void {
     this.add(number, { kind: 'event', icon: `pi pi-${icon}`, text, author });
@@ -133,7 +133,7 @@ export class Topics {
 
   /** Makes a label with this name and gives its id. */
   createLabel(label: string, detail = '', color = LABEL_COLORS[this.labels().length % LABEL_COLORS.length].value): string {
-    const id = `${slugOf(label)}-${++this.made}`;
+    const id = `${slugOf(label)}-${this.next()}`;
     this.labels.update((all) => [...all, { id, label, detail, color }]);
     return id;
   }
@@ -154,7 +154,7 @@ export class Topics {
   saveMilestone(milestone: Omit<Milestone, 'id'> & { readonly id?: string }): void {
     const { id } = milestone;
     if (id) this.milestones.update((all) => all.map((own) => (own.id === id ? { ...milestone, id } : own)));
-    else this.milestones.update((all) => [...all, { ...milestone, id: `m${++this.made}` }]);
+    else this.milestones.update((all) => [...all, { ...milestone, id: `m${this.next()}` }]);
   }
   removeMilestone(milestone: Milestone): void {
     const had = this.all().filter((topic) => topic.milestone === milestone.id).map((topic) => topic.number);
@@ -165,5 +165,10 @@ export class Topics {
       this.milestones.update((all) => [...all, milestone]);
       set(milestone.id);
     });
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

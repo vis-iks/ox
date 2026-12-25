@@ -3,6 +3,8 @@ import { Button } from '@openng/optimus-ui/button';
 import { Popover } from '@openng/optimus-ui/popover';
 import { OxCopyField } from 'optimus-ext/copy-field';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxFocusBack } from 'optimus-ext/focus-back';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { About } from './about';
 import { BranchesPage } from './branches-page';
 import { Code } from './code';
@@ -14,7 +16,7 @@ import { FileTree } from './file-tree';
 import { FileView } from './file';
 import { Folder } from './folder';
 import { LOOK } from './look';
-import { Ago, Go } from './parts';
+import { Go } from './parts';
 import { Pulls } from './pulls';
 import { ReleasesPage } from './releases-page';
 import { Repo } from './repo';
@@ -23,7 +25,7 @@ import { count } from './text-tools';
 /** Everything under "Code": the files, and the commits, branches and releases behind them. */
 @Component({
   selector: 'ox-code-host-code',
-  imports: [About, Ago, BranchesPage, Button, CodeBar, CommitPage, CommitsPage, FileEditor, FileTree, FileView, Folder, Go, OxCopyField, OxEmptyState, Popover, ReleasesPage],
+  imports: [About, BranchesPage, Button, CodeBar, CommitPage, CommitsPage, FileEditor, FileTree, FileView, Folder, Go, OxCopyField, OxEmptyState, OxFocusBack, OxTimeAgo, Popover, ReleasesPage],
   template: `
     @let own = place();
     @switch (own.view) {
@@ -34,7 +36,7 @@ import { count } from './text-tools';
       @case ('edit') { <ox-code-host-file-editor /> }
       @default {
         @for (branch of fresh(); track branch.name) {
-          <div class="box line wrap hint"><i class="pi pi-share-alt muted" aria-hidden="true"></i><span class="grow"><span class="strong">{{ branch.name }}</span> has new commits, <ox-code-host-ago class="muted" [at]="branch.at" /></span><p-button size="small" severity="secondary" [outlined]="true" label="Compare and open a pull request" (onClick)="repo.go({ tab: 'pulls', view: 'new', from: branch.name })" /></div>
+          <div class="box line wrap hint"><i class="pi pi-share-alt muted" aria-hidden="true"></i><span class="grow"><span class="strong">{{ branch.name }}</span> has new commits, <ox-time-ago class="muted" [at]="branch.at" /></span><p-button size="small" severity="secondary" [outlined]="true" label="Compare and open a pull request" (onClick)="repo.go({ tab: 'pulls', view: 'new', from: branch.name })" /></div>
         }
         <ox-code-host-bar [path]="own.path ?? ''">
           <p-button size="small" icon="pi pi-download" label="Clone" (onClick)="clone.toggle($event)" />

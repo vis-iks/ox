@@ -121,6 +121,7 @@ const style = `
     line-height: 1.125rem;
     text-align: center;
   }
+  .ox-nav-item-active .ox-nav-item-badge { background: color-mix(in srgb, currentColor dt('oxnavrail.badge.mix'), transparent); color: inherit; }
   /* Icons only: the words leave the picture but stay the link's name, and a count sits on the icon's corner. */
   .ox-nav-rail-compact :is(.ox-nav-item-label, .ox-nav-rail-hide),
   .ox-nav-item-spoken {

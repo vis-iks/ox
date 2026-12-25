@@ -151,7 +151,7 @@ export class OxPanZoomMinimap extends BaseComponent<PanZoomMinimapPassThrough> {
   protected readonly hairline = computed(() => (1.5 * this.world().width) / MINIMAP_SIZE.width);
 
   private readonly toggle = viewChild<TemplateRef<unknown>>('toggle');
-  private dragging = false;
+  private readonly dragging = signal(false);
 
   constructor() {
     super();
@@ -165,17 +165,17 @@ export class OxPanZoomMinimap extends BaseComponent<PanZoomMinimapPassThrough> {
   }
 
   protected onDown(event: PointerEvent): void {
-    this.dragging = true;
+    this.dragging.set(true);
     (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
     this.moveTo(event);
   }
 
   protected onMove(event: PointerEvent): void {
-    if (this.dragging) this.moveTo(event);
+    if (this.dragging()) this.moveTo(event);
   }
 
   protected onUp(): void {
-    this.dragging = false;
+    this.dragging.set(false);
   }
 
   private moveTo(event: PointerEvent): void {

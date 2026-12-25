@@ -1,7 +1,6 @@
 import { Component, computed, inject, linkedSignal, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { MenuItem } from '@openng/optimus-ui/api';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -10,7 +9,7 @@ import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Textarea } from '@openng/optimus-ui/textarea';
 import { ToggleSwitch } from '@openng/optimus-ui/toggleswitch';
 import { OxEmptyState } from 'optimus-ext/empty-state';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { PhotoTiles } from './explore';
 import { PhotoAvatar, PhotoFollow, PhotoPerson } from './person';
 import { PhotoStore } from './store';
@@ -22,7 +21,7 @@ import { short } from './types';
   selector: 'ox-photo-people',
   imports: [Button, Dialog, FormsModule, InputText, PhotoFollow, PhotoPerson],
   template: `
-    <p-dialog [header]="show() === 'followers' ? 'Followers' : 'Following'" [modal]="true" [draggable]="false" [dismissableMask]="true" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="!!show()" (visibleChange)="show.set(null)" appendTo="body">
+    <p-dialog closeAriaLabel="Close" [header]="show() === 'followers' ? 'Followers' : 'Following'" [modal]="true" [draggable]="false" [dismissableMask]="true" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="!!show()" (visibleChange)="show.set(null)" appendTo="body">
       <input pInputText type="search" [fluid]="true" placeholder="Search" aria-label="Search" [(ngModel)]="text" />
       <ul>
         @for (id of people(); track id) {
@@ -55,7 +54,7 @@ export class PhotoPeople {
 /** A profile: who it is, the stories that stay, and the photos. Your own also has what you saved and put away. */
 @Component({
   selector: 'ox-photo-profile',
-  imports: [Avatar, Button, Dialog, FormsModule, InputText, Menu, OxEmptyState, OxNameColor, PhotoAvatar, PhotoFollow, PhotoPeople, PhotoTiles, SelectButton, Textarea, ToggleSwitch],
+  imports: [Button, Dialog, FormsModule, InputText, Menu, OxEmptyState, OxPersonAvatar, PhotoAvatar, PhotoFollow, PhotoPeople, PhotoTiles, SelectButton, Textarea, ToggleSwitch],
   template: `
     @let own = person();
     @let mine = own.id === store.me;
@@ -109,9 +108,9 @@ export class PhotoPeople {
     }
 
     <ox-photo-people [(show)]="people" />
-    <p-dialog header="Edit your profile" [modal]="true" [draggable]="false" [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" [(visible)]="editing" appendTo="body">
+    <p-dialog closeAriaLabel="Close" header="Edit your profile" [modal]="true" [draggable]="false" [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" [(visible)]="editing" appendTo="body">
       <form (ngSubmit)="save()">
-        <div class="face"><p-avatar shape="circle" size="xlarge" [label]="draft().name.charAt(0) || '?'" [oxNameColor]="draft().name" /><span class="muted">The letter and its colour follow your name.</span></div>
+        <div class="face"><ox-person-avatar decorative size="xlarge" [name]="draft().name" /><span class="muted">The letter and its colour follow your name.</span></div>
         <label for="photo-name">Name</label><input id="photo-name" pInputText name="name" required [ngModel]="draft().name" (ngModelChange)="set({ name: $event })" />
         <label for="photo-handle">Handle</label><input id="photo-handle" pInputText name="handle" [invalid]="taken()" [ngModel]="draft().handle" (ngModelChange)="set({ handle: $event.toLowerCase().trim() })" />
         @if (taken()) {<small role="alert">Somebody else has that one.</small>}

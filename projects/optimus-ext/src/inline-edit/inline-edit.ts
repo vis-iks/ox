@@ -254,7 +254,7 @@ export class OxInlineEdit extends BaseComponent<InlineEditPassThrough> {
   protected readonly ownEditor = computed(() => this.editorTemplate() ?? this.ownEditorSlot()?.template ?? null);
   protected readonly draft = signal('');
   protected readonly problem = signal(false);
-  private done = false;
+  private readonly done = signal(false);
 
   protected readonly texts = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
   protected readonly shown = computed(() => this.display() ?? inlineText(this.value()));
@@ -271,7 +271,7 @@ export class OxInlineEdit extends BaseComponent<InlineEditPassThrough> {
     super();
     effect(() => {
       if (!this.editing()) return;
-      this.done = false;
+      this.done.set(false);
       this.problem.set(false);
       this.draft.set(inlineText(untracked(this.value)));
       afterNextRender(
@@ -292,8 +292,8 @@ export class OxInlineEdit extends BaseComponent<InlineEditPassThrough> {
 
   /** Ends the edit without a change. */
   cancel(): void {
-    if (this.done) return;
-    this.done = true;
+    if (this.done()) return;
+    this.done.set(true);
     this.editing.set(false);
     this.onCancel.emit();
     this.onClose.emit();
@@ -333,7 +333,7 @@ export class OxInlineEdit extends BaseComponent<InlineEditPassThrough> {
   }
 
   protected onBlur(): void {
-    if (this.done) return;
+    if (this.done()) return;
     if (!this.commitText()) this.cancel();
   }
 
@@ -358,8 +358,8 @@ export class OxInlineEdit extends BaseComponent<InlineEditPassThrough> {
   }
 
   private finish(value: InlineEditValue): void {
-    if (this.done) return;
-    this.done = true;
+    if (this.done()) return;
+    this.done.set(true);
     this.editing.set(false);
     if (isInlineChange(value, this.value())) this.onCommit.emit(value);
     else this.onCancel.emit();

@@ -29,7 +29,7 @@ function moments(now = new Date()): readonly { readonly label: string; readonly 
   selector: 'ox-forum-post-dialog',
   imports: [Button, Dialog, FormsModule, InputText, OxDiff, OxPagerStepper, RadioButton],
   template: `
-    <p-dialog [visible]="!!ask()" (visibleChange)="$event || onClose.emit()" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [header]="title()" [style]="{ width: ask() === 'history' ? '44rem' : '28rem' }" [breakpoints]="{ '48rem': 'calc(100vw - 2rem)' }">
+    <p-dialog closeAriaLabel="Close" [visible]="!!ask()" (visibleChange)="$event || onClose.emit()" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [header]="title()" [style]="{ width: ask() === 'history' ? '44rem' : '28rem' }" [breakpoints]="{ '48rem': 'calc(100vw - 2rem)' }">
       @switch (ask()) {
         @case ('flag') {
           <form (ngSubmit)="flag()">

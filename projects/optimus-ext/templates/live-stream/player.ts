@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProgressSpinner } from '@openng/optimus-ui/progressspinner';
 import { Slider } from '@openng/optimus-ui/slider';
@@ -141,7 +141,7 @@ export class Player {
   protected readonly choosing = signal(false);
   /** The controls went away: nobody touched them for a while. */
   protected readonly quiet = signal(false);
-  private stop: (() => void) | undefined;
+  private readonly stop = signal<(() => void) | undefined>(undefined);
 
   constructor() {
     effect(() => {
@@ -149,7 +149,7 @@ export class Player {
     });
     effect(() => {
       if (!this.playback.playing()) this.quiet.set(false);
-      else this.rest();
+      else untracked(() => this.rest());
     });
   }
 
@@ -218,10 +218,10 @@ export class Player {
   }
 
   private rest(): void {
-    this.stop?.();
-    this.stop = this.timers.after(3000, () => {
+    this.stop()?.();
+    this.stop.set(this.timers.after(3000, () => {
       const keyboard = this.host.nativeElement.querySelector('.bar :focus-visible');
       this.quiet.set(this.playback.playing() && !keyboard && !this.choosing());
-    });
+    }));
   }
 }

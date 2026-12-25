@@ -1,12 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Badge } from '@openng/optimus-ui/badge';
 import { Button } from '@openng/optimus-ui/button';
 import { OxMessageBubble } from 'optimus-ext/message-bubble';
 import { type OxComposerReply, type OxComposerSubmit, OxMessageComposer } from 'optimus-ext/message-composer';
 import { OxMessage, OxMessageThread, type ThreadMessage } from 'optimus-ext/message-thread';
 import { OX_PAGE_LAYOUT_IMPORTS } from 'optimus-ext/page-layout';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxReactionPicker, OxReactions, type Reaction, type ReactionEvent, withReaction } from 'optimus-ext/reactions';
 import { OX_ROW_LIST_IMPORTS } from 'optimus-ext/row-list';
 
@@ -74,7 +74,7 @@ export function sizeText(bytes: number): string {
  */
 @Component({
   selector: 'ox-conversation-page',
-  imports: [Avatar, Badge, Button, DatePipe, OX_PAGE_LAYOUT_IMPORTS, OX_ROW_LIST_IMPORTS, OxMessage, OxMessageBubble, OxMessageComposer, OxMessageThread, OxReactionPicker, OxReactions],
+  imports: [Badge, Button, DatePipe, OX_PAGE_LAYOUT_IMPORTS, OX_ROW_LIST_IMPORTS, OxMessage, OxMessageBubble, OxMessageComposer, OxMessageThread, OxPersonAvatar, OxReactionPicker, OxReactions],
   styles: `
     :host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
     .head { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--p-content-border-color); }
@@ -98,7 +98,7 @@ export function sizeText(bytes: number): string {
           @for (item of conversations(); track item.id) {
             <li>
               <button type="button" oxRow [name]="item.name" [meta]="lastLine(item)" [selected]="item.id === openId()" (click)="show(item.id)">
-                <p-avatar oxRowStart shape="circle" [label]="item.name.charAt(0)" aria-hidden="true" />
+                <ox-person-avatar oxRowStart decorative [name]="item.name" />
                 @if (item.unread > 0) {
                   <p-badge [value]="item.unread" [attr.aria-label]="item.unread + ' unread'" />
                 }
@@ -118,7 +118,7 @@ export function sizeText(bytes: number): string {
               <ng-template [oxMessage]="item.messages" let-message let-mine="mine" let-first="first" let-last="last">
                 <ox-message-bubble [text]="message.text" [mine]="mine" [first]="first" [last]="last" [author]="nameOf(message)" [meta]="(message.sentAt | date: 'HH:mm') ?? ''">
                   @if (!mine) {
-                    <p-avatar oxBubbleAvatar shape="circle" [label]="nameOf(message).charAt(0)" aria-hidden="true" />
+                    <ox-person-avatar oxBubbleAvatar decorative [name]="nameOf(message)" />
                   }
                   @if (message.quote; as quote) {
                     <button type="button" class="quote" [attr.aria-label]="'Go to the message by ' + quote.author" (click)="find(quote.id)">
@@ -165,7 +165,7 @@ export class ConversationPage {
   readonly highlight = signal<{ readonly id: string; readonly at: number } | null>(null);
   private readonly drafts = signal<Readonly<Record<string, string>>>({});
   private readonly addresses: string[] = [];
-  private nextId = 0;
+  private readonly nextId = signal(0);
 
   readonly open = computed(() => this.conversations().find((item) => item.id === this.openId()) ?? this.conversations()[0]);
   readonly draft = computed(() => this.drafts()[this.openId()] ?? '');
@@ -198,7 +198,7 @@ export class ConversationPage {
   send(message: OxComposerSubmit): void {
     const quoted = this.open().messages.find((own) => own.id === message.replyTo);
     const sent: ChatMessage = {
-      id: `new-${this.nextId++}`,
+      id: `new-${this.next()}`,
       authorId: ME,
       text: message.text,
       sentAt: new Date().toISOString(),
@@ -236,10 +236,16 @@ export class ConversationPage {
   private attach(file: File, index: number): Attachment {
     const url = URL.createObjectURL(file);
     this.addresses.push(url);
-    return { id: `file-${this.nextId}-${index}`, name: file.name, image: file.type.startsWith('image/'), url, size: file.size };
+    return { id: `file-${this.nextId()}-${index}`, name: file.name, image: file.type.startsWith('image/'), url, size: file.size };
   }
 
   private change(edit: (item: Conversation) => Conversation): void {
     this.conversations.update((list) => list.map((item) => (item.id === this.openId() ? edit(item) : item)));
+  }
+
+  private next(): number {
+    const own = this.nextId();
+    this.nextId.set(own + 1);
+    return own;
   }
 }

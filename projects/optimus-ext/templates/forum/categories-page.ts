@@ -1,13 +1,14 @@
 import { Component, computed, inject } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { type Level, DAY, lastPost } from './model';
-import { Ago, LevelPicker } from './parts';
+import { LevelPicker } from './parts';
 import { Forum } from './store';
 
 /** Every category with what is happening in it. */
 @Component({
   selector: 'ox-forum-categories',
-  imports: [Ago, Button, LevelPicker],
+  imports: [Button, LevelPicker, OxTimeAgo],
   template: `
     <header><h1>Categories</h1><p-button size="small" severity="secondary" [text]="true" icon="pi pi-list" label="All topics" (onClick)="forum.go({ page: 'list', view: 'latest' })" /></header>
     <ul>
@@ -20,7 +21,7 @@ import { Forum } from './store';
           </div>
           <ul class="latest">
             @for (topic of row.latest; track topic.id) {
-              <li><button type="button" (click)="forum.go({ page: 'topic', id: topic.id })">{{ topic.title }}</button><ox-forum-ago class="muted small" [at]="last(topic).at" /></li>
+              <li><button type="button" (click)="forum.go({ page: 'topic', id: topic.id })">{{ topic.title }}</button><ox-time-ago class="muted small" [at]="last(topic).at" format="narrow" /></li>
             }
           </ul>
           <ox-forum-level [level]="forum.levels()[row.own.id] ?? 'normal'" [change]="row.follow" />

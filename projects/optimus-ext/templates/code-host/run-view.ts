@@ -1,10 +1,11 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
 import { OX_ROW_LIST_IMPORTS } from 'optimus-ext/row-list';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { JobLog } from './job-log';
 import { LOOK } from './look';
 import type { Run } from './model';
-import { Ago, Face, Go, RunIcon, runLook } from './parts';
+import { Face, Go, RunIcon, runLook } from './parts';
 import { Repo } from './repo';
 import { Runs, isBusy, statusOf } from './runs';
 import { took } from './text-tools';
@@ -12,12 +13,12 @@ import { took } from './text-tools';
 /** One run: how it went, its jobs, and the log of the open one. */
 @Component({
   selector: 'ox-code-host-run',
-  imports: [Ago, Button, Face, Go, JobLog, OX_ROW_LIST_IMPORTS, RunIcon],
+  imports: [Button, Face, Go, JobLog, OX_ROW_LIST_IMPORTS, OxTimeAgo, RunIcon],
   template: `
     @let own = run();
     <div class="line wrap facts small muted">
       <span class="line"><ox-code-host-face size="small" [id]="own.author" />{{ repo.person(own.author).name }}</span>
-      <ox-code-host-ago [at]="own.at" />
+      <ox-time-ago [at]="own.at" />
       <a class="link" [oxGo]="{ tab: 'code', ref: own.branch }"><i class="pi pi-share-alt" aria-hidden="true"></i> {{ own.branch }}</a>
       <a class="link" [oxGo]="{ tab: 'code', view: 'commit', sha: own.sha }"><code>{{ own.sha.slice(0, 7) }}</code></a>
       <span>{{ look().text }}{{ total() ? (busy() ? ', ' : ' in ') + took(total()) : '' }}</span>

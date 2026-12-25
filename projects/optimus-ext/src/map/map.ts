@@ -191,14 +191,14 @@ export class OxMap extends BaseComponent<MapPassThrough> implements OxMapRef {
   private readonly mapConfig = inject(OX_MAP_CONFIG);
   private readonly destroy = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private parts: BasemapParts = NO_BASEMAP_PARTS;
-  private asked: string | null = null;
-  private idle = false;
+  private readonly parts = signal<BasemapParts>(NO_BASEMAP_PARTS);
+  private readonly asked = signal<string | null>(null);
+  private readonly idle = signal(false);
   /** A basemap was asked for and is not on the map yet. */
-  private waiting = false;
+  private readonly waiting = signal(false);
   /** The camera the map itself told last: not an order, or it would cut short a move that began since. */
-  private reported: MapView | null = null;
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly reported = signal<MapView | null>(null);
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   constructor() {
     super();
@@ -211,7 +211,7 @@ export class OxMap extends BaseComponent<MapPassThrough> implements OxMapRef {
     effect(() => {
       const view = this.camera();
       const map = this.mapState();
-      if (map && view && view !== this.reported) untracked(() => this.goTo(map, view));
+      if (map && view && view !== untracked(this.reported)) untracked(() => this.goTo(map, view));
     });
     effect(() => {
       const cursor = this.cursor();
@@ -252,7 +252,7 @@ export class OxMap extends BaseComponent<MapPassThrough> implements OxMapRef {
     });
     resize.observe(container);
     this.destroy.onDestroy(() => {
-      clearTimeout(this.timer);
+      clearTimeout(this.timer());
       resize.disconnect();
       this.mapState.set(null);
       map.remove();
@@ -303,19 +303,19 @@ export class OxMap extends BaseComponent<MapPassThrough> implements OxMapRef {
 
   private show(map: MapLibreMap, basemap: MapBasemap | null): void {
     const key = JSON.stringify(basemap);
-    if (key === this.asked || (this.asked === null && !basemap)) return;
-    this.asked = key;
+    if (key === this.asked() || (this.asked() === null && !basemap)) return;
+    this.asked.set(key);
     this.failure.set(null);
     this.setWaiting(true);
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.fail(), STYLE_TIMEOUT_MS);
+    clearTimeout(this.timer());
+    this.timer.set(setTimeout(() => this.fail(), STYLE_TIMEOUT_MS));
     map.setStyle(basemap ? basemapStyle(basemap) : { version: 8, sources: {}, layers: [] }, {
       transformStyle: (current, next) => {
-        const merged = swapBasemap(current, next, this.parts, [GROUND]);
-        this.parts = basemapPartsOf(next);
-        clearTimeout(this.timer);
+        const merged = swapBasemap(current, next, this.parts(), [GROUND]);
+        this.parts.set(basemapPartsOf(next));
+        clearTimeout(this.timer());
         this.failure.set(null);
-        this.idle = false;
+        this.idle.set(false);
         map.once('styledata', () => this.setWaiting(false));
         return merged;
       },
@@ -323,7 +323,7 @@ export class OxMap extends BaseComponent<MapPassThrough> implements OxMapRef {
   }
 
   private fail(): void {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     this.setWaiting(false);
     this.failure.set('basemapFailed');
     this.onBasemapError.emit();
@@ -337,7 +337,7 @@ export class OxMap extends BaseComponent<MapPassThrough> implements OxMapRef {
 
   private listen(map: MapLibreMap): void {
     const setIdle = (idle: boolean) => (): void => {
-      this.idle = idle;
+      this.idle.set(idle);
       this.settle();
     };
     map.on('movestart', setIdle(false));
@@ -347,13 +347,13 @@ export class OxMap extends BaseComponent<MapPassThrough> implements OxMapRef {
       const center = map.getCenter();
       const view = roundView({ center: [center.lng, center.lat], zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() });
       if (sameView(view, this.camera())) return;
-      this.reported = view;
+      this.reported.set(view);
       this.camera.set(view);
     });
     map.on('error', (event) => {
       // While a style is awaited an error without a source is the style's; later ones are a source's own.
       const source = (event as { readonly sourceId?: string }).sourceId;
-      if (source ? this.parts.sources.has(source) && !map.isSourceLoaded(source) : this.waiting) this.fail();
+      if (source ? this.parts().sources.has(source) && !map.isSourceLoaded(source) : this.waiting()) this.fail();
     });
     const pick = (event: MapMouseEvent | MapTouchEvent): MapPick => {
       const position: LngLat = [event.lngLat.lng, event.lngLat.lat];
@@ -380,12 +380,12 @@ export class OxMap extends BaseComponent<MapPassThrough> implements OxMapRef {
   }
 
   private setWaiting(waiting: boolean): void {
-    this.waiting = waiting;
+    this.waiting.set(waiting);
     this.settle();
   }
 
   private settle(): void {
-    this.settledState.set(this.idle && !this.waiting && this.mapState() !== null);
+    this.settledState.set(this.idle() && !this.waiting() && this.mapState() !== null);
   }
 
   override onAfterViewChecked(): void {

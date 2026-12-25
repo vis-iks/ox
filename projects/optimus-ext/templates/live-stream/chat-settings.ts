@@ -5,6 +5,7 @@ import { Popover } from '@openng/optimus-ui/popover';
 import { Select } from '@openng/optimus-ui/select';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { ToggleSwitch } from '@openng/optimus-ui/toggleswitch';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { Channels } from './channels';
 import { Chat } from './chat';
 import { Tool } from './parts';
@@ -14,7 +15,7 @@ import { type Dialog, View } from './view';
 /** How the chat looks for you; and for moderators, who may write in it. */
 @Component({
   selector: 'ox-live-stream-chat-settings',
-  imports: [ButtonModule, FormsModule, Popover, Select, SelectButton, ToggleSwitch, Tool],
+  imports: [ButtonModule, FormsModule, OxFocusBack, Popover, Select, SelectButton, ToggleSwitch, Tool],
   template: `
     <ox-live-stream-tool icon="pi pi-cog" label="Chat settings" (click)="popover().toggle($event)" />
     <p-popover #panel ariaLabel="Chat settings">

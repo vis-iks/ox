@@ -354,11 +354,11 @@ export class OxMapFavourites<T = unknown> extends BaseComponent<MapFavouritesPas
   protected readonly renamingView = signal<string | null>(null);
   protected readonly viewDraft = signal('');
   protected readonly removed = signal<FavouriteChange | null>(null);
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer()));
   }
 
   protected fill(text: string, name: string, n?: number): string {
@@ -385,12 +385,12 @@ export class OxMapFavourites<T = unknown> extends BaseComponent<MapFavouritesPas
     const change: FavouriteChange = { kind, id, name };
     this.onRemove.emit(change);
     this.removed.set(change);
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.removed.set(null), this.undoMs());
+    clearTimeout(this.timer());
+    this.timer.set(setTimeout(() => this.removed.set(null), this.undoMs()));
   }
 
   protected undo(change: FavouriteChange): void {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     this.removed.set(null);
     this.onUndo.emit(change);
   }

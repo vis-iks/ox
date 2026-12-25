@@ -1,4 +1,5 @@
 import { richTextToPlain } from 'optimus-ext/rich-text';
+import { timeAgo } from 'optimus-ext/time-ago';
 import type { VoteValue } from 'optimus-ext/vote';
 
 export interface Flair {
@@ -106,14 +107,8 @@ export type Place =
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 
-/** `4 h ago`, `2 d ago`. */
-export function ageText(at: number, now = Date.now()): string {
-  const hours = (now - at) / HOUR;
-  if (hours < 1 / 60) return 'just now';
-  if (hours < 1) return `${Math.floor(hours * 60)} min ago`;
-  if (hours < 24) return `${Math.floor(hours)} h ago`;
-  return hours < 24 * 60 ? `${Math.floor(hours / 24)} d ago` : `${Math.floor(hours / 24 / 30)} mo ago`;
-}
+/** `4h ago`, `2d ago`. */
+export const ageText = (at: number, now?: number): string => timeAgo(at, now, { locale: 'en', format: 'narrow' });
 
 /** `1.2k`, `48k`. */
 export const short = (count: number): string => (count < 1000 ? String(count) : `${(count / 1000).toFixed(count < 10_000 ? 1 : 0).replace('.0', '')}k`);

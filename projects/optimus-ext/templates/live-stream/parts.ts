@@ -1,19 +1,17 @@
 import { Component, computed, input } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
+import { timeAgo } from 'optimus-ext/time-ago';
 import { shortCount } from './model';
 
 /** The picture of a channel or person; a ring says that the channel is live. */
 @Component({
   selector: 'ox-live-stream-face',
-  imports: [Avatar, OxNameColor],
-  template: `<p-avatar shape="circle" [class.ring]="live()" [label]="name().charAt(0).toUpperCase()" [oxNameColor]="name()" aria-hidden="true" />`,
-  host: { '[style.--size]': 'size()' },
+  imports: [OxPersonAvatar],
+  template: `<ox-person-avatar decorative [class.ring]="live()" [name]="name()" [size]="size()" />`,
   styles: `
     :host { display: inline-flex; flex: none; }
-    p-avatar { width: var(--size); height: var(--size); font-size: calc(var(--size) * 0.44); }
     .ring { outline: 2px solid var(--p-red-500); outline-offset: 2px; }
   `,
 })
@@ -74,16 +72,8 @@ export class Tags {
   readonly tags = input.required<readonly string[]>();
 }
 
-const RELATIVE = new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto', style: 'narrow' });
-/** `5 min ago`, `yesterday`, `12 Mar`: short, for a list. */
-export function when(at: number, now = Date.now()): string {
-  const minutes = Math.round((now - at) / 60_000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return RELATIVE.format(-minutes, 'minute');
-  if (minutes < 24 * 60) return RELATIVE.format(-Math.round(minutes / 60), 'hour');
-  if (minutes < 7 * 24 * 60) return RELATIVE.format(-Math.round(minutes / 1440), 'day');
-  return new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-}
+/** `5m ago`, `yesterday`, `12 Mar`: short, for a list. */
+export const when = (at: number, now?: number): string => timeAgo(at, now, { locale: 'en-GB', format: 'narrow', dateAfter: 7 });
 /** The whole date, for a title. */
 export const fullDate = (at: number): string => new Date(at).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' });
 export const timeOf = (at: number): string => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });

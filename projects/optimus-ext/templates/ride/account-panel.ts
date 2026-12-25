@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
@@ -8,7 +7,7 @@ import { ToggleSwitch } from '@openng/optimus-ui/toggleswitch';
 import type { MapPlace } from 'optimus-ext/geo';
 import { OxInlineEdit } from 'optimus-ext/inline-edit';
 import { OxMapSearch } from 'optimus-ext/map-search';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { Account } from './account';
 import { Booking } from './booking';
 import type { Place } from './data';
@@ -17,9 +16,9 @@ import { LOOK } from './look';
 /** Who you are, your places, how you pay and how you like to ride. */
 @Component({
   selector: 'ox-ride-account',
-  imports: [Avatar, Button, FormsModule, InputText, OxInlineEdit, OxMapSearch, OxNameColor, SelectButton, ToggleSwitch],
+  imports: [Button, FormsModule, InputText, OxInlineEdit, OxMapSearch, OxPersonAvatar, SelectButton, ToggleSwitch],
   template: `
-    <header><p-avatar shape="circle" size="large" [label]="account.name().charAt(0)" [oxNameColor]="account.name()" aria-hidden="true" /><span class="text"><h2><ox-inline-edit ariaLabel="Your name" [value]="account.name()" (onCommit)="keep(account.name, $event)" /></h2><span class="muted"><i class="pi pi-star-fill star" aria-hidden="true"></i> {{ account.rating }}, given by drivers</span></span></header>
+    <header><ox-person-avatar decorative size="large" [name]="account.name()" /><span class="text"><h2><ox-inline-edit ariaLabel="Your name" [value]="account.name()" (onCommit)="keep(account.name, $event)" /></h2><span class="muted"><i class="pi pi-star-fill star" aria-hidden="true"></i> {{ account.rating }}, given by drivers</span></span></header>
     <dl>
       <dt>Phone</dt><dd><ox-inline-edit ariaLabel="Phone" [value]="account.phone()" (onCommit)="keep(account.phone, $event)" /></dd>
       <dt>Mail</dt><dd><ox-inline-edit ariaLabel="Mail" [value]="account.mail()" (onCommit)="keep(account.mail, $event)" /></dd>

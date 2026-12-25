@@ -359,7 +359,7 @@ export class OxNotificationList extends BaseComponent<NotificationListPassThroug
     return {
       item,
       unread: !item.read,
-      time: formatRelativeTime(Date.parse(item.time), this.clock(), this.locale()),
+      time: formatRelativeTime(Date.parse(item.time), this.clock(), this.locale(), this.timeZone()),
       severity,
       icon: item.icon ?? NOTIFICATION_SEVERITY_ICONS[severity],
       severityLabel: item.severityLabel ?? '',

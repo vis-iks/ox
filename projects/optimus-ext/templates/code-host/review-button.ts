@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Button } from '@openng/optimus-ui/button';
 import { Popover } from '@openng/optimus-ui/popover';
 import { RadioButton } from '@openng/optimus-ui/radiobutton';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { isRichTextEmpty } from 'optimus-ext/rich-text';
 import { Editor } from './editor';
 import { LOOK } from './look';
@@ -16,7 +17,7 @@ const WAYS = [{ id: 'comment', text: 'Only a comment' }, { id: 'approved', text:
 /** Sends your review: what you think of the whole, with the comments you left on lines. */
 @Component({
   selector: 'ox-code-host-review',
-  imports: [Button, Editor, FormsModule, Popover, RadioButton],
+  imports: [Button, Editor, FormsModule, OxFocusBack, Popover, RadioButton],
   template: `
     <p-button size="small" icon="pi pi-chevron-down" iconPos="right" [label]="pending() ? 'Send review (' + pending() + ')' : 'Review'" (onClick)="panel.toggle($event)" />
     <p-popover #panel ariaLabel="Your review" appendTo="body">

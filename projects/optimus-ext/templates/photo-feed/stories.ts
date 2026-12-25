@@ -1,12 +1,11 @@
 import { Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { GalleriaModule } from '@openng/optimus-ui/galleria';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { OxItemPicker } from 'optimus-ext/item-picker';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { plainToRichText } from 'optimus-ext/rich-text';
 import { OxStoryPaging, STORY_PAGING_PT } from 'optimus-ext/story-paging';
 import { PhotoPerson } from './person';
@@ -18,7 +17,7 @@ const SLIDE_MS = 5000;
 /** The people with a story in a row; yours first, with a button to add to it. */
 @Component({
   selector: 'ox-photo-stories',
-  imports: [Avatar, OxNameColor],
+  imports: [OxPersonAvatar],
   template: `
     <ul aria-label="Stories">
       <li><button type="button" (click)="store.creating.set('story')"><span class="add"><i class="pi pi-plus" aria-hidden="true"></i></span>Add</button></li>
@@ -26,7 +25,7 @@ const SLIDE_MS = 5000;
         @let person = store.person(story.by);
         <li>
           <button type="button" [class.seen]="store.isSeen(story)" [attr.aria-label]="'Story of ' + person.name" (click)="store.play(story.by)">
-            <span class="ring"><p-avatar shape="circle" size="large" [label]="person.name.charAt(0)" [oxNameColor]="person.name" /></span>{{ story.by === store.me ? 'You' : person.name.split(' ')[0] }}
+            <span class="ring"><ox-person-avatar decorative size="large" [name]="person.name" /></span>{{ story.by === store.me ? 'You' : person.name.split(' ')[0] }}
           </button>
         </li>
       }
@@ -50,7 +49,7 @@ export class PhotoStories {
   selector: 'ox-photo-player',
   imports: [Button, Dialog, FormsModule, GalleriaModule, InputText, OxItemPicker, OxStoryPaging, PhotoPerson],
   template: `
-    <p-dialog [modal]="true" [draggable]="false" [resizable]="false" [showHeader]="false" [dismissableMask]="true" [style]="{ width: 'min(26rem, calc(100vw - 1rem))' }" [contentStyle]="{ padding: 0, borderRadius: 'inherit' }" [visible]="!!store.playing()" (visibleChange)="store.playing.set(null)" appendTo="body">
+    <p-dialog closeAriaLabel="Close" [modal]="true" [draggable]="false" [resizable]="false" [showHeader]="false" [dismissableMask]="true" [style]="{ width: 'min(26rem, calc(100vw - 1rem))' }" [contentStyle]="{ padding: 0, borderRadius: 'inherit' }" [visible]="!!store.playing()" (visibleChange)="store.playing.set(null)" appendTo="body">
       @if (story(); as story) {
         <div class="player" (pointerdown)="held.set(true)" (pointerup)="held.set(false)" (pointercancel)="held.set(false)">
           <p-galleria oxStoryPaging [pt]="pt" [value]="slides()" [activeIndex]="at()" (activeIndexChange)="at.set($event)">

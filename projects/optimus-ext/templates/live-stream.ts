@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, untracked, viewChild } from '@angular/core';
-import { ButtonModule } from '@openng/optimus-ui/button';
 import { ContextMenu } from '@openng/optimus-ui/contextmenu';
+import { OxSnackbar } from 'optimus-ext/snackbar';
 import { Broadcast } from './live-stream/broadcast';
 import { BrowsePage } from './live-stream/browse-page';
 import { CategoryPage } from './live-stream/category-page';
@@ -35,7 +35,7 @@ import { Whispers } from './live-stream/whispers';
  */
 @Component({
   selector: 'ox-live-stream-page',
-  imports: [BrowsePage, ButtonModule, CategoryPage, ChannelPage, ContextMenu, Dashboard, Dialogs, FollowingPage, HomePage, Places, Player, RecordingPage, SearchPage, Side, TopBar, UserCard, WhisperBox],
+  imports: [BrowsePage, CategoryPage, ChannelPage, ContextMenu, Dashboard, Dialogs, FollowingPage, HomePage, OxSnackbar, Places, Player, RecordingPage, SearchPage, Side, TopBar, UserCard, WhisperBox],
   providers: [Broadcast, Channels, Chat, Menus, Playback, Points, Prefs, Timers, View, Whispers],
   template: `
     @if (!theatre()) { <ox-live-stream-top /> }
@@ -60,12 +60,7 @@ import { Whispers } from './live-stream/whispers';
         @if (view.whisper() !== null) { <ox-live-stream-whispers /> }
         @if (corner(); as channelId) { <ox-live-stream-player [small]="true" [channelId]="channelId" /> }
       </div>
-      @if (view.notice(); as notice) {
-        <div class="notice" role="status">
-          <span>{{ notice.text }}</span>
-          @if (notice.action; as action) { <p-button size="small" [text]="true" [label]="action.label" (onClick)="view.notice.set(null); action.run()" /> }
-        </div>
-      }
+      <ox-snackbar [(message)]="view.notice" />
     </div>
     @if (!theatre() && !watching()) { <ox-live-stream-places class="bottom" /> }
     <p-contextmenu #menu appendTo="body" [model]="view.menu()?.items ?? []" />
@@ -80,14 +75,12 @@ import { Whispers } from './live-stream/whispers';
     .corner { position: absolute; z-index: 6; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.75rem; width: min(20rem, calc(100% - 2rem)); height: calc(100% - 2rem); pointer-events: none; }
     .corner > * { pointer-events: auto; }
     .corner ox-live-stream-player { flex: none; border-radius: var(--p-content-border-radius); box-shadow: var(--p-overlay-popover-shadow); }
-    .notice { position: absolute; z-index: 7; bottom: 1.5rem; left: 50%; display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; max-width: calc(100% - 2rem); min-height: 2.75rem; padding: 0.375rem 0.5rem 0.375rem 1rem; border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius); background: var(--p-overlay-popover-background); box-shadow: var(--p-overlay-popover-shadow); transform: translateX(-50%); }
-    .notice span { display: -webkit-box; overflow: hidden; padding-inline-end: 0.5rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-    .notice p-button { flex: none; }
+    /* Not over the bar at the bottom of a phone. */
+    ox-snackbar { position: absolute; }
     .bottom { display: none; }
     @media (max-width: 48rem) {
       ox-live-stream-side { display: none; }
       .bottom { display: flex; flex: none; }
-      .notice { bottom: 1rem; width: max-content; }
       .corner { right: 0.75rem; bottom: 0.75rem; }
       .corner ox-live-stream-player { align-self: flex-end; width: 14rem; }
     }

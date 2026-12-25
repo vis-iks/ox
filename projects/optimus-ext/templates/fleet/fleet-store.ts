@@ -84,11 +84,11 @@ export class Fleet {
     const later = this.later;
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
-      clearTimeout(this.framing);
+      clearTimeout(this.framing());
       later.forEach(clearTimeout);
     });
   }
-  private framing?: ReturnType<typeof setTimeout>;
+  private readonly framing = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
   private readonly later = new Set<ReturnType<typeof setTimeout>>();
 
   /** In the example a vehicle on the road drives around past some places; one that stands is at one of them. */
@@ -146,9 +146,9 @@ export class Fleet {
 
   frame(path: readonly LngLat[]): void {
     const box = boxOf(path);
-    clearTimeout(this.framing);
+    clearTimeout(this.framing());
     // After the panel and the bar for playing back took their place: they cover a part of the map.
-    if (box) this.framing = setTimeout(() => this.map()?.controller.frameCamera({ center: path[0], zoom: 14, bounds: box }, { inset: this.clear(), maxZoom: 16 }), 60);
+    if (box) this.framing.set(setTimeout(() => this.map()?.controller.frameCamera({ center: path[0], zoom: 14, bounds: box }, { inset: this.clear(), maxZoom: 16 }), 60));
   }
 
   // Vehicles and drivers.

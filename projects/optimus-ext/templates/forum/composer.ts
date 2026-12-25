@@ -4,6 +4,8 @@ import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFileTarget } from 'optimus-ext/file-drop';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { OxItemPicker } from 'optimus-ext/item-picker';
 import { OxRichText, OxRichTextToolbar, type RichTextTool, type RichTextTrigger, isRichTextEmpty } from 'optimus-ext/rich-text';
 import { type Draft, Drafts } from './drafts';
@@ -18,7 +20,7 @@ const SEND = { topic: 'Start topic', reply: 'Reply', message: 'Send', edit: 'Sav
 /** Where you write, docked at the bottom: it stays while you look something up in another topic. */
 @Component({
   selector: 'ox-forum-composer',
-  imports: [Button, Dialog, FormsModule, InputText, OxItemPicker, OxRichText, OxRichTextToolbar, Popover],
+  imports: [Button, Dialog, FormsModule, InputText, OxFileTarget, OxFocusBack, OxItemPicker, OxRichText, OxRichTextToolbar, Popover],
   host: { '[class.full]': "drafts.size() === 'full'", '[class.small]': "drafts.size() === 'small'", role: 'region', 'aria-label': 'Write', '(keydown.escape)': 'leave($event)' },
   template: `
     @let own = draft();
@@ -50,16 +52,15 @@ const SEND = { topic: 'Start topic', reply: 'Reply', message: 'Send', edit: 'Sav
       <ox-rich-text #field class="field" [ngModel]="own.html" (onChange)="drafts.update({ html: $event.value })" ariaLabel="Text" [placeholder]="own.kind === 'topic' ? 'What do you want to know, and what did you try?' : 'Write your answer'" [triggers]="triggers" (onFiles)="add($event)" (onSubmit)="send()">
         <ox-rich-text-toolbar [tools]="tools" />
       </ox-rich-text>
-      <footer>
+      <footer oxFileTarget #pictures="oxFileTarget" accept="image/*" multiple (onFiles)="add($event)">
         <p-button [label]="labels[own.kind]" [disabled]="!!missing()" (onClick)="send()" />
-        <p-button severity="secondary" [text]="true" [rounded]="true" icon="pi pi-image" ariaLabel="Add a picture" (onClick)="file.click()" />
+        <p-button severity="secondary" [text]="true" [rounded]="true" icon="pi pi-image" ariaLabel="Add a picture" (onClick)="pictures.choose()" />
         <p-button severity="secondary" [text]="true" [rounded]="true" icon="pi pi-face-smile" ariaLabel="Add an emoji" (onClick)="faces.toggle($event)" />
-        <input #file type="file" accept="image/*" multiple hidden (change)="add($any(file.files)); file.value = ''" />
         <p-popover #faces><div class="faces">@for (own of emoji; track own.label) { <button type="button" [attr.aria-label]="own.label" [title]="own.label" (click)="field.insert(own.value); faces.hide()">{{ own.value }}</button> }</div></p-popover>
         <span class="state" role="status">{{ tried() && missing() ? missing() : drafts.written(own) ? 'Saved as a draft' : '' }}</span>
       </footer>
     }
-    <p-dialog [(visible)]="asking" [modal]="true" [draggable]="false" [resizable]="false" header="Keep what you wrote?" [style]="{ width: '26rem' }" [breakpoints]="{ '40rem': 'calc(100vw - 2rem)' }">
+    <p-dialog closeAriaLabel="Close" [(visible)]="asking" [modal]="true" [draggable]="false" [resizable]="false" header="Keep what you wrote?" [style]="{ width: '26rem' }" [breakpoints]="{ '40rem': 'calc(100vw - 2rem)' }">
       <p class="ask">You find it back under Drafts, with the title and the text.</p>
       <ng-template #footer>
         <p-button severity="danger" [text]="true" label="Throw away" (onClick)="asking.set(false); drafts.drop(own.id)" />
@@ -168,8 +169,8 @@ export class Composer {
     if (!this.asking()) (this.host.parentElement?.querySelector('main') as HTMLElement | null)?.focus();
   }
 
-  protected add(files: Iterable<File> | null): void {
-    for (const file of files ?? []) {
+  protected add(files: readonly File[]): void {
+    for (const file of files) {
       if (!file.type.startsWith('image/')) continue;
       const reader = new FileReader();
       reader.onload = () => this.field()?.insertImage(String(reader.result), file.name.replace(/\.\w+$/, ''));

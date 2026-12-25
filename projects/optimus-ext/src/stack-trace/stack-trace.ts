@@ -239,11 +239,11 @@ export class OxStackTrace extends BaseComponent<StackTracePassThrough> {
   protected readonly groups = computed(() => groupFrames(this.parsed().frames));
   protected readonly libraryCount = computed(() => this.parsed().frames.filter((frame) => !frame.app && !frame.separator).length);
   protected readonly copied = signal<'copied' | 'failed' | null>(null);
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer()));
   }
 
   protected viewOf(frame: StackFrame): StackFrameView {
@@ -274,8 +274,8 @@ export class OxStackTrace extends BaseComponent<StackTracePassThrough> {
     }
     this.copied.set(ok ? 'copied' : 'failed');
     this.onCopy.emit({ text, copied: ok });
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.copied.set(null), SHOW_MS);
+    clearTimeout(this.timer());
+    this.timer.set(setTimeout(() => this.copied.set(null), SHOW_MS));
   }
 
   /** The `pt` of a child component: yours under `name`, on its root. */

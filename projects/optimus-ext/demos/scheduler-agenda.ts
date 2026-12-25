@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { OxSchedulerEvent, type SchedulerCalendar, type SchedulerEvent, type SchedulerResource, dayList, viewRange } from 'optimus-ext/scheduler';
 import { OxSchedulerAgenda } from 'optimus-ext/scheduler-agenda';
 
@@ -53,19 +53,19 @@ export class SchedulerAgendaBasicDemo {
   selector: 'ox-demo-scheduler-agenda-links',
   imports: [OxSchedulerAgenda],
   template: `
-    <ox-scheduler-agenda [days]="days" [events]="events" [calendars]="calendars" today="2026-10-14" [eventHref]="href" [openId]="opened" (onEventClick)="open($event.originalEvent, $event.event.id)" style="height: 22rem" />
-    <p>Open: {{ opened ?? 'none' }}</p>
+    <ox-scheduler-agenda [days]="days" [events]="events" [calendars]="calendars" today="2026-10-14" [eventHref]="href" [openId]="opened()" (onEventClick)="open($event.originalEvent, $event.event.id)" style="height: 22rem" />
+    <p>Open: {{ opened() ?? 'none' }}</p>
   `,
 })
 export class SchedulerAgendaLinksDemo {
   readonly days = DAYS;
   readonly events = EVENTS;
   readonly calendars = CALENDARS;
-  opened: string | null = '2';
+  readonly opened = signal<string | null>('2');
   readonly href = (event: SchedulerEvent): string => `#/events/${event.id}`;
   open(click: Event, id: string): void {
     click.preventDefault();
-    this.opened = id;
+    this.opened.set(id);
   }
 }
 

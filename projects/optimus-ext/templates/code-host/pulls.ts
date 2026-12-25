@@ -22,7 +22,7 @@ export class Pulls {
   private readonly topics = inject(Topics);
   /** The files you ticked off, per pull request. */
   readonly viewed = signal<ReadonlyMap<number, readonly string[]>>(new Map());
-  private made = 0;
+  private readonly made = signal(0);
 
   private pull(number: number): Pull {
     return this.topics.get(number) as Pull;
@@ -110,7 +110,7 @@ export class Pulls {
   }
   thread(number: number, path: string, anchor: Anchor, html: string, pending: boolean, suggestion?: string): void {
     const { change } = this.pull(number);
-    this.patch(number, { threads: [...change.threads, { ...anchor, id: `own${++this.made}`, path, resolved: false, pending, remarks: [this.remark(html, suggestion)] }] });
+    this.patch(number, { threads: [...change.threads, { ...anchor, id: `own${this.next()}`, path, resolved: false, pending, remarks: [this.remark(html, suggestion)] }] });
   }
   reply(number: number, id: string, html: string): void {
     this.touch(number, id, (thread) => ({ remarks: [...thread.remarks, this.remark(html)] }));
@@ -146,7 +146,7 @@ export class Pulls {
     this.patch(number, { threads: this.pull(number).change.threads.map((thread) => (thread.id === id ? { ...thread, ...patch(thread) } : thread)) });
   }
   private remark(html: string, suggestion?: string): Remark {
-    return { id: `own${++this.made}`, author: ME, at: new Date().toISOString(), html, suggestion };
+    return { id: `own${this.next()}`, author: ME, at: new Date().toISOString(), html, suggestion };
   }
 
   // The branches
@@ -212,5 +212,10 @@ export class Pulls {
     this.code.createBranch(branch, change.into);
     this.code.commit(branch, { message: `Revert “${title}”`, changes, cause: 'pull request' });
     return this.create(branch, change.into, `Revert “${title}”`, `<p>Takes back #${number}.</p>`, { draft: false, reviewers: [] });
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

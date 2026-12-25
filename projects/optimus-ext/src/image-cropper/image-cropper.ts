@@ -136,7 +136,7 @@ export class OxImageCropper extends BaseComponent<ImageCropperPassThrough> {
 
   /** The window's centre in the picture's own pixels. */
   private readonly centre = signal({ x: 0, y: 0 });
-  private drag: { id: number; x: number; y: number } | null = null;
+  private readonly drag = signal<{ id: number; x: number; y: number } | null>(null);
 
   private readonly ratio = computed(() => (this.shape() === 'circle' || !(this.aspect() > 0) ? 1 : this.aspect()));
   protected readonly viewWidth = computed(() => (this.ratio() >= 1 ? this.viewSize() : this.viewSize() * this.ratio()));
@@ -188,17 +188,18 @@ export class OxImageCropper extends BaseComponent<ImageCropperPassThrough> {
   protected down(event: PointerEvent): void {
     if (event.button !== 0) return;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    this.drag.set({ id: event.pointerId, x: event.clientX, y: event.clientY });
   }
 
   protected move(event: PointerEvent): void {
-    if (!this.drag || this.drag.id !== event.pointerId) return;
-    this.panBy(event.clientX - this.drag.x, event.clientY - this.drag.y);
-    this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    const drag = this.drag();
+    if (!drag || drag.id !== event.pointerId) return;
+    this.panBy(event.clientX - drag.x, event.clientY - drag.y);
+    this.drag.set({ id: event.pointerId, x: event.clientX, y: event.clientY });
   }
 
   protected up(event: PointerEvent): void {
-    if (this.drag?.id === event.pointerId) this.drag = null;
+    if (this.drag()?.id === event.pointerId) this.drag.set(null);
   }
 
   protected wheel(event: WheelEvent): void {

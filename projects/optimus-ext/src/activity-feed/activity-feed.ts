@@ -1,14 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Directive, InjectionToken, TemplateRef, ViewEncapsulation, computed, contentChild, effect, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { OxEmptyState } from 'optimus-ext/empty-state';
-import { OxNameColor } from 'optimus-ext/name-color';
 import { map } from 'rxjs';
-import { type OxActivityItem, type OxActivityView, activityGroups, activityInitials } from './activity-feed-model';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
+import { type OxActivityItem, type OxActivityView, activityGroups } from './activity-feed-model';
 import { ActivityFeedStyle } from './activity-feed-style';
 
 /** Attributes for each element, through `pt`, as every Optimus component takes them. */
@@ -88,7 +87,7 @@ const ACTIVITY_FEED_INSTANCE = new InjectionToken<OxActivityFeed>('ACTIVITY_FEED
  */
 @Component({
   selector: 'ox-activity-feed',
-  imports: [Bind, Avatar, NgTemplateOutlet, OxEmptyState, OxNameColor, Tooltip],
+  imports: [Bind, NgTemplateOutlet, OxEmptyState, OxPersonAvatar, Tooltip],
   template: `
     @if (loading()) {
       <ox-empty-state kind="loading" [lines]="3" [compact]="true" />
@@ -108,7 +107,7 @@ const ACTIVITY_FEED_INSTANCE = new InjectionToken<OxActivityFeed>('ACTIVITY_FEED
                 } @else if (ownAvatar(); as own) {
                   <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: view }" />
                 } @else {
-                  <p-avatar [styleClass]="cx('avatar')" [pt]="{ root: ptm('avatar') }" shape="circle" [image]="view.item.actor.image ?? undefined" [label]="view.item.actor.image ? undefined : initials(view.item.actor.name)" [oxNameColor]="view.item.actor.image ? null : view.item.actor.name" [ariaLabel]="view.item.actor.name" role="img" />
+                  <ox-person-avatar decorative [class]="cx('avatar')" [pBind]="ptm('avatar')" [name]="view.item.actor.name" [image]="view.item.actor.image" />
                 }
                 <div [class]="cx('text')" [pBind]="ptm('text')">
                   @if (ownLine(); as own) {
@@ -200,10 +199,6 @@ export class OxActivityFeed extends BaseComponent<ActivityFeedPassThrough> {
       const timer = setInterval(() => this.tick.update((value) => value + 1), 60_000);
       onCleanup(() => clearInterval(timer));
     });
-  }
-
-  protected initials(name: string): string {
-    return activityInitials(name);
   }
 
   protected follow(event: MouseEvent, view: OxActivityView, target: 'actor' | 'entity', href: string): void {

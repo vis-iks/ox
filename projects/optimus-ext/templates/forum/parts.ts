@@ -1,11 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { OxHoverCard } from 'optimus-ext/hover-card';
 import { OxItemPicker, type PickerItem } from 'optimus-ext/item-picker';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Drafts } from './drafts';
-import { type Level, type NoticeKind, shortAge, spoken } from './model';
+import { type Level, type NoticeKind, spoken } from './model';
 import { ME, personOf } from './people';
 import { Forum } from './store';
 
@@ -26,34 +26,21 @@ export const NOTICES: Readonly<Record<NoticeKind, { readonly icon: string; reado
   reminder: { icon: 'pi pi-clock', text: 'asks for your attention', label: 'Reminder' },
 };
 
-/** How long ago, with the whole date when you rest on it. */
-@Component({
-  selector: 'ox-forum-ago',
-  template: `<time [attr.datetime]="iso()" [title]="whole()">{{ whole() && short() }}</time>`,
-  styles: `:host { white-space: nowrap; }`,
-})
-export class Ago {
-  readonly at = input.required<number>();
-  protected readonly iso = computed(() => new Date(this.at()).toISOString());
-  protected readonly whole = computed(() => new Date(this.at()).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }));
-  protected readonly short = computed(() => shortAge(this.at()));
-}
-
 /** What you see of somebody when you rest on their name. */
 @Component({
   selector: 'ox-forum-person-card',
-  imports: [Ago, Avatar, Button, OxNameColor],
+  imports: [Button, OxPersonAvatar, OxTimeAgo],
   template: `
     @let who = person();
     <div class="head">
-      <p-avatar shape="circle" size="large" [label]="who.name.charAt(0)" [oxNameColor]="who.name" aria-hidden="true" />
+      <ox-person-avatar decorative size="large" [name]="who.name" />
       <div><strong>{{ who.name }}</strong><span class="muted">&#64;{{ who.handle }}@if (who.title) {, {{ who.title }}}</span></div>
     </div>
     <p>{{ who.about }}</p>
     <dl>
       <div><dt>Posts</dt><dd>{{ stats().posts }}</dd></div>
       <div><dt>Likes</dt><dd>{{ stats().likes }}</dd></div>
-      <div><dt>Joined</dt><dd><ox-forum-ago [at]="since()" /></dd></div>
+      <div><dt>Joined</dt><dd><ox-time-ago [at]="since()" format="narrow" /></dd></div>
     </dl>
     <div class="acts">
       <p-button size="small" severity="secondary" label="Profile" (onClick)="forum.go({ page: 'user', name: who.name, tab: 'summary' })" />
@@ -88,10 +75,10 @@ export class PersonCard {
 /** Somebody's picture, with their card on hover. */
 @Component({
   selector: 'ox-forum-face',
-  imports: [Avatar, OxHoverCard, OxNameColor, PersonCard],
+  imports: [OxHoverCard, OxPersonAvatar, PersonCard],
   template: `
     <button type="button" [oxHoverCard]="card" [attr.aria-label]="name()" (click)="$event.stopPropagation(); forum.go({ page: 'user', name: name(), tab: 'summary' })">
-      <p-avatar shape="circle" [size]="size()" [label]="name().charAt(0)" [oxNameColor]="name()" aria-hidden="true" />
+      <ox-person-avatar decorative [size]="size()" [name]="name()" />
     </button>
     <ng-template #card><ox-forum-person-card [name]="name()" /></ng-template>
   `,

@@ -92,7 +92,10 @@ export class OxDocTabs extends BaseComponent {
       const content = this.tabList.content?.nativeElement;
       if (!content || typeof ResizeObserver === 'undefined') return;
       const measure = (): void => {
-        this.overflowing.set(content.scrollWidth > content.clientWidth + 1);
+        // The tabs themselves: `scrollWidth` also counts the ink bar, which is still where the open tab was.
+        const boxes = Array.from(this.host.querySelectorAll('[role="tab"]'), (tab) => tab.getBoundingClientRect());
+        const width = Math.max(...boxes.map(({ right }) => right)) - Math.min(...boxes.map(({ left }) => left));
+        this.overflowing.set(width > content.clientWidth + 1);
         this.tabList.updateInkBar();
       };
       const resize = new ResizeObserver(measure);
@@ -176,9 +179,9 @@ export class OxDocTab extends BaseComponent {
   private readonly closeText = computed(() => this.oxDocTabCloseText() ?? fill(this.texts().close, { label: this.oxDocTabLabel() ?? this.label() }));
   private readonly unsavedText = computed(() => this.oxDocTabUnsavedText() ?? this.texts().unsaved);
 
-  private dot: HTMLElement | null = null;
-  private word: HTMLElement | null = null;
-  private button: HTMLElement | null = null;
+  private readonly dot = signal<HTMLElement | null>(null);
+  private readonly word = signal<HTMLElement | null>(null);
+  private readonly button = signal<HTMLElement | null>(null);
 
   constructor() {
     super();
@@ -190,14 +193,15 @@ export class OxDocTab extends BaseComponent {
       const close = this.closeText();
       const panel = this.oxDocTabPanelId();
       this.readLabel();
-      if (this.dot) this.dot.hidden = !dirty;
-      if (this.word) {
-        this.word.hidden = !dirty;
-        this.word.textContent = unsaved;
+      const [dot, word, button] = [this.dot(), this.word(), this.button()];
+      if (dot) dot.hidden = !dirty;
+      if (word) {
+        word.hidden = !dirty;
+        word.textContent = unsaved;
       }
-      if (this.button) {
-        this.button.hidden = !closable;
-        this.button.title = close;
+      if (button) {
+        button.hidden = !closable;
+        button.title = close;
       }
       if (panel) this.renderer.setAttribute(this.host, 'aria-controls', panel);
     });
@@ -223,29 +227,32 @@ export class OxDocTab extends BaseComponent {
       this.renderer.appendChild(this.host, el);
       return el;
     };
-    this.dot = create('span', 'dirty');
-    this.renderer.setAttribute(this.dot, 'aria-hidden', 'true');
-    this.word = this.renderer.createElement('span') as HTMLElement;
-    this.renderer.addClass(this.word, 'p-hidden-accessible');
-    this.renderer.appendChild(this.host, this.word);
-    this.button = create('button', 'close');
-    this.renderer.setAttribute(this.button, 'type', 'button');
-    this.renderer.setAttribute(this.button, 'tabindex', '-1');
-    this.renderer.setAttribute(this.button, 'aria-hidden', 'true');
-    this.button.textContent = '✕';
-    this.renderer.listen(this.button, 'click', (event: Event) => {
+    const dot = create('span', 'dirty');
+    this.dot.set(dot);
+    this.renderer.setAttribute(dot, 'aria-hidden', 'true');
+    const word = this.renderer.createElement('span') as HTMLElement;
+    this.word.set(word);
+    this.renderer.addClass(word, 'p-hidden-accessible');
+    this.renderer.appendChild(this.host, word);
+    const button = create('button', 'close');
+    this.button.set(button);
+    this.renderer.setAttribute(button, 'type', 'button');
+    this.renderer.setAttribute(button, 'tabindex', '-1');
+    this.renderer.setAttribute(button, 'aria-hidden', 'true');
+    button.textContent = '✕';
+    this.renderer.listen(button, 'click', (event: Event) => {
       event.stopPropagation();
       this.onClose.emit();
     });
     // A press on the button must not start a drag or open the tab.
-    this.renderer.listen(this.button, 'pointerdown', (event: Event) => event.stopPropagation());
-    this.renderer.listen(this.button, 'mousedown', (event: Event) => event.stopPropagation());
+    this.renderer.listen(button, 'pointerdown', (event: Event) => event.stopPropagation());
+    this.renderer.listen(button, 'mousedown', (event: Event) => event.stopPropagation());
     this.readLabel();
   }
 
   /** The tab's own text: what is in it that this directive did not add. */
   private readLabel(): void {
-    const own = [this.dot, this.word, this.button];
+    const own = [this.dot(), this.word(), this.button()];
     const text = Array.from(this.host.childNodes)
       .filter((node) => !own.includes(node as HTMLElement))
       .map((node) => node.textContent ?? '')

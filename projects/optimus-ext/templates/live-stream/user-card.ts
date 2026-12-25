@@ -1,6 +1,7 @@
-import { Component, computed, effect, inject, untracked, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, untracked, viewChild } from '@angular/core';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { Chat } from './chat';
 import { ChatText } from './chat-text';
 import { Menus } from './menus';
@@ -12,7 +13,7 @@ import { Whispers } from './whispers';
 /** Who somebody in the chat is, beside the name you pressed: what they said, and what you can do. */
 @Component({
   selector: 'ox-live-stream-person',
-  imports: [ButtonModule, ChatText, Face, Popover, Tool],
+  imports: [ButtonModule, ChatText, Face, OxFocusBack, Popover, Tool],
   template: `
     <p-popover #panel [ariaLabel]="'About ' + name()" (onHide)="hidden()">
       <div class="card">
@@ -77,11 +78,7 @@ export class UserCard {
   protected readonly never = Infinity;
   protected readonly time = timeOf;
   protected readonly subscriber = BADGES.subscriber;
-  private last = ME;
-  protected readonly name = computed(() => {
-    this.last = this.view.person()?.name ?? this.last;
-    return this.last;
-  });
+  protected readonly name = linkedSignal<string | undefined, string>({ source: () => this.view.person()?.name, computation: (name, last) => name ?? last?.value ?? ME });
   protected readonly voice = computed(() => this.chat.voice(this.name()));
   protected readonly badges = computed(() => this.voice().badges.map((badge) => BADGES[badge]));
   protected readonly lines = computed(() => this.chat.linesOf(this.name()).slice(-20).reverse());

@@ -23,7 +23,7 @@ export interface CommitChoice {
   selector: 'ox-code-host-commit-dialog',
   imports: [Button, Dialog, FormsModule, InputText, RadioButton, Textarea],
   template: `
-    <p-dialog header="Commit changes" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [style]="{ width: 'min(32rem, calc(100vw - 2rem))' }" [visible]="visible()" (visibleChange)="visible.set($event)">
+    <p-dialog closeAriaLabel="Close" header="Commit changes" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [style]="{ width: 'min(32rem, calc(100vw - 2rem))' }" [visible]="visible()" (visibleChange)="visible.set($event)">
       <form class="stack" (ngSubmit)="send()">
         <div class="field"><label for="commit-message">What changed</label><input pInputText id="commit-message" name="message" autocomplete="off" [ngModel]="message()" (ngModelChange)="message.set($event)" autofocus /></div>
         <div class="field"><label for="commit-body">Why (optional)</label><textarea pTextarea id="commit-body" name="body" rows="3" [ngModel]="body()" (ngModelChange)="body.set($event)"></textarea></div>

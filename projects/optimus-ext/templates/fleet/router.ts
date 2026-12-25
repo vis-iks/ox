@@ -18,16 +18,6 @@ export interface Way {
   /** The street most of it goes along. */
   readonly via: string;
 }
-/** Something to do on the way: a turn, a stop to get out at. */
-export interface Turn {
-  readonly text: string;
-  readonly icon: string;
-  readonly metres: number;
-  readonly seconds: number;
-  readonly position: LngLat;
-  /** The part of the way until the next one. */
-  readonly path: readonly LngLat[];
-}
 export interface Wishes {
   /** Stay off the main roads. */
   readonly quiet?: boolean;
@@ -156,30 +146,4 @@ export function findWays(stops: readonly LngLat[], travel: Travel, wishes: Wishe
     if (!known && (!found.length || way.seconds < found[0].seconds * 1.7)) found.push(way);
   }
   return found.sort((a, b) => a.seconds - b.seconds);
-}
-
-/** The way as a person says it: where to turn, and into which street. */
-export function turnsOf(way: Way, goal: string): readonly Turn[] {
-  const angle = (a: Leg, b: Leg): number => ((initialBearing(b.path[0], b.path[1]) - initialBearing(a.path.at(-2)!, a.path.at(-1)!) + 540) % 360) - 180;
-  // A few metres of another street, straight on, is nothing to say.
-  const legs = way.legs.reduce<Leg[]>((all, leg) => {
-    const last = all.at(-1);
-    if (!last || leg.metres > 70 || Math.abs(angle(last, leg)) > 35) return [...all, leg];
-    return [...all.slice(0, -1), { ...last, path: [...last.path, ...leg.path.slice(1)], metres: last.metres + leg.metres, seconds: last.seconds + leg.seconds }];
-  }, []);
-  const steps = legs.map((leg, index) => {
-    const before = legs[index - 1];
-    const heading = initialBearing(leg.path[0], leg.path[1]);
-    const turn = before ? angle(before, leg) : 0;
-    const compass = ['north', 'east', 'south', 'west'][Math.round(heading / 90) % 4];
-    const [text, icon] = !before
-      ? [`Head ${compass} on ${leg.street}`, 'pi pi-arrow-up']
-      : Math.abs(turn) < 35
-        ? [`Go straight on to ${leg.street}`, 'pi pi-arrow-up']
-        : Math.abs(turn) > 160
-          ? [`Turn around on ${leg.street}`, 'pi pi-undo']
-          : [`Turn ${turn < 0 ? 'left' : 'right'} into ${leg.street}`, turn < 0 ? 'pi pi-arrow-left' : 'pi pi-arrow-right'];
-    return { text, icon, metres: leg.metres, seconds: leg.seconds, position: leg.path[0], path: leg.path };
-  });
-  return [...steps, { text: `You are at ${goal}`, icon: 'pi pi-map-marker', metres: 0, seconds: 0, position: way.path.at(-1)!, path: [] }];
 }

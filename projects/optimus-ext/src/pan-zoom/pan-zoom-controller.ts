@@ -1,4 +1,4 @@
-import { DestroyRef, type TemplateRef, computed, signal } from '@angular/core';
+import { DestroyRef, type TemplateRef, computed, signal, type WritableSignal, untracked } from '@angular/core';
 import {
   type Bounds,
   DEFAULT_ZOOM_LIMITS,
@@ -47,11 +47,13 @@ export class PanZoomController {
     return `translate(${x}px, ${y}px) scale(${k})`;
   });
 
-  private content: Bounds | null = null;
-  private drag: { id: number; start: Point; origin: Viewport; moved: boolean } | null = null;
+  readonly limits: WritableSignal<ZoomLimits>;
+  readonly readableZoom: WritableSignal<number>;
+  private readonly content = signal<Bounds | null>(null);
+  private readonly drag = signal<{ id: number; start: Point; origin: Viewport; readonly moved: boolean } | null>(null);
   private readonly fingers = new Map<number, Point>();
-  private pinch: { from: readonly [Point, Point]; origin: Viewport } | null = null;
-  private observer: ResizeObserver | null = null;
+  private readonly pinch = signal<{ from: readonly [Point, Point]; origin: Viewport } | null>(null);
+  private readonly observer = signal<ResizeObserver | null>(null);
 
   /**
    * @param limits the zoom range of the buttons, wheel and Fit.
@@ -59,9 +61,12 @@ export class PanZoomController {
    *   graph in a small canvas starts readable at its beginning instead of as a speck.
    */
   constructor(
-    public limits: ZoomLimits = DEFAULT_ZOOM_LIMITS,
-    public readableZoom = 0.6,
-  ) {}
+    limits: ZoomLimits = DEFAULT_ZOOM_LIMITS,
+    readableZoom = 0.6,
+  ) {
+    this.limits = signal(limits);
+    this.readableZoom = signal(readableZoom);
+  }
 
   /** Put a template into the toolbar, after the zoom buttons; returns what removes it again. */
   addControl(template: TemplateRef<unknown>): () => void {
@@ -71,20 +76,22 @@ export class PanZoomController {
 
   /** Track `element`'s size; refits while untouched. Disconnects with `destroyRef`. */
   observe(element: HTMLElement, destroyRef: DestroyRef): void {
-    this.observer?.disconnect();
+    untracked(this.observer)?.disconnect();
     if (typeof ResizeObserver === 'undefined') return;
-    this.observer = new ResizeObserver(([entry]) => {
+    const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       this.size.set({ width, height });
-      if (!this.touched() && this.content) this.view.set(this.autoFit(this.content));
+      const content = this.content();
+      if (!this.touched() && content) this.view.set(this.autoFit(content));
     });
-    this.observer.observe(element);
-    destroyRef.onDestroy(() => this.observer?.disconnect());
+    this.observer.set(observer);
+    observer.observe(element);
+    destroyRef.onDestroy(() => this.observer()?.disconnect());
   }
 
   /** New content (a fresh layout): fit it unless the viewer has moved the view. */
   setContent(bounds: Bounds, refit = false): void {
-    this.content = bounds;
+    this.content.set(bounds);
     if (refit) this.touched.set(false);
     if (!this.touched()) this.view.set(this.autoFit(bounds));
   }
@@ -92,28 +99,29 @@ export class PanZoomController {
   /** Zoom by `factor` (2 doubles it) keeping the screen point `at` still; the surface's centre by default. */
   zoomBy(factor: number, at?: Point): void {
     const size = this.size();
-    this.move(zoomAt(this.view(), factor, at ?? { x: size.width / 2, y: size.height / 2 }, this.limits));
+    this.move(zoomAt(this.view(), factor, at ?? { x: size.width / 2, y: size.height / 2 }, this.limits()));
   }
 
   /** One step in, about the surface's centre. */
   zoomIn(): void {
-    this.move(zoomCentered(this.view(), ZOOM_STEP, this.size(), this.limits));
+    this.move(zoomCentered(this.view(), ZOOM_STEP, this.size(), this.limits()));
   }
 
   /** One step out, about the surface's centre. */
   zoomOut(): void {
-    this.move(zoomCentered(this.view(), 1 / ZOOM_STEP, this.size(), this.limits));
+    this.move(zoomCentered(this.view(), 1 / ZOOM_STEP, this.size(), this.limits()));
   }
 
   /** Fit all content and resume refitting on resize. */
   fit(): void {
     this.touched.set(false);
-    if (this.content) this.view.set(fitBounds(this.content, this.size(), 24, { min: this.limits.min, max: 1 }));
+    const content = this.content();
+    if (content) this.view.set(fitBounds(content, this.size(), 24, { min: this.limits().min, max: 1 }));
   }
 
   /** 100 %, centred on the content. */
   reset(): void {
-    const c = this.content;
+    const c = this.content();
     const centre = c ? { x: c.x + c.width / 2, y: c.y + c.height / 2 } : { x: 0, y: 0 };
     this.move(centerOn({ x: 0, y: 0, k: 1 }, centre, this.size()));
   }
@@ -133,7 +141,7 @@ export class PanZoomController {
   onWheel(event: WheelEvent, surface: HTMLElement): void {
     event.preventDefault();
     const box = surface.getBoundingClientRect();
-    this.move(zoomAt(this.view(), wheelFactor(event.deltaY), { x: event.clientX - box.left, y: event.clientY - box.top }, this.limits));
+    this.move(zoomAt(this.view(), wheelFactor(event.deltaY), { x: event.clientX - box.left, y: event.clientY - box.top }, this.limits()));
   }
 
   /** The screen point of a pointer event, relative to `surface`. */
@@ -155,35 +163,35 @@ export class PanZoomController {
       this.fingers.set(event.pointerId, surface ? this.pointOf(event, surface) : { x: event.clientX, y: event.clientY });
       if (this.fingers.size === 2) {
         const [a, b] = [...this.fingers.values()];
-        this.pinch = { from: [a, b], origin: this.view() };
-        this.drag = null;
+        this.pinch.set({ from: [a, b], origin: this.view() });
+        this.drag.set(null);
         this.panning.set(false);
         return;
       }
     }
     if (event.button !== 0) return;
-    this.drag = { id: event.pointerId, start: { x: event.clientX, y: event.clientY }, origin: this.view(), moved: false };
+    this.drag.set({ id: event.pointerId, start: { x: event.clientX, y: event.clientY }, origin: this.view(), moved: false });
   }
 
   /** Pan (one pointer past the drag threshold) or pinch (two fingers). */
   onPointerMove(event: PointerEvent, surface?: HTMLElement): void {
     if (this.fingers.has(event.pointerId)) {
       this.fingers.set(event.pointerId, surface ? this.pointOf(event, surface) : { x: event.clientX, y: event.clientY });
-      const pinch = this.pinch;
+      const pinch = this.pinch();
       if (pinch && this.fingers.size === 2) {
         const [a, b] = [...this.fingers.values()];
         this.panning.set(true);
-        this.move(pinchView(pinch.origin, pinch.from, [a, b], this.limits));
+        this.move(pinchView(pinch.origin, pinch.from, [a, b], this.limits()));
         return;
       }
     }
-    const drag = this.drag;
+    const drag = this.drag();
     if (!drag || drag.id !== event.pointerId) return;
     const dx = event.clientX - drag.start.x;
     const dy = event.clientY - drag.start.y;
     if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
     if (!drag.moved) {
-      drag.moved = true;
+      this.drag.set({ ...drag, moved: true });
       this.panning.set(true);
       (event.currentTarget as Element | null)?.setPointerCapture?.(event.pointerId);
     }
@@ -192,17 +200,17 @@ export class PanZoomController {
 
   /** End the gesture; true when it was a drag or a pinch (so the click that follows is not a selection). */
   onPointerUp(event: PointerEvent): boolean {
-    const pinched = this.pinch !== null && this.fingers.has(event.pointerId);
+    const pinched = this.pinch() !== null && this.fingers.has(event.pointerId);
     this.fingers.delete(event.pointerId);
     if (pinched) {
-      if (this.fingers.size < 2) this.pinch = null;
-      this.drag = null;
+      if (this.fingers.size < 2) this.pinch.set(null);
+      this.drag.set(null);
       this.panning.set(false);
       return true;
     }
-    const drag = this.drag;
+    const drag = this.drag();
     if (!drag || drag.id !== event.pointerId) return false;
-    this.drag = null;
+    this.drag.set(null);
     this.panning.set(false);
     return drag.moved;
   }
@@ -241,7 +249,7 @@ export class PanZoomController {
   }
 
   private autoFit(bounds: Bounds): Viewport {
-    return fitBounds(bounds, this.size(), 24, { min: Math.max(this.limits.min, this.readableZoom), max: 1 });
+    return fitBounds(bounds, this.size(), 24, { min: Math.max(this.limits().min, this.readableZoom()), max: 1 });
   }
 
   private move(view: Viewport): void {

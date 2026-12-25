@@ -20,7 +20,7 @@ export class Playback {
   readonly full = signal(false);
   readonly chat = signal(true);
   readonly sound = computed(() => (this.prefs.muted() ? 0 : this.prefs.volume()));
-  private stop: (() => void) | undefined;
+  private readonly stop = signal<(() => void) | undefined>(undefined);
 
   constructor() {
     this.timers.every(1000, () => {
@@ -31,7 +31,7 @@ export class Playback {
   /** Opens a stream at the moment itself. A channel that already plays goes on. */
   open(id: string): void {
     if (this.channelId() === id) return;
-    this.stop?.();
+    this.stop()?.();
     this.behind.set(0);
     this.theatre.set(false);
     this.channelId.set(this.channels.of(id).viewers ? id : null);
@@ -52,7 +52,7 @@ export class Playback {
   }
 
   close(): void {
-    this.stop?.();
+    this.stop()?.();
     this.channelId.set(null);
     this.playing.set(false);
     this.loading.set(false);
@@ -71,9 +71,9 @@ export class Playback {
 
   private wait(): void {
     this.loading.set(true);
-    this.stop = this.timers.after(700, () => {
+    this.stop.set(this.timers.after(700, () => {
       this.loading.set(false);
       this.playing.set(true);
-    });
+    }));
   }
 }

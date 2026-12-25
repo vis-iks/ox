@@ -1,3 +1,5 @@
+import { timeAgo } from 'optimus-ext/time-ago';
+
 /** The tones of a notification, Optimus's severities that make sense for one. */
 export type NotificationSeverity = 'info' | 'success' | 'warn' | 'danger' | 'secondary';
 
@@ -83,35 +85,12 @@ export function sortNotifications(items: readonly NotificationItem[]): readonly 
     .map(({ item }) => item);
 }
 
-const formats = new Map<string, Intl.RelativeTimeFormat>();
-
-const STEPS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
-  ['second', 60],
-  ['minute', 60],
-  ['hour', 24],
-  ['day', 7],
-  ['week', 4.35],
-  ['month', 12],
-  ['year', Number.POSITIVE_INFINITY],
-];
-
 /**
  * `5 min ago`, `in 2 hr`, `yesterday`: how long before or after `now` the instant `at` is, in the
- * largest unit that fits, in `locale`. Under 45 seconds reads as *now*.
+ * largest unit that fits, in `locale`. Under 45 seconds reads as *now*. A day begins at midnight in `timeZone`.
  */
-export function formatRelativeTime(at: number, now: number, locale: string): string {
-  let format = formats.get(locale);
-  if (!format) {
-    format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
-    formats.set(locale, format);
-  }
-  let value = (at - now) / 1000;
-  if (Math.abs(value) < 45) return format.format(0, 'second');
-  for (const [unit, size] of STEPS) {
-    if (Math.abs(value) < size) return format.format(Math.round(value), unit);
-    value /= size;
-  }
-  return format.format(Math.round(value), 'year');
+export function formatRelativeTime(at: number, now: number, locale: string, timeZone?: string): string {
+  return timeAgo(at, now, { locale, format: 'short', timeZone });
 }
 
 /** How many of the items are unread. */

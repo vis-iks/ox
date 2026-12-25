@@ -41,7 +41,7 @@ export class ShortcutsBasicDemo {
 More than twelve keys get sections, columns and a search by name or key; `actions` add help entries above them and turn the button into a help button.
 
 ```typescript
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { OxShortcuts, type Shortcut, type ShortcutsAction } from 'optimus-ext/shortcuts';
 
 const GROUPED: readonly Shortcut[] = [
@@ -62,14 +62,14 @@ const ACTIONS: readonly ShortcutsAction[] = [{ id: 'tour', icon: 'pi pi-compass'
   selector: 'ox-demo-shortcuts-long',
   imports: [OxShortcuts],
   template: `
-    <ox-shortcuts [shortcuts]="shortcuts" [actions]="actions" (onAction)="last = $event" />
-    <p>Picked: {{ last ?? 'nothing yet' }}</p>
+    <ox-shortcuts [shortcuts]="shortcuts" [actions]="actions" (onAction)="last.set($event)" />
+    <p>Picked: {{ last() ?? 'nothing yet' }}</p>
   `,
 })
 export class ShortcutsLongDemo {
   readonly shortcuts = GROUPED;
   readonly actions = ACTIONS;
-  last: string | null = null;
+  readonly last = signal<string | null>(null);
 }
 ```
 

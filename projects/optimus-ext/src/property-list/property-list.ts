@@ -239,7 +239,7 @@ export class OxPropertyList extends BaseComponent<PropertyListPassThrough> {
   protected readonly expanded = signal(false);
   protected readonly copiedKey = signal<string | null>(null);
   protected readonly hasMore = computed(() => this.sections().some((section) => section.items.some((item) => item.more)));
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   protected readonly texts = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
   protected readonly copyPt = computed(() => ({ root: { ...this.ptm('copy') } }));
@@ -277,8 +277,8 @@ export class OxPropertyList extends BaseComponent<PropertyListPassThrough> {
     this.onCopy.emit({ label, text, ok });
     if (!ok) return;
     this.copiedKey.set(key);
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.copiedKey.set(null), 1500);
+    clearTimeout(this.timer());
+    this.timer.set(setTimeout(() => this.copiedKey.set(null), 1500));
   }
 
   /** The texts from Optimus's translation, English where a key is missing. */

@@ -3,7 +3,7 @@ import { appConfig } from './app.config';
 import { FramePage } from './frame-page';
 import { RECIPES } from './recipes';
 
-const MAPS = ['map-app', 'explore', 'fleet', 'ride'];
+const MAPS = ['map-app', 'explore', 'fleet', 'ride', 'trips'];
 const files = Object.keys(import.meta.glob('../../../optimus-ext/templates/**/*.ts')).map((path) => path.split('/templates/')[1].replace(/\.ts$/, ''));
 
 describe('the recipes', () => {

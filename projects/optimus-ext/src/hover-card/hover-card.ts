@@ -55,9 +55,9 @@ export class OxHoverCard extends BaseComponent {
   private readonly overlay = inject(Overlay);
   private readonly container = inject(ViewContainerRef);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
-  private ref: OverlayRef | null = null;
-  private closing = false;
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly ref = signal<OverlayRef | null>(null);
+  private readonly closing = signal(false);
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   constructor() {
     super();
@@ -65,26 +65,27 @@ export class OxHoverCard extends BaseComponent {
       if (!this.oxHoverCard()) untracked(() => this.hide());
     });
     inject(DestroyRef).onDestroy(() => {
-      this.closing = true;
+      this.closing.set(true);
       this.hide();
     });
   }
 
   /** Opens the card now, at its own element or at another one (a link in a text of somebody else). */
   show(at: Element = this.element.nativeElement): void {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     const template = this.oxHoverCard();
     if (!template || this.shown()) return;
-    this.ref = this.create(at);
-    this.ref.attach(new TemplatePortal(template, this.container));
+    const ref = this.create(at);
+    this.ref.set(ref);
+    ref.attach(new TemplatePortal(template, this.container));
     this.shown.set(true);
     this.onShow.emit();
   }
 
   /** Closes the card now. */
   hide(): void {
-    clearTimeout(this.timer);
-    this.ref?.detach();
+    clearTimeout(this.timer());
+    this.ref()?.detach();
   }
 
   protected enter(event: PointerEvent): void {
@@ -103,8 +104,8 @@ export class OxHoverCard extends BaseComponent {
   }
 
   protected later(open: boolean): void {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => (open ? this.show() : this.hide()), open ? this.oxHoverCardDelay() : this.oxHoverCardCloseDelay());
+    clearTimeout(this.timer());
+    this.timer.set(setTimeout(() => (open ? this.show() : this.hide()), open ? this.oxHoverCardDelay() : this.oxHoverCardCloseDelay()));
   }
 
   private create(at: Element): OverlayRef {
@@ -116,15 +117,15 @@ export class OxHoverCard extends BaseComponent {
     });
     const card = ref.overlayElement;
     card.id = this.cardId;
-    card.addEventListener('pointerenter', () => clearTimeout(this.timer));
+    card.addEventListener('pointerenter', () => clearTimeout(this.timer()));
     card.addEventListener('pointerleave', () => this.later(false));
     ref.keydownEvents().subscribe((event) => event.key === 'Escape' && this.escape(event));
     ref.detachments().subscribe(() => {
-      if (this.ref !== ref) return;
-      this.ref = null;
+      if (this.ref() !== ref) return;
+      this.ref.set(null);
       ref.dispose();
       this.shown.set(false);
-      if (!this.closing) this.onHide.emit();
+      if (!this.closing()) this.onHide.emit();
     });
     return ref;
   }

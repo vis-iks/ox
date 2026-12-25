@@ -16,7 +16,7 @@ import { Rides } from './rides';
   selector: 'ox-ride-safety',
   imports: [Button, Checkbox, Dialog, FormsModule, OxCopyField, ToggleSwitch],
   template: `
-    <p-dialog header="Safety" modal dismissableMask [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="open()" (visibleChange)="open.set($event)" (onHide)="sure.set(false)">
+    <p-dialog closeAriaLabel="Close" header="Safety" modal dismissableMask [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="open()" (visibleChange)="open.set($event)" (onHide)="sure.set(false)">
       @if (rides.live(); as ride) {
         <div class="body">
           @if (ride.driver; as driver) {

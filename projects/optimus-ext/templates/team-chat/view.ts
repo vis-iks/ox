@@ -1,17 +1,13 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { MenuItem } from '@openng/optimus-ui/api';
 import { EMPTY_QUERY, type Query } from 'optimus-ext/query';
+import type { SnackbarMessage } from 'optimus-ext/snackbar';
 import { Messages, type Found, gist } from './messages';
 import { type Dialog, type Panel, namesMe } from './model';
 import { Places } from './places';
 import { Prefs } from './prefs';
-import { Timers } from './timers';
 
 /** A line at the bottom, with one thing to do about it. */
-export interface Notice {
-  readonly text: string;
-  readonly action?: { readonly label: string; readonly run: () => void };
-}
 /** Where a menu or card opens: where the pointer was, or under the button. */
 export type Anchor = MouseEvent | HTMLElement;
 
@@ -22,7 +18,6 @@ const wide = (): boolean => typeof matchMedia !== 'function' || matchMedia('(min
 export class View {
   private readonly places = inject(Places);
   private readonly messages = inject(Messages);
-  private readonly timers = inject(Timers);
   private readonly prefs = inject(Prefs);
 
   /** Which part a narrow window shows. */
@@ -31,7 +26,7 @@ export class View {
   readonly dialog = signal<Dialog | null>(null);
   readonly switcher = signal(false);
   readonly query = signal<Query>(EMPTY_QUERY);
-  readonly notice = signal<Notice | null>(null);
+  readonly notice = signal<SnackbarMessage | null>(null);
   /** The message to bring into view. */
   readonly spot = signal<{ readonly id: string; readonly at: number } | null>(null);
   readonly answerSpot = signal<{ readonly id: string; readonly at: number } | null>(null);
@@ -43,9 +38,8 @@ export class View {
     const panel = this.panel();
     return panel?.kind === 'thread' ? panel.id : null;
   });
-  private members = wide();
-  private jumps = 0;
-  private hide: (() => void) | undefined;
+  private readonly members = signal(wide());
+  private readonly jumps = signal(0);
 
   constructor() {
     // Somebody named you, or wrote to you, in a channel that is not open.
@@ -75,10 +69,10 @@ export class View {
   jump({ roomId, message, rootId }: Found): void {
     if (roomId !== this.places.roomId()) this.messages.open(roomId);
     this.pane.set('main');
-    this.spot.set({ id: rootId ?? message.id, at: ++this.jumps });
+    this.spot.set({ id: rootId ?? message.id, at: this.next() });
     if (rootId) {
       this.panel.set({ kind: 'thread', id: rootId });
-      this.answerSpot.set({ id: message.id, at: ++this.jumps });
+      this.answerSpot.set({ id: message.id, at: this.next() });
     } else if (!wide()) this.panel.set(null);
   }
 
@@ -89,19 +83,17 @@ export class View {
 
   toggle(kind: 'members' | 'pins' | 'threads' | 'search' | 'inbox'): void {
     const open = this.panel()?.kind === kind;
-    if (kind === 'members') this.members = !open;
-    this.panel.set(open ? (kind === 'members' || !this.members ? null : { kind: 'members' }) : { kind });
+    if (kind === 'members') this.members.set(!open);
+    this.panel.set(open ? (kind === 'members' || !this.members() ? null : { kind: 'members' }) : { kind });
   }
 
   /** Closes the panel; the members come back when they were there. */
   close(): void {
-    this.panel.set(this.members ? { kind: 'members' } : null);
+    this.panel.set(this.members() ? { kind: 'members' } : null);
   }
 
-  say(text: string, action?: Notice['action']): void {
-    this.hide?.();
+  say(text: string, action?: SnackbarMessage['action']): void {
     this.notice.set({ text, action });
-    this.hide = this.timers.after(action ? 7000 : 3500, () => this.notice.set(null));
   }
 
   undo(text: string, run: () => void): void {
@@ -125,5 +117,10 @@ export class View {
     if (wanted === 'mentions' && room?.kind !== 'person' && !namesMe(message)) return;
     const { name } = this.places.person(message.authorId);
     this.say(`${name}${room?.kind === 'person' ? '' : ` in ${this.places.nameOf(roomId)}`}: ${gist(message)}`, { label: 'Open', run: () => this.jump(found) });
+  }
+
+  private next(): number {
+    this.jumps.update((own) => own + 1);
+    return this.jumps();
   }
 }

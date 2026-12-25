@@ -23,13 +23,14 @@ const ITEMS: readonly ChecklistItem[] = [
 /** The demos' list: the page applies what the checklist reports. */
 abstract class ChecklistDemoBase {
   readonly items = signal<readonly ChecklistItem[]>(ITEMS);
-  private seq = 0;
+  private readonly seq = signal(0);
 
   toggle(change: ChecklistToggle): void {
     this.items.update((list) => list.map((item) => (item.id === change.id ? { ...item, done: change.done } : item)));
   }
   add(add: ChecklistAdd): void {
-    this.items.update((list) => [...list, { id: `new-${this.seq++}`, text: add.text, done: false, parentId: add.parentId }]);
+    this.seq.update((own) => own + 1);
+    this.items.update((list) => [...list, { id: `new-${this.seq()}`, text: add.text, done: false, parentId: add.parentId }]);
   }
   remove(id: string): void {
     this.items.update((list) => list.filter((item) => item.id !== id && item.parentId !== id));

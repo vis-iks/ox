@@ -130,6 +130,18 @@ describe('OxCommandPalette', () => {
     expect(root.querySelector('[role="dialog"]')).toBeNull();
   });
 
+  it('opens empty again after it was closed', async () => {
+    const { fixture, input, type, labels } = await setup();
+    await type('dark');
+    key(input(), 'Enter');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.open()).toBe(false);
+    fixture.componentInstance.open.set(true);
+    await fixture.whenStable();
+    expect(input().value).toBe('');
+    expect(labels()[0]).toBe('Old thing');
+  });
+
   it('gives focus back to where it was when the dialog closes', async () => {
     const { fixture, root } = await setup(false, false);
     const before = root.querySelector<HTMLElement>('#before')!;

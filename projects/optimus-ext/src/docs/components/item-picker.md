@@ -7,7 +7,7 @@ A button that opens a list to search and tick: the labels, assignees or status o
 ## Import
 
 ```typescript
-import { OxItemPicker, OxPickerItem } from 'optimus-ext/item-picker';
+import { OxItemPicker, OxPickerItem, OxPickerButton } from 'optimus-ext/item-picker';
 ```
 
 ## Basic
@@ -77,6 +77,35 @@ export class ItemPickerSingleDemo {
 }
 ```
 
+## The value as the button
+
+`oxPickerButton` draws the button: in a row of a list the status is also the way to change it. Say the value in `label` too, it is the button's name.
+
+```typescript
+import { Component, computed, signal } from '@angular/core';
+import { Tag } from '@openng/optimus-ui/tag';
+import { OxItemPicker, OxPickerButton, type PickerItem } from 'optimus-ext/item-picker';
+
+@Component({
+  selector: 'ox-demo-item-picker-value',
+  imports: [OxItemPicker, OxPickerButton, Tag],
+  template: `
+    <ox-item-picker [label]="'Status: ' + status().label" [searchable]="false" [items]="states" [(selected)]="picked">
+      <ng-template oxPickerButton><p-tag [severity]="status().id === 'done' ? 'success' : 'info'" [value]="status().label" /></ng-template>
+    </ox-item-picker>
+  `,
+})
+export class ItemPickerValueDemo {
+  readonly states: readonly PickerItem[] = [
+    { id: 'todo', label: 'To do' },
+    { id: 'doing', label: 'In progress' },
+    { id: 'done', label: 'Done' },
+  ];
+  readonly picked = signal<readonly string[]>(['doing']);
+  readonly status = computed(() => this.states.find((state) => state.id === this.picked()[0]) ?? this.states[0]);
+}
+```
+
 ## Accessibility
 
 - The button says that it opens a dialog; the search field has the focus when it opens, and Escape gives it back to the button.
@@ -96,6 +125,7 @@ this one leaves that to the page. The change is there with every tick, so there 
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `buttonTemplate` | `TemplateRef<unknown> \| null` | - | Draws what is in the button, for a wrapper that cannot project `oxPickerButton`. |
 | `creatable` | `boolean` | `false` | Offers to make what was typed when nothing has that name. |
 | `disabled` | `boolean` | `false` | Turns the button off. |
 | `dt` | `Object \| undefined` | - | Defines scoped design tokens of the component. |
@@ -124,12 +154,19 @@ Inside the element: `<ng-template oxPickerItem let-context>`.
 | Name | Context | Description |
 |---|---|---|
 | `oxPickerItem` | `PickerItemContext` | Draws an option, in place of its dot or icon, label and detail: an avatar with a name. |
+| `oxPickerButton` | `unknown` | Draws what is in the button, in place of the icon and label: the value itself, for a status or a face in a row that is also the way to change it. |
 
 ### OxPickerItem
 
 Selector: `ng-template[oxPickerItem]` · Directive, standalone
 
 Draws an option, in place of its dot or icon, label and detail: an avatar with a name.
+
+### OxPickerButton
+
+Selector: `ng-template[oxPickerButton]` · Directive, standalone
+
+Draws what is in the button, in place of the icon and label: the value itself, for a status or a face in a row that is also the way to change it.
 
 ### Functions
 
@@ -187,6 +224,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | Class | Description |
 |---|---|
 | `ox-item-picker` | Class name of the root element |
+| `ox-item-picker-value` | Class name of the value element |
 | `ox-item-picker-panel` | Class name of the panel element |
 | `ox-item-picker-item` | Class name of the item element |
 | `ox-item-picker-dot` | Class name of the dot element |
@@ -200,6 +238,7 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 |---|---|---|---|
 | `oxitempicker.width` | `--p-oxitempicker-width` | `18rem` | Width of root |
 | `oxitempicker.gap` | `--p-oxitempicker-gap` | `0.5rem` | Gap of root |
+| `oxitempicker.value.padding` | `--p-oxitempicker-value-padding` | `0.25rem 0.375rem` | Padding of value |
 | `oxitempicker.detail.color` | `--p-oxitempicker-detail-color` | `{text.muted.color}` | Color of detail |
 | `oxitempicker.detail.font.size` | `--p-oxitempicker-detail-font-size` | `0.875rem` | Font size of detail |
 | `oxitempicker.dot.size` | `--p-oxitempicker-dot-size` | `0.75rem` | Size of dot |

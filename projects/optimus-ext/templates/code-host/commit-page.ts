@@ -1,9 +1,10 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Code } from './code';
 import { ChangedFiles } from './changed-files';
 import { LOOK } from './look';
-import { Ago, Face, Go, RunIcon } from './parts';
+import { Face, Go, RunIcon } from './parts';
 import { Repo } from './repo';
 import { Runs, statusOf } from './runs';
 import { TextView } from './text';
@@ -12,7 +13,7 @@ import { escapeHtml } from './text-tools';
 /** One commit: what it says, and what it changed. */
 @Component({
   selector: 'ox-code-host-commit',
-  imports: [Ago, Button, ChangedFiles, Face, Go, RunIcon, TextView],
+  imports: [Button, ChangedFiles, Face, Go, OxTimeAgo, RunIcon, TextView],
   template: `
     @if (commit(); as commit) {
       <header class="box">
@@ -21,7 +22,7 @@ import { escapeHtml } from './text-tools';
           @if (body()) { <ox-code-host-text class="muted" [html]="body()" /> }
         </div>
         <div class="line wrap small foot">
-          <ox-code-host-face size="small" [id]="commit.author" /><span class="grow"><span class="strong">{{ repo.person(commit.author).name }}</span>&ngsp;<ox-code-host-ago class="muted" [at]="commit.at" /></span>
+          <ox-code-host-face size="small" [id]="commit.author" /><span class="grow"><span class="strong">{{ repo.person(commit.author).name }}</span>&ngsp;<ox-time-ago class="muted" [at]="commit.at" /></span>
           @if (runs.of(commit.sha); as run) { <a class="link line" [oxGo]="{ tab: 'runs', run: run.id }"><ox-code-host-run-icon [status]="status(run)" /> Checks</a> }
           <span class="muted">Before it:
             @for (parent of commit.parents; track parent) { <a class="link" [oxGo]="{ tab: 'code', view: 'commit', sha: parent }"><code>{{ parent.slice(0, 7) }}</code></a>{{ $last ? '' : ' and ' }} } @empty { nothing }

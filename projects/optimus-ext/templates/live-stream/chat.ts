@@ -44,14 +44,14 @@ export class Chat {
     if (this.modes().subscribers && !this.channels.subscriptions()[id]) return 'subscribers';
     return this.modes().followers && !this.channels.followed()[id] ? 'followers' : null;
   });
-  private stop: (() => void) | undefined;
-  private made = 0;
-  private said = 0;
+  private readonly stop = signal<(() => void) | undefined>(undefined);
+  private readonly made = signal(0);
+  private readonly said = signal(0);
 
   /** Opens the chat of a live channel, or closes it with `null`. */
   open(id: string | null): void {
     if (this.channelId() === id) return;
-    this.stop?.();
+    this.stop()?.();
     this.channelId.set(id);
     this.paused.set(false);
     this.missed.set(0);
@@ -169,7 +169,7 @@ export class Chat {
   }
 
   private add(id: string, line: Partial<Line> & Pick<Line, 'author' | 'text' | 'badges'>): void {
-    const made: Line = { kind: 'message', at: Date.now(), ...line, id: ++this.made };
+    const made: Line = { kind: 'message', at: Date.now(), ...line, id: this.nextId() };
     const waits = this.paused() && id === this.channelId();
     // Nothing goes from the top while you read there.
     this.all.update((all) => ({ ...all, [id]: [...(all[id] ?? []), made].slice(waits ? -1000 : -KEEP) }));
@@ -183,7 +183,8 @@ export class Chat {
 
   /** Somebody says something; now and then there is something to celebrate, or to moderate. */
   private hear(id: string, at = Date.now()): void {
-    const turn = this.said++;
+    const turn = this.said();
+    this.said.set(turn + 1);
     const voices = this.people().filter((voice) => !this.isSilenced(voice.name));
     const voice = voices[(turn * 7 + 3) % voices.length];
     if (!voice) return;
@@ -197,15 +198,20 @@ export class Chat {
   private next(id: string): void {
     const viewers = this.channels.of(id).viewers;
     const pace = viewers > 2000 ? 1100 : viewers > 500 ? 1900 : 3200;
-    this.stop = this.timers.after(pace * (0.5 + Math.random()), () => {
-      if (!this.isSilenced('cheap_fans_4u') || this.said % 31 !== 11) this.hear(id);
-      else this.said++;
+    this.stop.set(this.timers.after(pace * (0.5 + Math.random()), () => {
+      if (!this.isSilenced('cheap_fans_4u') || this.said() % 31 !== 11) this.hear(id);
+      else this.said.update((own) => own + 1);
       this.next(id);
-    });
+    }));
   }
 
   private count(seconds: number): void {
     this.wait.set(seconds);
     if (seconds > 0) this.timers.after(1000, () => this.wait() === seconds && this.count(seconds - 1));
+  }
+
+  private nextId(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

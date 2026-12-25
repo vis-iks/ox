@@ -213,7 +213,7 @@ export class OxDockLayout extends BaseComponent<DockLayoutPassThrough> {
   protected readonly shown = computed(() => shownDocks(this.present(), this.collapsed(), this.bare()));
   /** A preset is being applied: the docks glide. */
   readonly gliding = signal(false);
-  private glide = 0;
+  private readonly glide = signal(0);
 
   constructor() {
     super();
@@ -237,7 +237,7 @@ export class OxDockLayout extends BaseComponent<DockLayoutPassThrough> {
    * opens in a workspace); so does a user who asks for less motion.
    */
   applyPreset(preset: DockPreset, animate = true): Promise<void> {
-    const token = ++this.glide;
+    const token = this.next();
     const from = this.live();
     const was = this.collapsed();
     const { sizes: target, collapsed: next } = presetTarget(preset, from, was, this.bounds());
@@ -260,10 +260,10 @@ export class OxDockLayout extends BaseComponent<DockLayoutPassThrough> {
     return new Promise((resolve) => {
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
-          if (token !== this.glide) return resolve();
+          if (token !== this.glide()) return resolve();
           this.live.set(glideEnd(target, next));
           setTimeout(() => {
-            if (token === this.glide) settle();
+            if (token === this.glide()) settle();
             resolve();
           }, DOCK_PRESET_MS + 30);
         }),
@@ -304,5 +304,10 @@ export class OxDockLayout extends BaseComponent<DockLayoutPassThrough> {
         return [key, typeof value === 'string' ? value : DEFAULT_TEXTS[key]];
       }),
     ) as Record<TextKey, string>;
+  }
+
+  private next(): number {
+    this.glide.update((own) => own + 1);
+    return this.glide();
   }
 }

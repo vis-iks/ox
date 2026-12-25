@@ -450,7 +450,7 @@ export class OxEventTimeline extends BaseComponent<EventTimelinePassThrough> {
     fit: () => this.fit(),
   }));
 
-  private scrubbing: number | null = null;
+  private readonly scrubbing = signal<number | null>(null);
 
   constructor() {
     super();
@@ -522,16 +522,16 @@ export class OxEventTimeline extends BaseComponent<EventTimelinePassThrough> {
   protected onScrubDown(event: PointerEvent): void {
     if (event.button !== 0 || (event.target as Element).closest('[data-ox-event], [data-ox-label]')) return;
     (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
-    this.scrubbing = event.pointerId;
+    this.scrubbing.set(event.pointerId);
     this.scrubAt(event);
   }
 
   protected onScrubMove(event: PointerEvent): void {
-    if (this.scrubbing === event.pointerId) this.scrubAt(event);
+    if (this.scrubbing() === event.pointerId) this.scrubAt(event);
   }
 
   protected onScrubUp(event: PointerEvent): void {
-    if (this.scrubbing === event.pointerId) this.scrubbing = null;
+    if (this.scrubbing() === event.pointerId) this.scrubbing.set(null);
   }
 
   private scrubAt(event: PointerEvent): void {

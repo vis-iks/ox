@@ -5,11 +5,12 @@ import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Select } from '@openng/optimus-ui/select';
 import { Tag } from '@openng/optimus-ui/tag';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Code } from './code';
 import { Editor } from './editor';
 import { LOOK } from './look';
 import type { Release } from './model';
-import { Ago, Face, Go } from './parts';
+import { Face, Go } from './parts';
 import { Repo } from './repo';
 import { TextView } from './text';
 import { escapeHtml } from './text-tools';
@@ -17,7 +18,7 @@ import { escapeHtml } from './text-tools';
 /** The versions that went out, and a form for the next one. */
 @Component({
   selector: 'ox-code-host-releases',
-  imports: [Ago, Button, Checkbox, Editor, Face, FormsModule, Go, InputText, Select, Tag, TextView],
+  imports: [Button, Checkbox, Editor, Face, FormsModule, Go, InputText, OxTimeAgo, Select, Tag, TextView],
   template: `
     <div class="line"><h2 class="grow">{{ writing() ? 'New release' : 'Releases' }}</h2>@if (!writing()) { <p-button icon="pi pi-plus" label="New release" (onClick)="writing.set(true)" /> }</div>
     @if (writing()) {
@@ -40,7 +41,7 @@ import { escapeHtml } from './text-tools';
       @for (release of code.releases(); track release.tag) {
         <article class="release">
           <div class="side small muted">
-            <ox-code-host-ago [at]="release.at" />
+            <ox-time-ago [at]="release.at" />
             <span class="line"><ox-code-host-face size="small" [id]="release.author" />{{ repo.person(release.author).name }}</span>
             <a class="link" [oxGo]="{ tab: 'code', ref: release.tag }"><i class="pi pi-tag" aria-hidden="true"></i> {{ release.tag }}</a>
             <a class="link" [oxGo]="{ tab: 'code', view: 'commit', sha: release.sha }"><i class="pi pi-history" aria-hidden="true"></i> <code>{{ release.sha.slice(0, 7) }}</code></a>

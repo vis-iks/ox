@@ -67,7 +67,7 @@ export class OxReorderList implements OnInit {
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly config = inject(Optimus);
-  private readonly live: HTMLElement;
+  private readonly live = this.document.createElement('div');
 
   private readonly translated = toSignal(this.config.translationObserver.pipe(map(() => this.configTexts())), {
     initialValue: this.configTexts(),
@@ -78,12 +78,12 @@ export class OxReorderList implements OnInit {
     // Before the list's own inputs are set, so a page's `cdkDropListLockAxis` wins.
     this.dropList.lockAxis = 'y';
     this.dropList.dropped.pipe(takeUntilDestroyed()).subscribe((event) => {
-      if (event.previousIndex === event.currentIndex) return;
+      // From another list: the page hears that from `cdkDropListDropped`.
+      if (event.previousContainer !== event.container || event.previousIndex === event.currentIndex) return;
       const id = this.oxReorderList()[event.previousIndex];
       if (id !== undefined) this.emit({ id, fromIndex: event.previousIndex, toIndex: event.currentIndex });
     });
     // A visually hidden polite live region beside the list, not inside it (a list holds only items).
-    this.live = this.document.createElement('div');
     this.live.className = 'p-hidden-accessible';
     this.live.setAttribute('aria-live', 'polite');
     this.live.setAttribute('role', 'status');

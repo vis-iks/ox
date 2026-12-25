@@ -13,7 +13,7 @@ import { Rides } from './rides';
   selector: 'ox-ride-cancel',
   imports: [Button, Dialog, FormsModule, RadioButton],
   template: `
-    <p-dialog header="Cancel this ride?" modal dismissableMask [draggable]="false" [style]="{ width: 'min(24rem, calc(100vw - 2rem))' }" [visible]="open()" (visibleChange)="open.set($event)" (onShow)="why.set('')">
+    <p-dialog closeAriaLabel="Close" header="Cancel this ride?" modal dismissableMask [draggable]="false" [style]="{ width: 'min(24rem, calc(100vw - 2rem))' }" [visible]="open()" (visibleChange)="open.set($event)" (onShow)="why.set('')">
       <div class="body">
         <p>{{ fee() }}</p>
         <span class="label">Why?</span>

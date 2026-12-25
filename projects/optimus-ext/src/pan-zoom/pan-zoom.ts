@@ -15,6 +15,7 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
@@ -304,14 +305,14 @@ export class OxPanZoom extends BaseComponent<PanZoomPassThrough> {
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
-  private pressed: number | null = null;
+  private readonly pressed = signal<number | null>(null);
 
   constructor() {
     super();
     effect(() => {
       const controller = this.controller();
-      controller.limits = { min: this.minZoom(), max: this.maxZoom() };
-      controller.readableZoom = this.readableZoom();
+      controller.limits.set({ min: this.minZoom(), max: this.maxZoom() });
+      controller.readableZoom.set(this.readableZoom());
     });
     effect(() => this.controller().observe(this.element, this.destroyRef));
     effect(() => this.onViewChange.emit(this.controller().view()));
@@ -331,7 +332,7 @@ export class OxPanZoom extends BaseComponent<PanZoomPassThrough> {
     const target = event.target as Element | null;
     const ignore = this.panIgnore();
     if (target?.closest('.ox-pan-zoom-dock') || (ignore && target?.closest(ignore))) return;
-    this.pressed = event.button === 0 ? event.pointerId : null;
+    this.pressed.set(event.button === 0 ? event.pointerId : null);
     this.controller().onPointerDown(event, this.element);
   }
 
@@ -341,8 +342,8 @@ export class OxPanZoom extends BaseComponent<PanZoomPassThrough> {
 
   protected onPointerUp(event: PointerEvent): void {
     const dragged = this.controller().onPointerUp(event);
-    const clicked = this.pressed === event.pointerId && !dragged && event.type === 'pointerup';
-    if (this.pressed === event.pointerId) this.pressed = null;
+    const clicked = this.pressed() === event.pointerId && !dragged && event.type === 'pointerup';
+    if (this.pressed() === event.pointerId) this.pressed.set(null);
     if (clicked) this.onSurfaceClick.emit();
   }
 

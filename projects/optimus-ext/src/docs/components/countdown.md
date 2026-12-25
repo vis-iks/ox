@@ -41,16 +41,16 @@ export class CountdownBasicDemo {
   readonly shown = signal(true);
   readonly remaining = signal(600);
   readonly running = signal(false);
-  private timer: ReturnType<typeof setInterval> | undefined;
+  private readonly timer = signal<ReturnType<typeof setInterval> | undefined>(undefined);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearInterval(this.timer));
+    inject(DestroyRef).onDestroy(() => clearInterval(this.timer()));
   }
 
   toggle(): void {
     this.running.set(!this.running());
-    clearInterval(this.timer);
-    if (this.running()) this.timer = setInterval(() => this.remaining.update((left) => Math.max(0, left - 1)), 1000);
+    clearInterval(this.timer());
+    if (this.running()) this.timer.set(setInterval(() => this.remaining.update((left) => Math.max(0, left - 1)), 1000));
   }
 
   reset(): void {

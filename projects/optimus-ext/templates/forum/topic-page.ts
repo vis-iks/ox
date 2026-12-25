@@ -6,6 +6,7 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { Menu } from '@openng/optimus-ui/menu';
 import { Popover } from '@openng/optimus-ui/popover';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { OxSelectionBar } from 'optimus-ext/selection-bar';
 import { isTypingTarget } from 'optimus-ext/shortcuts';
 import { Drafts } from './drafts';
@@ -21,7 +22,7 @@ import { TopicTable } from './topic-table';
 /** One topic: its posts, where you are in them, and what to read next. */
 @Component({
   selector: 'ox-forum-topic',
-  imports: [Button, Dialog, Face, FormsModule, InputText, Labels, LevelPicker, Menu, Name, OxEmptyState, OxSelectionBar, Popover, PostDialog, PostView, Timeline, TopicTable],
+  imports: [Button, Dialog, Face, FormsModule, InputText, Labels, LevelPicker, Menu, Name, OxEmptyState, OxFocusBack, OxSelectionBar, Popover, PostDialog, PostView, Timeline, TopicTable],
   host: { '(document:keydown)': 'key($event)', '(document:selectionchange)': 'select()' },
   template: `
     @if (topic(); as own) {
@@ -85,7 +86,7 @@ import { TopicTable } from './topic-table';
         <p-button class="quote" size="small" icon="pi pi-comment" label="Quote" [style.left.px]="part.x" [style.top.px]="part.y" (mousedown)="$event.preventDefault()" (onClick)="answer()" />
       }
       <ox-forum-post-dialog [topic]="own" [post]="asked()" [ask]="asking()" (onClose)="asking.set(null)" />
-      <p-dialog [(visible)]="naming" [modal]="true" [draggable]="false" [resizable]="false" header="Move to a new topic" [style]="{ width: '28rem' }" [breakpoints]="{ '48rem': 'calc(100vw - 2rem)' }">
+      <p-dialog closeAriaLabel="Close" [(visible)]="naming" [modal]="true" [draggable]="false" [resizable]="false" header="Move to a new topic" [style]="{ width: '28rem' }" [breakpoints]="{ '48rem': 'calc(100vw - 2rem)' }">
         <form class="naming" (ngSubmit)="split()">
           <label for="forum-split">Title of the new topic</label>
           <input pInputText id="forum-split" name="title" autocomplete="off" [ngModel]="name()" (ngModelChange)="name.set($event)" />

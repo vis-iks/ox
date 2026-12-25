@@ -1,10 +1,8 @@
-import { Component, Directive, computed, inject, input } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
+import { booleanAttribute, Component, Directive, computed, inject, input } from '@angular/core';
 import { Tag } from '@openng/optimus-ui/tag';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar, type PersonAvatarSize } from 'optimus-ext/person-avatar';
 import type { Place, RunCause, RunStatus, Topic } from './model';
 import { Repo } from './repo';
-import { fullDate, since } from './text-tools';
 import { Topics } from './topics';
 
 /** Where a page would be in the address bar. */
@@ -28,30 +26,20 @@ export class Go {
   }
 }
 
-/** A moment as `3 hours ago`, with the whole date on hover. */
-@Component({ selector: 'ox-code-host-ago', template: `<time [attr.datetime]="at()" [attr.title]="full()">{{ text() }}</time>`, styles: `:host { white-space: nowrap; }` })
-export class Ago {
-  readonly at = input.required<string>();
-  protected readonly text = computed(() => since(this.at()));
-  protected readonly full = computed(() => fullDate(this.at()));
-}
-
-/** Somebody's picture. */
+/** Somebody who works on it. */
 @Component({
   selector: 'ox-code-host-face',
-  imports: [Avatar, OxNameColor],
-  template: `<p-avatar shape="circle" [size]="size() === 'large' ? 'large' : 'normal'" [label]="who().name.charAt(0)" [oxNameColor]="who().name" [attr.title]="who().name" />`,
-  styles: `
-    :host { display: inline-flex; flex: none; }
-    :host(.small) { --p-avatar-width: 1.375rem; --p-avatar-height: 1.375rem; --p-avatar-font-size: 0.75rem; }
-  `,
-  host: { '[class.small]': "size() === 'small'" },
+  imports: [OxPersonAvatar],
+  template: `<ox-person-avatar [decorative]="!alone()" [name]="name()" [size]="size()" />`,
+  styles: `:host { display: inline-flex; flex: none; }`,
 })
 export class Face {
   private readonly repo = inject(Repo);
   readonly id = input.required<string>();
-  readonly size = input<'small' | 'normal' | 'large'>('normal');
-  protected readonly who = computed(() => this.repo.person(this.id()));
+  readonly size = input<PersonAvatarSize>('normal');
+  /** Without the name beside it: a screen reader says it, and it shows on hover. */
+  readonly alone = input(false, { transform: booleanAttribute });
+  protected readonly name = computed(() => this.repo.person(this.id()).name);
 }
 
 /** A label, with its colour as a dot. */

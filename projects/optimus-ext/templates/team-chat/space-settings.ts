@@ -114,7 +114,7 @@ export class SpaceSettings {
   protected readonly role = computed(() => this.places.space()?.roles.find((role) => role.id === this.roleId()) ?? this.places.space()?.roles[0]);
   protected readonly members = computed(() => Object.keys(this.places.space()?.members ?? {}).map((id) => this.places.person(id)));
   protected readonly roleItems = computed(() => (this.places.space()?.roles ?? []).map((role) => ({ id: role.id, label: role.name, color: this.colorOf(role) })));
-  private made = 0;
+  private readonly made = signal(0);
 
   protected colorOf(role: Role): string {
     return `var(--p-${role.color}-500)`;
@@ -133,7 +133,7 @@ export class SpaceSettings {
   }
 
   protected addRole(): void {
-    const id = `role-${++this.made}`;
+    const id = `role-${this.next()}`;
     this.places.saveRole({ id, name: 'New role', color: COLORS[(this.places.space()?.roles.length ?? 0) % COLORS.length], can: ['invite'] });
     this.roleId.set(id);
   }
@@ -159,5 +159,10 @@ export class SpaceSettings {
 
   protected end(code: string): void {
     this.places.edit((space) => ({ ...space, invites: space.invites.filter((invite) => invite.code !== code) }));
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

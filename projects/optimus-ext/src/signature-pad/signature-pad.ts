@@ -331,10 +331,10 @@ export class OxSignaturePad extends BaseEditableHolder<SignaturePadPassThrough> 
     this.onChange.emit({ originalEvent: event, value });
   }
 
-  private statusText(): string {
+  private readonly statusText = computed<string>(() => {
     const count = this.strokes().length;
     return count ? fill(this.aria().strokes, { count }) : this.aria().empty;
-  }
+  });
 
   private draw(canvas: HTMLCanvasElement, strokes: readonly SignatureStroke[], color: string, width: number): void {
     const context = canvas.getContext('2d');

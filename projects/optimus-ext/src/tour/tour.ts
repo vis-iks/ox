@@ -211,8 +211,8 @@ export class OxTour extends BaseComponent<TourPassThrough> {
   private readonly container = inject(ViewContainerRef);
   private readonly layer = viewChild.required<TemplateRef<unknown>>('layer');
   private readonly cardRef = viewChild<ElementRef<HTMLElement>>('card');
-  private ref: OverlayRef | null = null;
-  private returnFocus: HTMLElement | null = null;
+  private readonly ref = signal<OverlayRef | null>(null);
+  private readonly returnFocus = signal<HTMLElement | null>(null);
 
   protected readonly titleId = `ox-tour-${nextId++}-title`;
   protected readonly index = signal(0);
@@ -242,13 +242,13 @@ export class OxTour extends BaseComponent<TourPassThrough> {
       if (this.open()) untracked(() => this.place(true));
     });
     const resize = (): void => {
-      if (this.ref) this.place(false);
+      if (this.ref()) this.place(false);
     };
     const dismissSpotlight = (): void => {
-      if (this.ref && !this.showCard()) this.close();
+      if (this.ref() && !this.showCard()) this.close();
     };
     const key = (event: KeyboardEvent): void => {
-      if (this.ref && event.key === 'Escape' && !event.defaultPrevented) {
+      if (this.ref() && event.key === 'Escape' && !event.defaultPrevented) {
         this.close();
         event.preventDefault();
         event.stopPropagation();
@@ -309,24 +309,26 @@ export class OxTour extends BaseComponent<TourPassThrough> {
   }
 
   private attach(): void {
-    if (this.ref) return;
-    this.returnFocus = this.showCard() ? (document.activeElement as HTMLElement | null) : null;
+    if (this.ref()) return;
+    this.returnFocus.set(this.showCard() ? (document.activeElement as HTMLElement | null) : null);
     this.index.set(0);
-    this.justOpened = true;
-    this.ref = this.overlay.create({ positionStrategy: this.overlay.position().global(), width: '100vw', height: '100vh' });
-    this.ref.attach(new TemplatePortal(this.layer(), this.container));
-    const host = this.ref.hostElement;
+    this.justOpened.set(true);
+    const ref = this.overlay.create({ positionStrategy: this.overlay.position().global(), width: '100vw', height: '100vh' });
+    this.ref.set(ref);
+    ref.attach(new TemplatePortal(this.layer(), this.container));
+    const host = ref.hostElement;
     if (host.parentElement) host.parentElement.style.zIndex = OVERLAY_Z_INDEX;
-    if (!this.showCard() || !this.blocking()) this.ref.overlayElement.style.pointerEvents = 'none';
+    if (!this.showCard() || !this.blocking()) ref.overlayElement.style.pointerEvents = 'none';
     this.place(true);
   }
 
   private detach(): void {
-    if (!this.ref) return;
-    this.ref.dispose();
-    this.ref = null;
-    this.returnFocus?.focus?.();
-    this.returnFocus = null;
+    const ref = this.ref();
+    if (!ref) return;
+    ref.dispose();
+    this.ref.set(null);
+    this.returnFocus()?.focus?.();
+    this.returnFocus.set(null);
   }
 
   /** Highlights the step's part and puts the card where there is room; `reveal` scrolls it in and focuses the card. */
@@ -343,8 +345,8 @@ export class OxTour extends BaseComponent<TourPassThrough> {
         const width = card?.offsetWidth ?? 320;
         const height = card?.offsetHeight ?? 180;
         // Focus goes to the card when it opens, and back to it when a step took away the button that had it.
-        if (card && (this.justOpened || (reveal && !card.contains(document.activeElement)))) card.focus();
-        if (card) this.justOpened = false;
+        if (card && (this.justOpened() || (reveal && !card.contains(document.activeElement)))) card.focus();
+        if (card) this.justOpened.set(false);
         if (!rect || rect.width === 0) {
           this.spot.set(null);
           this.cardAt.set({ top: (vh - height) / 2, left: (vw - width) / 2 });
@@ -368,7 +370,7 @@ export class OxTour extends BaseComponent<TourPassThrough> {
     );
   }
 
-  private justOpened = false;
+  private readonly justOpened = signal(false);
 
   /** The texts from Optimus's translation (the visible ones at the top, the spoken one in `aria`), English where a key is missing. */
   private readTexts(): Record<keyof typeof TOUR_TRANSLATION_KEYS, string> {

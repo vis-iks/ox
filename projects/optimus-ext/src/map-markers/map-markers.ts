@@ -284,9 +284,7 @@ export class OxMapMarkers extends BaseComponent<MapMarkersPassThrough> {
   }
 
   /** The place that is ringed besides the selected one: under the pointer, else in focus in the list. */
-  private ringed(): string | null {
-    return this.hovered() ?? this.focused();
-  }
+  private readonly ringed = computed<string | null>(() => this.hovered() ?? this.focused());
 
   /** Selects a place and says so. */
   protected pick(item: MapMarkerItem): void {
@@ -326,7 +324,8 @@ const MAP_MARKER_INSTANCE = new InjectionToken<OxMapMarker>('MAP_MARKER_INSTANCE
  * Put whatever you like inside, or nothing for a dot. It is a real element, so it can be focused,
  * clicked (`(click)` on it) and styled. With `draggable` it moves by pointer and, once focused,
  * with the arrow keys (shift for bigger steps); `position` is two-way and `onDragEnd` says when a
- * move is done. For many places use `ox-map-markers`: this is one element each.
+ * move is done. For many places use `ox-map-markers`: this is one element each. The map takes the
+ * element to itself, so in an `@for` whose order can change, put each marker in a `<div>` of its own.
  *
  * ```html
  * <ox-map-marker [(position)]="here" draggable label="Meeting point"><img src="me.png" alt="" /></ox-map-marker>
@@ -390,7 +389,7 @@ export class OxMapMarker extends BaseComponent<MapMarkerPassThrough> {
 
   private readonly ref = inject(OX_MAP);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private marker: Marker | null = null;
+  private readonly marker = signal<Marker | null>(null);
 
   constructor() {
     super();
@@ -414,21 +413,21 @@ export class OxMapMarker extends BaseComponent<MapMarkerPassThrough> {
         this.onDragEnd.emit(at());
       });
       marker.setLngLat([...untracked(() => this.position())] as [number, number]).addTo(map);
-      this.marker = marker;
+      this.marker.set(marker);
       onCleanup(() => {
         marker.remove();
-        this.marker = null;
+        this.marker.set(null);
       });
     });
     effect(() => {
       const [lng, lat] = this.position();
-      const marker = this.marker;
+      const marker = this.marker();
       const now = marker?.getLngLat();
       if (marker && (now?.lng !== lng || now?.lat !== lat)) marker.setLngLat([lng, lat]);
     });
     effect(() => {
       const draggable = this.draggable();
-      this.marker?.setDraggable(draggable);
+      this.marker()?.setDraggable(draggable);
     });
   }
 

@@ -21,7 +21,7 @@ export class Places {
   readonly folded = signal<readonly string[]>([]);
   /** The channel you had open in each space. */
   private readonly opened = signal<Readonly<Record<string, string>>>({ festival: 'general', [HOME]: FRIENDS_PAGE });
-  private made = 0;
+  private readonly made = signal(0);
 
   readonly atHome = computed(() => this.spaceId() === HOME);
   readonly space = computed<Space | null>(() => this.spaces().find((space) => space.id === this.spaceId()) ?? null);
@@ -102,7 +102,7 @@ export class Places {
 
   addRoom(groupId: string, room: Omit<Room, 'id'>): string {
     const base = channelNameOf(room.name) || 'channel';
-    const id = this.roomOf(base) ? `${base}-${++this.made}` : base;
+    const id = this.roomOf(base) ? `${base}-${this.next()}` : base;
     this.edit((space) => ({ ...space, groups: space.groups.map((group) => (group.id === groupId ? { ...group, channels: [...group.channels, { ...room, id }] } : group)) }));
     return id;
   }
@@ -131,11 +131,11 @@ export class Places {
   }
 
   addGroup(label: string): void {
-    this.edit((space) => ({ ...space, groups: [...space.groups, { id: `group-${++this.made}`, label, channels: [] }] }));
+    this.edit((space) => ({ ...space, groups: [...space.groups, { id: `group-${this.next()}`, label, channels: [] }] }));
   }
 
   addSpace(name: string, about: string): string {
-    const id = `space-${++this.made}`;
+    const id = `space-${this.next()}`;
     const general: Room = { id: `${id}-general`, name: 'general', kind: 'text', icon: 'pi pi-hashtag', topic: 'Say hello' };
     const talk: Room = { id: `${id}-talk`, name: 'Living room', kind: 'voice', icon: 'pi pi-volume-up' };
     const groups = [{ id: 'text', label: 'Text', channels: [general] }, { id: 'voice', label: 'Voice', channels: [talk] }];
@@ -170,6 +170,11 @@ export class Places {
     const before = this.spaces();
     this.edit((space) => ({ ...space, members: Object.fromEntries(Object.entries(space.members).filter(([id]) => id !== personId)) }));
     return () => this.spaces.set(before);
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }
 

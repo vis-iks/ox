@@ -1,11 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
 import { OxEmptyState } from 'optimus-ext/empty-state';
-import { OxNameColor } from 'optimus-ext/name-color';
-import { Avatar } from '@openng/optimus-ui/avatar';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Drafts, type Draft } from './drafts';
 import { excerpt } from './model';
-import { Ago, Face, Labels } from './parts';
+import { Face, Labels } from './parts';
 import { BADGES, PEOPLE } from './people';
 import { Forum } from './store';
 import { TopicTable } from './topic-table';
@@ -43,7 +43,7 @@ export class MessagesPage {
 /** What you kept for later: posts with a bookmark, and what you did not finish. */
 @Component({
   selector: 'ox-forum-kept',
-  imports: [Ago, Button, Face, Labels, OxEmptyState],
+  imports: [Button, Face, Labels, OxEmptyState, OxTimeAgo],
   template: `
     <h1>Bookmarks and drafts</h1>
     @if (drafts.kept().length) {
@@ -52,7 +52,7 @@ export class MessagesPage {
         @for (draft of drafts.kept(); track draft.id) {
           <li class="row">
             <div><button type="button" class="title" (click)="drafts.show(draft.id)">{{ nameOf(draft) }}</button><p class="muted">{{ part(draft.html) }}</p></div>
-            <ox-forum-ago class="muted" [at]="draft.at" />
+            <ox-time-ago class="muted" [at]="draft.at" format="narrow" />
             <p-button size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-trash" [ariaLabel]="'Throw away ' + nameOf(draft)" (onClick)="drafts.drop(draft.id)" />
           </li>
         }
@@ -101,7 +101,7 @@ export class KeptPage {
 /** Every badge and who has it. */
 @Component({
   selector: 'ox-forum-badges',
-  imports: [Avatar, OxNameColor],
+  imports: [OxPersonAvatar],
   template: `
     <h1>Badges</h1>
     <p class="muted">You get them by taking part. Nobody hands them out.</p>
@@ -110,7 +110,7 @@ export class KeptPage {
         <li class="row">
           <i [class]="own.badge.icon + ' mark ' + own.badge.rank" aria-hidden="true"></i>
           <div><strong>{{ own.badge.name }}</strong><p class="muted">{{ own.badge.text }}</p></div>
-          <span class="faces">@for (name of own.people.slice(0, 6); track name) { <button type="button" [attr.aria-label]="name" [title]="name" (click)="forum.go({ page: 'user', name, tab: 'badges' })"><p-avatar shape="circle" [label]="name.charAt(0)" [oxNameColor]="name" aria-hidden="true" /></button> } @if (own.people.length > 6) { <span class="muted">and {{ own.people.length - 6 }} more</span> } @if (!own.people.length) { <span class="muted">Nobody yet</span> }</span>
+          <span class="faces">@for (name of own.people.slice(0, 6); track name) { <button type="button" [attr.aria-label]="name" [title]="name" (click)="forum.go({ page: 'user', name, tab: 'badges' })"><ox-person-avatar decorative [name]="name" /></button> } @if (own.people.length > 6) { <span class="muted">and {{ own.people.length - 6 }} more</span> } @if (!own.people.length) { <span class="muted">Nobody yet</span> }</span>
         </li>
       }
     </ul>

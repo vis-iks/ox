@@ -167,11 +167,11 @@ export class OxCopyField extends BaseComponent<CopyFieldPassThrough> {
   protected readonly mono = computed(() => this.monospace() ?? this.secret());
   protected readonly masked = computed(() => this.secret() && this.maskable() && !this.revealed());
   protected readonly actionCount = computed(() => 1 + (this.secret() && this.maskable() ? 1 : 0) + (this.href() ? 1 : 0));
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer()));
   }
 
   override onAfterViewChecked(): void {
@@ -191,8 +191,8 @@ export class OxCopyField extends BaseComponent<CopyFieldPassThrough> {
       field.select();
     }
     this.done.set(ok);
-    clearTimeout(this.timer);
-    if (ok) this.timer = setTimeout(() => this.done.set(false), COPIED_MS);
+    clearTimeout(this.timer());
+    if (ok) this.timer.set(setTimeout(() => this.done.set(false), COPIED_MS));
     this.onCopy.emit(ok);
   }
 

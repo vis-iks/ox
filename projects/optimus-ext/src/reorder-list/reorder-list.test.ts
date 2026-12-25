@@ -1,6 +1,7 @@
-import { CdkDrag, CdkDropList, type DropListOrientation } from '@angular/cdk/drag-drop';
+import { CdkDrag, type CdkDragDrop, CdkDropList, type DropListOrientation } from '@angular/cdk/drag-drop';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Optimus } from '@openng/optimus-ui/config';
 import { OxReorderList } from './reorder-list';
 import { type ReorderMove, applyReorder } from './reorder-list-model';
@@ -129,5 +130,16 @@ describe('OxReorderList', () => {
     await stable(fixture);
     await wait(80);
     expect(said(host)).toBe('Sauce staat nu 1/3');
+  });
+
+  it('says nothing about an item that comes from another list', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await stable(fixture);
+    const list = fixture.debugElement.query(By.directive(CdkDropList)).injector.get(CdkDropList);
+    const drop = (previousContainer: unknown) => list.dropped.emit({ previousIndex: 0, currentIndex: 2, container: list, previousContainer } as CdkDragDrop<unknown>);
+    drop({});
+    expect(fixture.componentInstance.moves).toEqual([]);
+    drop(list);
+    expect(fixture.componentInstance.moves).toEqual([{ id: 'a', fromIndex: 0, toIndex: 2 }]);
   });
 });

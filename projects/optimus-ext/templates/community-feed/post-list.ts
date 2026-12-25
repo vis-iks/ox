@@ -67,7 +67,7 @@ export class PostList {
   protected readonly cursor = signal<string | null>(null);
   protected readonly shown = computed(() => this.posts().slice(0, this.count()));
   private readonly end = viewChild.required<ElementRef<HTMLElement>>('end');
-  private busy = false;
+  private readonly busy = signal(false);
 
   constructor() {
     const destroy = inject(DestroyRef);
@@ -79,10 +79,10 @@ export class PostList {
   }
 
   private more(watch: IntersectionObserver): void {
-    if (this.busy || this.shown().length >= this.posts().length) return;
-    this.busy = true;
+    if (this.busy() || this.shown().length >= this.posts().length) return;
+    this.busy.set(true);
     this.feed.later(() => {
-      this.busy = false;
+      this.busy.set(false);
       this.count.update((count) => count + PART);
       // Looks again, for when the end is still in sight.
       watch.unobserve(this.end().nativeElement);

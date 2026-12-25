@@ -304,7 +304,7 @@ A column with its words resolved, for a slot that draws its header or its empty 
 | `limit` | `number \| null` | The work-in-progress limit, `null` for none. |
 | `wip` | `WipState` | - |
 | `wipText` | `string \| null` | "At limit" or "Over limit" in words, `null` below the limit or without one. |
-| `countText` | `string` | "3 /5", or just the count without a limit. |
+| `countText` | `string` | "3/5", or just the count without a limit. |
 | `countLabel` | `string` | The count and limit for a screen reader: "3 cards, limit 5". |
 | `collapsed` | `boolean` | - |
 

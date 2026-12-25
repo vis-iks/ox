@@ -15,7 +15,7 @@ import { OxFilterBuilder } from 'optimus-ext/filter-builder';
 Rows of field, operator and value, joined by *All* or *Any*; *Apply* sets `[(query)]`, which is the same query the search box's text syntax reads.
 
 ```typescript
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { type Query, type QueryField, EMPTY_QUERY, formatQuery } from 'optimus-ext/query';
 import { OxFilterBuilder } from 'optimus-ext/filter-builder';
 
@@ -44,9 +44,7 @@ const FIELDS: readonly QueryField<Ticket>[] = [
 export class FilterBuilderBasicDemo {
   readonly fields = FIELDS;
   readonly query = signal<Query>(EMPTY_QUERY);
-  text(): string {
-    return formatQuery(this.query());
-  }
+  readonly text = computed(() => formatQuery(this.query()));
 }
 ```
 

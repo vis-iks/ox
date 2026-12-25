@@ -5,11 +5,12 @@ import { Menu } from '@openng/optimus-ui/menu';
 import { TabsModule } from '@openng/optimus-ui/tabs';
 import { Tag } from '@openng/optimus-ui/tag';
 import { OxInlineEdit } from 'optimus-ext/inline-edit';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { ChangedFiles } from './changed-files';
 import { CommitList } from './commit-list';
 import { LOOK } from './look';
 import type { Change, Place, Topic } from './model';
-import { Ago, Go, linkTo, stateOf } from './parts';
+import { Go, linkTo, stateOf } from './parts';
 import { PullChecks } from './pull-checks';
 import { PullMerge } from './pull-merge';
 import { Pulls } from './pulls';
@@ -23,7 +24,7 @@ import { Topics } from './topics';
 /** One issue or pull request. A pull request also has its commits, checks and files. */
 @Component({
   selector: 'ox-code-host-topic',
-  imports: [Ago, Badge, Button, ChangedFiles, CommitList, Go, Menu, OxInlineEdit, PullChecks, PullMerge, ReviewButton, TabsModule, Tag, Talk, TopicSide],
+  imports: [Badge, Button, ChangedFiles, CommitList, Go, Menu, OxInlineEdit, OxTimeAgo, PullChecks, PullMerge, ReviewButton, TabsModule, Tag, Talk, TopicSide],
   template: `
     @if (topic(); as own) {
       @let look = state(own);
@@ -35,7 +36,7 @@ import { Topics } from './topics';
         </div>
         <div class="line wrap small">
           <p-tag [severity]="look.severity" [icon]="look.icon" [value]="look.text" />
-          <span class="muted">#{{ own.number }} by {{ repo.person(own.author).name }}, <ox-code-host-ago [at]="own.at" /></span>
+          <span class="muted">#{{ own.number }} by {{ repo.person(own.author).name }}, <ox-time-ago [at]="own.at" /></span>
           @if (own.change; as change) {
             <span class="muted">{{ words(comparison()!.commits.length, 'commit') }} from <a class="link" [oxGo]="{ tab: 'code', ref: change.from }"><code>{{ change.from }}</code></a> into <a class="link" [oxGo]="{ tab: 'code', ref: change.into }"><code>{{ change.into }}</code></a></span>
           }

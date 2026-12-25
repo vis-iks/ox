@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, InjectionToken, TemplateRef, ViewEncapsulation, afterNextRender, booleanAttribute, computed, contentChild, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, InjectionToken, TemplateRef, ViewEncapsulation, afterNextRender, booleanAttribute, computed, contentChild, effect, inject, input, linkedSignal, model, output, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
@@ -285,11 +285,11 @@ export class OxVideoPlayer extends BaseComponent<VideoPlayerPassThrough> {
   private readonly translated = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
   private readonly realLength = signal(0);
   private readonly resting = signal(false);
-  private restTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly restTimer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** Whether a drag on the seek bar is under way. */
   protected readonly scrubbing = signal(false);
   protected readonly fullscreen = signal(false);
-  protected readonly captionsOn = signal(false);
+  protected readonly captionsOn = linkedSignal(() => this.tracks().some((track) => track.default));
   /** The captions button's label: the usual abbreviation, the same in every language. */
   protected readonly captionsMark = 'CC';
 
@@ -339,10 +339,6 @@ export class OxVideoPlayer extends BaseComponent<VideoPlayerPassThrough> {
       this.captionsOn();
       if (video) untracked(() => this.applyCaptions(video));
     });
-    effect(() => {
-      const tracks = this.tracks();
-      untracked(() => this.captionsOn.set(tracks.some((track) => track.default)));
-    });
     afterNextRender(() => {
       if (!this.autoplay()) return;
       untracked(() => {
@@ -356,7 +352,7 @@ export class OxVideoPlayer extends BaseComponent<VideoPlayerPassThrough> {
     const onKey = (event: KeyboardEvent): void => this.onHotkey(event);
     window.addEventListener('keydown', onKey, true);
     destroyRef.onDestroy(() => {
-      clearTimeout(this.restTimer);
+      clearTimeout(this.restTimer());
       document.removeEventListener('fullscreenchange', onFullscreen);
       window.removeEventListener('keydown', onKey, true);
       if (document.fullscreenElement === this.host) void document.exitFullscreen();
@@ -406,8 +402,8 @@ export class OxVideoPlayer extends BaseComponent<VideoPlayerPassThrough> {
   /** The pointer moved: show the controls, and fade them again when it rests. */
   protected wake(): void {
     this.resting.set(false);
-    clearTimeout(this.restTimer);
-    this.restTimer = setTimeout(() => this.resting.set(true), IDLE_MS);
+    clearTimeout(this.restTimer());
+    this.restTimer.set(setTimeout(() => this.resting.set(true), IDLE_MS));
   }
 
   protected onMetadata(): void {

@@ -13,7 +13,7 @@ import { LOOK } from './look';
   selector: 'ox-fleet-driver-form',
   imports: [Button, Dialog, FormsModule, InputText],
   template: `
-    <p-dialog [header]="driver() === 'new' ? 'Add a driver' : 'Change ' + draft()?.name" modal [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="!!driver()" (visibleChange)="driver.set(null)">
+    <p-dialog closeAriaLabel="Close" [header]="driver() === 'new' ? 'Add a driver' : 'Change ' + draft()?.name" modal [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="!!driver()" (visibleChange)="driver.set(null)">
       @if (draft(); as it) {
         <form id="driver-form" class="fields" (ngSubmit)="save()">
           <label for="driver-name">Name</label>

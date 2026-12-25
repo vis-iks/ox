@@ -1,14 +1,14 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { Inplace } from '@openng/optimus-ui/inplace';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { TabsModule } from '@openng/optimus-ui/tabs';
 import { OxEmptyState } from 'optimus-ext/empty-state';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { type Comment, DAY, type Post, type UserTab, excerpt, total } from './model';
-import { Ago, Mark, PlaceName } from './parts';
+import { Mark, PlaceName } from './parts';
 import { ME, personOf } from './people';
 import { PostCard } from './post-card';
 import { Feed } from './store';
@@ -18,11 +18,11 @@ type Line = { readonly id: string; readonly at: number; readonly post: Post; rea
 /** Somebody's page: what they wrote and how it was liked. Yours also has what you saved, voted for and hid. */
 @Component({
   selector: 'ox-community-feed-user',
-  imports: [Ago, Avatar, Button, FormsModule, Inplace, InputText, Mark, OxEmptyState, OxNameColor, PlaceName, PostCard, TabsModule],
+  imports: [Button, FormsModule, Inplace, InputText, Mark, OxEmptyState, OxPersonAvatar, OxTimeAgo, PlaceName, PostCard, TabsModule],
   template: `
     @let who = person();
     <header>
-      <p-avatar shape="circle" size="xlarge" [label]="who.name.charAt(0).toUpperCase()" [oxNameColor]="who.name" aria-hidden="true" />
+      <ox-person-avatar decorative size="xlarge" [name]="who.name" />
       <div><h1>{{ who.name }}</h1>
         @if (mine()) {
           <p-inplace #about><ng-template #display><span class="about">{{ feed.about() || 'Say who you are' }} <i class="pi pi-pencil" aria-hidden="true"></i></span></ng-template><ng-template #content><input pInputText pSize="small" aria-label="About you" maxlength="100" [ngModel]="feed.about()" (ngModelChange)="feed.about.set($event)" (keydown.enter)="about.deactivate()" (blur)="about.deactivate()" /></ng-template></p-inplace>
@@ -42,7 +42,7 @@ type Line = { readonly id: string; readonly at: number; readonly post: Post; rea
       <p-tabs [value]="tab()"><p-tablist>@for (own of tabs(); track own.id) { <p-tab [value]="own.id" (click)="feed.go({ page: 'user', name: name(), tab: own.id })">{{ own.label }}</p-tab> }</p-tablist></p-tabs>
       @for (line of lines(); track line.id) {
         @if (line.comment; as comment) {
-          <article class="said"><span class="muted"><ox-community-feed-place [id]="line.post.community" /> · {{ comment.author }}, <ox-community-feed-ago [at]="comment.at" /></span><button type="button" (click)="feed.go({ page: 'post', id: line.post.id, comment: comment.id })"><strong>{{ line.post.title }}</strong><span>{{ part(comment.html) }}</span></button><span class="muted">{{ votes(comment) }} votes</span></article>
+          <article class="said"><span class="muted"><ox-community-feed-place [id]="line.post.community" /> · {{ comment.author }}, <ox-time-ago [at]="comment.at" format="narrow" /></span><button type="button" (click)="feed.go({ page: 'post', id: line.post.id, comment: comment.id })"><strong>{{ line.post.title }}</strong><span>{{ part(comment.html) }}</span></button><span class="muted">{{ votes(comment) }} votes</span></article>
         } @else {
           @if (tab() === 'hidden') { <div class="hidden"><strong>{{ line.post.title }}</strong><p-button size="small" severity="secondary" [text]="true" icon="pi pi-eye" label="Show it again" (onClick)="feed.patch(line.post.id, { hidden: false })" /></div> }
           @else { <ox-community-feed-card compact [post]="line.post" /> }

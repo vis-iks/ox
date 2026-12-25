@@ -171,10 +171,9 @@ Draws a person's avatar, in place of the default (an avatar with a presence dot)
 |---|---|---|
 | `activityDayBucket` | `(at: number, now: number, timeZone: string): ActivityDayBucket` | Which day group `at` falls in, seen from `now` in `timeZone`. |
 | `activityGroups` | `<T>(items: readonly OxActivityItem<T>[], options: ActivityFeedOptions): readonly OxActivityGroup<T>[]` | The items newest first, grouped by day: *Today*, *Yesterday*, then a date (`Mon, 3 Nov`) for each older day, in the feed's zone. Items whose time cannot be read are left out. |
-| `activityInitials` | `(name: string): string` | `Ada Lovelace` → `AL`, `dev` → `DE`: what an avatar without a picture says. |
 | `activityTime` | `(at: string \| number \| Date): number \| null` | An instant as epoch milliseconds, `null` when it is not one. |
 | `formatActivityExact` | `(ms: number, locale: string, timeZone: string): string` | The exact time, `Dec 15, 2026, 14:05`, in the feed's zone. |
-| `formatActivityTime` | `(at: number, now: number, locale: string): string` | `5 min. ago`, `in 2 hr.`, `yesterday`: how long before or after `now` the instant `at` is, in the largest unit that fits, in `locale`. Under 45 seconds reads as *now*. |
+| `formatActivityTime` | `(at: number, now: number, locale: string, timeZone?: string \| undefined): string` | `5 min. ago`, `in 2 hr.`, `yesterday`: how long before or after `now` the instant `at` is, in the largest unit that fits, in `locale`. Under 45 seconds reads as *now*. A day begins at midnight in `timeZone`. |
 
 ### ActivityDayBucket
 
@@ -330,7 +329,6 @@ Keys of Optimus's `translation` (`aria.` ones under `translation.aria`).
 | `oxactivityfeed.row.padding.y` | `--p-oxactivityfeed-row-padding-y` | `0.375rem` | Padding y of row |
 | `oxactivityfeed.row.gap` | `--p-oxactivityfeed-row-gap` | `0.5rem` | Gap of row |
 | `oxactivityfeed.avatar.size` | `--p-oxactivityfeed-avatar-size` | `1.75rem` | Size of avatar |
-| `oxactivityfeed.avatar.font.size` | `--p-oxactivityfeed-avatar-font-size` | `0.75rem` | Font size of avatar |
 | `oxactivityfeed.thread.color` | `--p-oxactivityfeed-thread-color` | `{content.border.color}` | Color of thread |
 | `oxactivityfeed.system.size` | `--p-oxactivityfeed-system-size` | `1.75rem` | Size of system |
 | `oxactivityfeed.system.color` | `--p-oxactivityfeed-system-color` | `{text.muted.color}` | Color of system |

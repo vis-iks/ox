@@ -197,10 +197,10 @@ export class OxSplitter {
     return index >= 0 && index < this.panels().length && this.collapsibleSet().has(index);
   }
 
-  private collapsibleSet(): Set<number> {
+  private readonly collapsibleSet = computed<Set<number>>(() => {
     const value = this.oxCollapsible();
     return value === ALL ? new Set(this.panels().map((_, i) => i)) : new Set(value);
-  }
+  });
 
   private shouldStack(): boolean {
     const below = this.oxStackBelow();

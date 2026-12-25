@@ -4,6 +4,7 @@ import { Badge } from '@openng/optimus-ui/badge';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { Menu } from '@openng/optimus-ui/menu';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { Broadcast } from './broadcast';
 import { Channels, type Told } from './channels';
 import { ME, type Place } from './model';
@@ -49,7 +50,7 @@ export class Places {
 /** Places, search, what you were told, whispers, and your own menu. */
 @Component({
   selector: 'ox-live-stream-top',
-  imports: [Badge, ButtonModule, Face, Menu, Places, Popover, SearchBox, Tool],
+  imports: [Badge, ButtonModule, Face, Menu, OxFocusBack, Places, Popover, SearchBox, Tool],
   template: `
     <ox-live-stream-places class="wide" />
     <ox-live-stream-search />

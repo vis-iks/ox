@@ -355,7 +355,7 @@ Puts something of yours in what a leg folds out to: a picture of the train, the 
 
 | Name | Signature | Description |
 |---|---|---|
-| `isOwnWay` | `(mode: "train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other"): boolean` | Whether a stretch is travelled without public transport, so it is drawn as the way between two rides. |
+| `isOwnWay` | `(mode: "plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "metro" \| "tram" \| "walk" \| "bike" \| "run"): boolean` | Whether a stretch is travelled without public transport, so it is drawn as the way between two rides. |
 | `journeyMinutes` | `(legs: readonly JourneyLeg<unknown>[]): number` | How many minutes the journey takes from door to door, past midnight too. Times in another notation than `08:23` are not read: then it is the legs, changes and waits together. |
 | `legEnds` | `(legs: readonly Pick<JourneyLeg<unknown>, "mode">[], index: number): { readonly from: boolean; readonly to: boolean; }` | Which stops a leg shows: a ride both, a stretch travelled yourself only the start or the end of the whole journey. |
 
@@ -384,7 +384,7 @@ One part of a journey: a ride, or a stretch travelled yourself (`walk`, `bike`, 
 
 | Name | Type | Description |
 |---|---|---|
-| `mode` | `"train" \| "metro" \| "tram" \| "bus" \| "ferry" \| "plane" \| "walk" \| "bike" \| "run" \| "car" \| "other"` | - |
+| `mode` | `"plane" \| "train" \| "bus" \| "ferry" \| "car" \| "other" \| "metro" \| "tram" \| "walk" \| "bike" \| "run"` | - |
 | `from` | `JourneyStop` | - |
 | `to` | `JourneyStop` | - |
 | `durationMin` | `number` | - |

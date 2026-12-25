@@ -7,6 +7,7 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { DatePicker } from '@openng/optimus-ui/datepicker';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { map } from 'rxjs';
 import { TimeRangeStyle } from './time-range-style';
 import {
@@ -130,7 +131,7 @@ function isoOfTime(date: Date | null): string | null {
  */
 @Component({
   selector: 'ox-time-range',
-  imports: [Bind, FormsModule, ButtonModule, DatePicker, MessageModule, Popover],
+  imports: [Bind, FormsModule, ButtonModule, DatePicker, MessageModule, OxFocusBack, Popover],
   template: `
     <p-button
       type="button"

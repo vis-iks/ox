@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { OxPropertyList, OxPropertyValue, type PropertySection } from 'optimus-ext/property-list';
 
 const SECTIONS: readonly PropertySection[] = [
@@ -28,11 +28,11 @@ const SECTIONS: readonly PropertySection[] = [
 @Component({
   selector: 'ox-demo-property-list-basic',
   imports: [OxPropertyList],
-  template: `<ox-property-list [sections]="sections" labelWidth="7rem" (onCopy)="copied = $event.text" />`,
+  template: `<ox-property-list [sections]="sections" labelWidth="7rem" (onCopy)="copied.set($event.text)" />`,
 })
 export class PropertyListBasicDemo {
   readonly sections = SECTIONS;
-  copied = '';
+  readonly copied = signal('');
 }
 
 /**

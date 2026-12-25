@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import type { NotificationItem } from 'optimus-ext/notification-list';
 import type { RichTextMention } from 'optimus-ext/rich-text';
+import type { SnackbarMessage } from 'optimus-ext/snackbar';
 import type { VoteValue } from 'optimus-ext/vote';
 import { COMMUNITIES } from './data';
 import { type Awards, type Comment, type Community, HOUR, type Order, type Place, type Post, short, sortPosts, total } from './model';
@@ -13,10 +14,6 @@ export interface CustomFeed {
   readonly id: string;
   readonly name: string;
   readonly communities: readonly string[];
-}
-export interface Snack {
-  readonly text: string;
-  readonly undo?: () => void;
 }
 export interface Deed {
   readonly at: number;
@@ -54,7 +51,7 @@ export class Feed {
   readonly days = signal(7);
   readonly view = signal<'cards' | 'compact'>('cards');
   readonly about = signal('Plants on the sill, bike in the hall.');
-  readonly snack = signal<Snack | null>(null);
+  readonly snack = signal<SnackbarMessage | null>(null);
   readonly arrived = signal<readonly Post[]>([]);
   readonly log = signal<readonly Deed[]>([]);
   readonly asking = signal<Asking | null>(null);
@@ -74,7 +71,7 @@ export class Feed {
   private readonly past = signal<readonly Place[]>([]);
   readonly canGoBack = computed(() => this.past().length > 0);
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
-  private made = 0;
+  private readonly made = signal(0);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.timers.forEach(clearTimeout));
@@ -179,7 +176,7 @@ export class Feed {
   // Writing.
 
   publish(post: Omit<Post, 'id' | 'author' | 'at' | 'score' | 'vote' | 'comments'>): string {
-    const id = `post-${++this.made}`;
+    const id = `post-${this.next()}`;
     this.posts.update((list) => [{ ...post, id, author: ME, at: Date.now(), score: 0, vote: 1, comments: [], seen: true }, ...list]);
     return id;
   }
@@ -197,21 +194,21 @@ export class Feed {
   }
 
   answer(id: string, parentId: string | null, html: string): string {
-    const comment: Comment = { id: `comment-${++this.made}`, parentId, author: ME, at: Date.now(), html, score: 0, vote: 1 };
+    const comment: Comment = { id: `comment-${this.next()}`, parentId, author: ME, at: Date.now(), html, score: 0, vote: 1 };
     const post = this.post(id);
     if (!post) return comment.id;
     this.patch(id, { comments: [...post.comments, comment] });
     const other = post.author === ME ? 'joost' : post.author;
     // Now and then somebody answers while you are still there.
-    if (this.made % 2) this.later(() => this.replied(id, comment.id, other), 7000);
+    if (this.made() % 2) this.later(() => this.replied(id, comment.id, other), 7000);
     return comment.id;
   }
 
   private replied(id: string, parentId: string, author: string): void {
     const post = this.post(id);
     if (!post) return;
-    this.patch(id, { comments: [...post.comments, { id: `comment-${++this.made}`, parentId, author, at: Date.now(), html: '<p>Good point. I had not looked at it that way.</p>', score: 1, vote: 0 }] });
-    this.news.update((list) => [{ id: `news-${this.made}`, title: `${author} answered you`, body: post.title, time: new Date().toISOString(), read: false, source: 'Reply', icon: 'pi pi-reply', severity: 'secondary', place: { page: 'post', id } }, ...list]);
+    this.patch(id, { comments: [...post.comments, { id: `comment-${this.next()}`, parentId, author, at: Date.now(), html: '<p>Good point. I had not looked at it that way.</p>', score: 1, vote: 0 }] });
+    this.news.update((list) => [{ id: `news-${this.made()}`, title: `${author} answered you`, body: post.title, time: new Date().toISOString(), read: false, source: 'Reply', icon: 'pi pi-reply', severity: 'secondary', place: { page: 'post', id } }, ...list]);
   }
 
   editComment(post: string, id: string, html: string): void {
@@ -251,7 +248,7 @@ export class Feed {
   }
 
   create(name: string, about: string, hue: number, closed: boolean): string {
-    const id = `${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}-${++this.made}`;
+    const id = `${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}-${this.next()}`;
     this.communities.update((list) => [...list, { id, name, about, hue, closed, members: 0, online: 1, made: 0, moderators: [ME], pinned: [], flairs: [], rules: [] }]);
     this.joined.update((joined) => ({ ...joined, [id]: 'all' }));
     return id;
@@ -353,9 +350,7 @@ export class Feed {
   }
 
   say(text: string, undo?: () => void): void {
-    const snack: Snack = { text, undo };
-    this.snack.set(snack);
-    this.later(() => this.snack() === snack && this.snack.set(null), 7000);
+    this.snack.set({ text, action: undo && { label: 'Undo', run: undo } });
   }
 
   patch(id: string, patch: Partial<Post>): void {
@@ -365,6 +360,11 @@ export class Feed {
   private find(target: Target): { readonly post?: Post; readonly comment?: Comment } {
     const post = this.post(target.post);
     return { post, comment: post?.comments.find((own) => own.id === target.comment) };
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }
 

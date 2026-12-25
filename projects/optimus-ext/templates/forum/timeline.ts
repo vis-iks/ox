@@ -1,12 +1,12 @@
 import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import type { Post } from './model';
-import { Ago } from './parts';
 
 /** Where you are in a long topic: drag the handle or press the arrow keys to go to another post. */
 @Component({
   selector: 'ox-forum-timeline',
-  imports: [Ago, Button],
+  imports: [Button, OxTimeAgo],
   template: `
     <button type="button" class="edge" (click)="go(0)">{{ dateOf(posts()[0]) }}</button>
     <div #rail class="rail" (pointerdown)="grab($event)" (pointermove)="drag($event)" (pointerup)="drop()" (pointercancel)="held.set(null)">
@@ -14,7 +14,7 @@ import { Ago } from './parts';
         <span class="at"><strong>{{ shown() + 1 }} / {{ posts().length }}</strong><span>{{ dateOf(posts()[shown()]) }}</span></span>
       </div>
     </div>
-    <button type="button" class="edge" (click)="go(posts().length - 1)"><ox-forum-ago [at]="posts()[posts().length - 1].at" /> ago</button>
+    <button type="button" class="edge" (click)="go(posts().length - 1)"><ox-time-ago [at]="posts()[posts().length - 1].at" format="narrow" /> ago</button>
     @if (left() !== null) {
       <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-undo" [label]="'Back to ' + (left()! + 1)" (onClick)="back()" />
     }

@@ -90,7 +90,7 @@ export class OxMapMeasure implements MeasureControl {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly history = signal<MeasureHistory>(NO_HISTORY);
   /** The last value this component set, to tell a change from outside (which drops the history). */
-  private known: MeasureValue | null = null;
+  private readonly known = signal<MeasureValue | null>(null);
   private readonly finishedValue = signal<MeasureValue | null>(null);
   private readonly dragged = signal<{ readonly index: number; readonly at: LngLat } | null>(null);
   private readonly live = signal<LngLat | null>(null);
@@ -109,7 +109,7 @@ export class OxMapMeasure implements MeasureControl {
   constructor() {
     effect(() => {
       const value = this.value();
-      if (value !== this.known) untracked(() => this.history.set(NO_HISTORY));
+      if (value !== untracked(this.known)) untracked(() => this.history.set(NO_HISTORY));
     });
     this.draw();
     effect((onCleanup) => {
@@ -132,7 +132,7 @@ export class OxMapMeasure implements MeasureControl {
   }
 
   private set(value: MeasureValue): void {
-    this.known = value;
+    this.known.set(value);
     this.value.set(value);
   }
 
@@ -448,10 +448,10 @@ export class OxMapMeasure implements MeasureControl {
   }
 
   /** The totals as words: "1.2 km" for a line, "2.35 ha" with its perimeter for an area; `—` before there is enough. */
-  text(): string {
+  readonly text = computed<string>(() => {
     const value = this.shown();
     if (!measurable(value)) return '—';
     const totals = this.totals();
     return value.kind === 'line' ? formatDistance(totals.length, this.locale()) : `${formatArea(totals.area ?? 0, this.locale())} · ${formatDistance(totals.length, this.locale())}`;
-  }
+  });
 }

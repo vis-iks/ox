@@ -71,14 +71,14 @@ export class Places {
   /** Unsent reviews per place: they wait here when you look at something else. */
   readonly drafts = signal<Readonly<Record<string, { readonly stars: number; readonly text: string; readonly photos: readonly Photo[] }>>>({});
   readonly helpful = signal<ReadonlySet<string>>(new Set());
-  private timer?: ReturnType<typeof setTimeout>;
-  private made = 0;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
+  private readonly made = signal(0);
 
   constructor() {
     const clock = setInterval(() => this.now.set(new Date()), 30_000);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(clock);
-      clearTimeout(this.timer);
+      clearTimeout(this.timer());
     });
   }
 
@@ -93,7 +93,7 @@ export class Places {
 
   /** Suggests while you type: kinds of places, places, streets, and coordinates. */
   suggest(text: string): void {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     const words = text.trim().toLowerCase();
     this.looking.set(!!words);
     if (!words) {
@@ -101,10 +101,10 @@ export class Places {
       if (this.term()) this.reset();
       return;
     }
-    this.timer = setTimeout(() => {
+    this.timer.set(setTimeout(() => {
       this.suggestions.set(this.matches(text));
       this.looking.set(false);
-    }, 250);
+    }, 250));
   }
 
   /** Kinds of places, places, streets and coordinates that fit the words. */
@@ -237,7 +237,7 @@ export class Places {
   }
 
   addList(name: string, icon = 'pi pi-bookmark', color = 'var(--p-amber-500)'): string {
-    const id = `list-${this.made++}`;
+    const id = `list-${this.next()}`;
     this.lists.update((all) => [...all, { id, name, icon, color, shared: false, places: [] }]);
     return id;
   }
@@ -280,7 +280,7 @@ export class Places {
       return;
     }
     const kind = KINDS.find((own) => own.id === draft.category) ?? KINDS[0];
-    const id = `own-${this.made++}`;
+    const id = `own-${this.next()}`;
     const about: About = { kind: kind.label, price: 0, hours: Array.from({ length: 7 }, () => []), peak: 14, phone: draft.phone || undefined, website: draft.website || undefined, text: draft.note, facilities: [], votes: [0, 0, 0, 0, 0], photos: [], reviews: [] };
     this.spots.update((all) => [...all, { id, title: draft.title, category: kind.id, subtitle: kind.label, icon: kind.icon, color: kind.color, address: draft.address, position: draft.position, data: about }]);
     this.suggested.update((all) => new Set([...all, id]));
@@ -301,5 +301,11 @@ export class Places {
 
   share(title: string, text: string, path: string): void {
     this.sharing.set({ title, text, path });
+  }
+
+  private next(): number {
+    const own = this.made();
+    this.made.set(own + 1);
+    return own;
   }
 }

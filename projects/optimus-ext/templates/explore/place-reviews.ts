@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { IconField } from '@openng/optimus-ui/iconfield';
 import { InputIcon } from '@openng/optimus-ui/inputicon';
@@ -10,7 +9,7 @@ import { Rating } from '@openng/optimus-ui/rating';
 import { Select } from '@openng/optimus-ui/select';
 import { OX_DENSE_TOGGLEBUTTON } from 'optimus-ext/dense-togglebutton';
 import { OxEmptyState } from 'optimus-ext/empty-state';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { ME, type Spot, topicsOf } from './data';
 import { LOOK } from './look';
 import { scoreOf } from './model';
@@ -20,7 +19,7 @@ import { ReviewForm } from './review-form';
 /** What people say: the stars in bars, the words that come back, and every review to search and sort. */
 @Component({
   selector: 'ox-explore-reviews',
-  imports: [Avatar, Button, DatePipe, FormsModule, IconField, InputIcon, InputText, OX_DENSE_TOGGLEBUTTON, OxEmptyState, OxNameColor, Rating, ReviewForm, Select],
+  imports: [Button, DatePipe, FormsModule, IconField, InputIcon, InputText, OX_DENSE_TOGGLEBUTTON, OxEmptyState, OxPersonAvatar, Rating, ReviewForm, Select],
   template: `
     @let it = spot();
     @if (score().count) {
@@ -54,7 +53,7 @@ import { ReviewForm } from './review-form';
     @for (review of shown(); track review.id) {
       <article>
         <div class="line who">
-          <p-avatar shape="circle" [label]="review.author.charAt(0)" [oxNameColor]="review.author" aria-hidden="true" />
+          <ox-person-avatar decorative [name]="review.author" />
           <span class="text"><strong>{{ review.author }}</strong><span class="muted"><span class="sr">{{ review.stars }} stars</span>@for (star of [1, 2, 3, 4, 5]; track star) {<i class="pi" [class.pi-star-fill]="star <= review.stars" [class.pi-star]="star > review.stars" aria-hidden="true"></i>} {{ review.at | date: 'd MMM y' }}</span></span>
           @if (review.author === me) {
             <p-button size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-pencil" ariaLabel="Change your review" (onClick)="writing.set(true)" />

@@ -215,11 +215,11 @@ export class OxMessageThread<T extends ThreadMessage = ThreadMessage> extends Ba
   protected readonly texts = toSignal(this.config.translationObserver.pipe(map(() => this.readTexts())), { initialValue: this.readTexts() });
 
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
-  private stickToBottom = true;
-  private keepFromBottom: number | null = null;
-  private lastId: string | null = null;
+  private readonly stickToBottom = signal(true);
+  private readonly keepFromBottom = signal<number | null>(null);
+  private readonly lastId = signal<string | null>(null);
   /** The highlight that was brought into view: a new message must not scroll back to it. */
-  private shown: { readonly id: string } | null = null;
+  private readonly shown = signal<{ readonly id: string } | null>(null);
   /** The reader is at the end of the stream (within a few pixels). */
   protected readonly atBottom = signal(true);
 
@@ -244,16 +244,17 @@ export class OxMessageThread<T extends ThreadMessage = ThreadMessage> extends Ba
       untracked(() => {
         // The viewer's own new message always goes into view; a change to an older one moves nothing.
         const last = this.messages().at(-1);
-        if (last && last.id !== this.lastId && last.authorId === this.me()) this.stickToBottom = true;
-        this.lastId = last?.id ?? null;
+        if (last && last.id !== this.lastId() && last.authorId === this.me()) this.stickToBottom.set(true);
+        this.lastId.set(last?.id ?? null);
         afterNextRender(
           () => {
             const element = this.scroller()?.nativeElement;
             if (!element) return;
-            if (this.keepFromBottom !== null) {
-              element.scrollTop = element.scrollHeight - this.keepFromBottom;
-              this.keepFromBottom = null;
-            } else if (this.stickToBottom) {
+            const keep = this.keepFromBottom();
+            if (keep !== null) {
+              element.scrollTop = element.scrollHeight - keep;
+              this.keepFromBottom.set(null);
+            } else if (this.stickToBottom()) {
               this.scrollToEnd();
             }
           },
@@ -264,14 +265,14 @@ export class OxMessageThread<T extends ThreadMessage = ThreadMessage> extends Ba
     effect(() => {
       const target = this.highlight();
       this.items();
-      if (!target || target === this.shown) return;
+      if (!target || target === untracked(this.shown)) return;
       untracked(() =>
         afterNextRender(
           () => {
             const element = this.scroller()?.nativeElement.querySelector<HTMLElement>(`[data-message="${CSS.escape(target.id)}"]`);
             if (!element) return;
-            this.shown = target;
-            this.stickToBottom = false;
+            this.shown.set(target);
+            this.stickToBottom.set(false);
             element.scrollIntoView({ block: 'center' });
           },
           { injector: this.scope },
@@ -285,7 +286,7 @@ export class OxMessageThread<T extends ThreadMessage = ThreadMessage> extends Ba
     const element = this.scroller()?.nativeElement;
     if (!element || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => {
-      if (this.stickToBottom && this.keepFromBottom === null) this.scrollToEnd();
+      if (this.stickToBottom() && this.keepFromBottom() === null) this.scrollToEnd();
     });
     observer.observe(element);
     this.destroyRef.onDestroy(() => observer.disconnect());
@@ -296,7 +297,7 @@ export class OxMessageThread<T extends ThreadMessage = ThreadMessage> extends Ba
     const element = this.scroller()?.nativeElement;
     if (!element) return;
     element.scrollTop = element.scrollHeight;
-    this.stickToBottom = true;
+    this.stickToBottom.set(true);
     this.atBottom.set(true);
   }
 
@@ -304,10 +305,10 @@ export class OxMessageThread<T extends ThreadMessage = ThreadMessage> extends Ba
     const element = this.scroller()?.nativeElement;
     if (!element) return;
     const fromBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
-    this.stickToBottom = fromBottom < STICK_PX;
+    this.stickToBottom.set(fromBottom < STICK_PX);
     this.atBottom.set(fromBottom < STICK_PX);
     if (element.scrollTop < OLDER_PX && this.hasOlder() && !this.loadingOlder()) {
-      this.keepFromBottom = element.scrollHeight - element.scrollTop;
+      this.keepFromBottom.set(element.scrollHeight - element.scrollTop);
       this.onLoadOlder.emit();
     }
   }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -67,7 +67,7 @@ export class CommunitySettings {
   protected readonly without = without;
   protected readonly draft = linkedSignal(() => this.community());
   protected readonly changed = computed(() => JSON.stringify(this.draft()) !== JSON.stringify(this.community()));
-  private made = 0;
+  private readonly made = signal(0);
 
   protected set(patch: Partial<Community>): void {
     this.draft.update((draft) => ({ ...draft, ...patch }));
@@ -82,7 +82,7 @@ export class CommunitySettings {
   }
 
   protected add(): void {
-    this.set({ flairs: [...this.draft().flairs, { id: `flair-${++this.made}`, label: '', color: COLORS[this.draft().flairs.length % COLORS.length] }] });
+    this.set({ flairs: [...this.draft().flairs, { id: `flair-${this.count()}`, label: '', color: COLORS[this.draft().flairs.length % COLORS.length] }] });
   }
 
   protected next(color: string): string {
@@ -95,5 +95,10 @@ export class CommunitySettings {
     const next = { ...this.draft(), rules: this.draft().rules.filter((rule) => rule.title.trim()), flairs: this.draft().flairs.filter((flair) => flair.label.trim()) };
     this.feed.change(before.id, next);
     this.feed.say('Settings saved.', () => this.feed.change(before.id, before));
+  }
+
+  private count(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, InjectionToken, ViewEncapsulation, booleanAttribute, computed, effect, inject, input, output, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, InjectionToken, ViewEncapsulation, booleanAttribute, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind } from '@openng/optimus-ui/bind';
@@ -184,14 +184,14 @@ export class OxCountdown extends BaseComponent<CountdownPassThrough> {
     }
   });
 
-  private wasDone: boolean | null = null;
+  private readonly wasDone = signal<boolean | null>(null);
 
   constructor() {
     super();
     effect(() => {
       const done = this.done();
-      const before = this.wasDone;
-      this.wasDone = done;
+      const before = untracked(this.wasDone);
+      this.wasDone.set(done);
       if (before === false && done) untracked(() => this.onFinish.emit());
     });
   }

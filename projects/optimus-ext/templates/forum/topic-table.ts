@@ -6,14 +6,15 @@ import { ContextMenu } from '@openng/optimus-ui/contextmenu';
 import { Badge } from '@openng/optimus-ui/badge';
 import { OxContextMenuTrigger } from 'optimus-ext/context-menu';
 import { isTypingTarget } from 'optimus-ext/shortcuts';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { type Topic, lastPost, postersOf, spoken } from './model';
-import { Ago, Face, LEVELS, Labels } from './parts';
+import { Face, LEVELS, Labels } from './parts';
 import { Forum } from './store';
 
 /** Topics in rows: what it is about, who talks, how much, and when last. J and K go through it, Enter opens. */
 @Component({
   selector: 'ox-forum-topics',
-  imports: [Ago, Badge, Checkbox, ContextMenu, Face, FormsModule, Labels, OxContextMenuTrigger],
+  imports: [Badge, Checkbox, ContextMenu, Face, FormsModule, Labels, OxContextMenuTrigger, OxTimeAgo],
   host: { '(document:keydown)': 'key($event)' },
   template: `
     <table>
@@ -49,7 +50,7 @@ import { Forum } from './store';
             <td class="people"><span class="faces">@for (name of posters(topic); track name) { <ox-forum-face [name]="name" /> }</span></td>
             <td class="number"><i class="pi pi-comment only-narrow" aria-hidden="true"></i> {{ count(topic) }}</td>
             <td class="number views">{{ topic.views.toLocaleString('en') }}</td>
-            <td class="number"><button type="button" class="when" title="To the last reply" (click)="forum.go({ page: 'topic', id: topic.id, post: last(topic).id })"><ox-forum-ago [at]="last(topic).at" /></button></td>
+            <td class="number"><button type="button" class="when" title="To the last reply" (click)="forum.go({ page: 'topic', id: topic.id, post: last(topic).id })"><ox-time-ago [at]="last(topic).at" format="narrow" /></button></td>
           </tr>
         }
       </tbody>

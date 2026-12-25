@@ -3,9 +3,10 @@ import { Button } from '@openng/optimus-ui/button';
 import { Menu } from '@openng/optimus-ui/menu';
 import { Tag } from '@openng/optimus-ui/tag';
 import { type Reaction, type ReactionEvent, OxReactionPicker, OxReactions } from 'optimus-ext/reactions';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { Editor } from './editor';
 import { LOOK } from './look';
-import { Ago, Face } from './parts';
+import { Face } from './parts';
 import { Repo } from './repo';
 import { TextView } from './text';
 import { copyText } from './text-tools';
@@ -13,7 +14,7 @@ import { copyText } from './text-tools';
 /** What someone wrote: react, quote, copy its link, change it or take it away. */
 @Component({
   selector: 'ox-code-host-comment',
-  imports: [Ago, Button, Editor, Face, Menu, OxReactionPicker, OxReactions, Tag, TextView],
+  imports: [Button, Editor, Face, Menu, OxReactionPicker, OxReactions, OxTimeAgo, Tag, TextView],
   template: `
     <ox-code-host-face class="face" [id]="author()" />
     @if (editing()) {
@@ -21,7 +22,7 @@ import { copyText } from './text-tools';
     } @else {
       <article class="box grow">
         <header>
-          <span class="grow small"><span class="strong">{{ repo.person(author()).name }}</span>&ngsp;<span class="muted">{{ verb() }}&ngsp;<ox-code-host-ago [at]="at()" />{{ edited() ? ', changed since' : '' }}</span></span>
+          <span class="grow small"><span class="strong">{{ repo.person(author()).name }}</span>&ngsp;<span class="muted">{{ verb() }}&ngsp;<ox-time-ago [at]="at()" />{{ edited() ? ', changed since' : '' }}</span></span>
           @if (first()) { <p-tag severity="secondary" value="Author" /> }
           <span class="line buttons">
             @if (!locked()) { <ox-reaction-picker [reactions]="reactions()" (onReact)="react.emit($event)" /> }

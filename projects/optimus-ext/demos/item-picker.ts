@@ -1,6 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { Tag } from '@openng/optimus-ui/tag';
-import { OxItemPicker, type PickerItem } from 'optimus-ext/item-picker';
+import { OxItemPicker, OxPickerButton, type PickerItem } from 'optimus-ext/item-picker';
 
 /**
  * Basic
@@ -56,4 +56,27 @@ export class ItemPickerSingleDemo {
   ];
   readonly picked = signal<readonly string[]>(['doing']);
   readonly status = computed(() => this.states.find((state) => state.id === this.picked()[0])?.label ?? 'None');
+}
+
+/**
+ * The value as the button
+ * `oxPickerButton` draws the button: in a row of a list the status is also the way to change it. Say the value in `label` too, it is the button's name.
+ */
+@Component({
+  selector: 'ox-demo-item-picker-value',
+  imports: [OxItemPicker, OxPickerButton, Tag],
+  template: `
+    <ox-item-picker [label]="'Status: ' + status().label" [searchable]="false" [items]="states" [(selected)]="picked">
+      <ng-template oxPickerButton><p-tag [severity]="status().id === 'done' ? 'success' : 'info'" [value]="status().label" /></ng-template>
+    </ox-item-picker>
+  `,
+})
+export class ItemPickerValueDemo {
+  readonly states: readonly PickerItem[] = [
+    { id: 'todo', label: 'To do' },
+    { id: 'doing', label: 'In progress' },
+    { id: 'done', label: 'Done' },
+  ];
+  readonly picked = signal<readonly string[]>(['doing']);
+  readonly status = computed(() => this.states.find((state) => state.id === this.picked()[0]) ?? this.states[0]);
 }

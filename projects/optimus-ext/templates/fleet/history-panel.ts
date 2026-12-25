@@ -8,6 +8,7 @@ import { Popover } from '@openng/optimus-ui/popover';
 import { Select } from '@openng/optimus-ui/select';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { OxEmptyState } from 'optimus-ext/empty-state';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { formatDistance } from 'optimus-ext/geo';
 import { OxMiniMonth } from 'optimus-ext/mini-month';
 import { ALARM_KINDS } from './alarms';
@@ -24,7 +25,7 @@ const DAYS = 14;
 /** What a vehicle did on a day: its trips, where it stood and for how long, and what went wrong on the way. */
 @Component({
   selector: 'ox-fleet-history',
-  imports: [Button, DatePipe, FormsModule, Menu, OxEmptyState, OxMiniMonth, PlaybackBar, Popover, Select, SelectButton],
+  imports: [Button, DatePipe, FormsModule, Menu, OxEmptyState, OxFocusBack, OxMiniMonth, PlaybackBar, Popover, Select, SelectButton],
   template: `
     <p-select ariaLabel="Vehicle" filter filterBy="name,plate" [options]="vehicles()" optionLabel="name" optionValue="id" [ngModel]="playback.vehicle().id" (ngModelChange)="playback.vehicleId.set($event)" />
     <p-selectbutton class="all" size="small" ariaLabel="Period" [options]="views" optionLabel="label" optionValue="value" [allowEmpty]="false" [ngModel]="view()" (ngModelChange)="view.set($event)" />

@@ -1,4 +1,5 @@
 import { startOfDay } from 'optimus-ext/time-range';
+import { timeAgo } from 'optimus-ext/time-ago';
 
 /** Who did it. */
 export interface OxActivityActor {
@@ -80,29 +81,12 @@ export function activityDayBucket(at: number, now: number, timeZone: string): Ac
   return at >= startOfDay(today - 1, timeZone) ? 'yesterday' : 'earlier';
 }
 
-const STEPS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
-  ['second', 60],
-  ['minute', 60],
-  ['hour', 24],
-  ['day', 7],
-  ['week', 4.35],
-  ['month', 12],
-  ['year', Number.POSITIVE_INFINITY],
-];
-
 /**
  * `5 min. ago`, `in 2 hr.`, `yesterday`: how long before or after `now` the instant `at` is, in the
- * largest unit that fits, in `locale`. Under 45 seconds reads as *now*.
+ * largest unit that fits, in `locale`. Under 45 seconds reads as *now*. A day begins at midnight in `timeZone`.
  */
-export function formatActivityTime(at: number, now: number, locale: string): string {
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
-  let value = (at - now) / 1000;
-  if (Math.abs(value) < 45) return format.format(0, 'second');
-  for (const [unit, size] of STEPS) {
-    if (Math.abs(value) < size) return format.format(Math.round(value), unit);
-    value /= size;
-  }
-  return format.format(Math.round(value), 'year');
+export function formatActivityTime(at: number, now: number, locale: string, timeZone?: string): string {
+  return timeAgo(at, now, { locale, format: 'short', timeZone });
 }
 
 /** The exact time, `Dec 15, 2026, 14:05`, in the feed's zone. */
@@ -130,14 +114,7 @@ export function activityGroups<T>(items: readonly OxActivityItem<T>[], options: 
       group = { key, label: bucket === 'earlier' ? date.format(ms) : labels[bucket], views: [] };
       groups.push(group);
     }
-    group.views.push({ item, ms, relative: formatActivityTime(ms, now, locale), exact: formatActivityExact(ms, locale, timeZone), iso: new Date(ms).toISOString() });
+    group.views.push({ item, ms, relative: formatActivityTime(ms, now, locale, timeZone), exact: formatActivityExact(ms, locale, timeZone), iso: new Date(ms).toISOString() });
   }
   return groups;
-}
-
-/** `Ada Lovelace` → `AL`, `dev` → `DE`: what an avatar without a picture says. */
-export function activityInitials(name: string): string {
-  const parts = name.split(/[\s._-]+/).filter((part) => part.length > 0);
-  const letters = parts.length >= 2 ? parts[0].charAt(0) + parts[parts.length - 1].charAt(0) : name.slice(0, 2);
-  return letters.toUpperCase();
 }

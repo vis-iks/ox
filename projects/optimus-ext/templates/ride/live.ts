@@ -1,9 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { OxLiveStatus } from 'optimus-ext/live-status';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxStopList } from 'optimus-ext/stop-list';
 import { Account } from './account';
 import { CallDialog } from './call';
@@ -20,7 +19,7 @@ import { SafetyDialog } from './safety';
 @Component({
   selector: 'ox-ride-live',
   host: { '[class.chat]': 'chatting()' },
-  imports: [Avatar, Button, CallDialog, CancelDialog, ChangeDialog, Chat, DatePipe, OxLiveStatus, OxNameColor, OxStopList, SafetyDialog],
+  imports: [Button, CallDialog, CancelDialog, ChangeDialog, Chat, DatePipe, OxLiveStatus, OxPersonAvatar, OxStopList, SafetyDialog],
   template: `
     @if (rides.live(); as ride) {
       @if (chatting()) {
@@ -29,7 +28,7 @@ import { SafetyDialog } from './safety';
         <ox-live-status [parts]="ride.service === 'package' ? 4 : 3" [heading]="now().heading" [detail]="now().detail" [progress]="now().progress" />
         @if (ride.driver; as driver) {
           <div class="driver">
-            <p-avatar shape="circle" size="large" [label]="driver.name.charAt(0)" [oxNameColor]="driver.name" aria-hidden="true" />
+            <ox-person-avatar decorative size="large" [name]="driver.name" />
             <span class="text"><strong>{{ driver.name }}</strong><span class="muted"><i class="pi pi-star-fill star" aria-hidden="true"></i> {{ driver.stars.toFixed(1) }} · {{ driver.trips.toLocaleString('en') }} rides</span><span class="muted">Speaks {{ driver.speaks }}</span></span>
             <span class="car"><span class="plate">{{ driver.plate }}</span><span class="muted">{{ driver.car }}</span></span>
           </div>

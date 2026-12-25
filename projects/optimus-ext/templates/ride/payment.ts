@@ -14,7 +14,7 @@ import { digits, isCard, isExpiry } from './money';
   selector: 'ox-ride-payment',
   imports: [Button, Dialog, FormsModule, InputText, RadioButton],
   template: `
-    <p-dialog header="How you pay" modal dismissableMask [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="booking.paying()" (visibleChange)="booking.paying.set($event)" (onHide)="adding.set(false)">
+    <p-dialog closeAriaLabel="Close" header="How you pay" modal dismissableMask [draggable]="false" [style]="{ width: 'min(26rem, calc(100vw - 2rem))' }" [visible]="booking.paying()" (visibleChange)="booking.paying.set($event)" (onHide)="adding.set(false)">
       <div class="body">
         <ul class="rows">
           @for (pay of account.pays(); track pay.id) {

@@ -1,14 +1,14 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Badge } from '@openng/optimus-ui/badge';
 import { Button } from '@openng/optimus-ui/button';
 import { TabsModule } from '@openng/optimus-ui/tabs';
 import { OxEmptyState } from 'optimus-ext/empty-state';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { richTextToPlain } from 'optimus-ext/rich-text';
+import { OxTimeAgo } from 'optimus-ext/time-ago';
 import { type Place, type SearchTab, excerpt, matches, sortPosts, total } from './model';
-import { Ago, JoinButton, Mark, PersonName, PlaceName } from './parts';
+import { JoinButton, Mark, PersonName, PlaceName } from './parts';
 import { PEOPLE } from './people';
 import { PostList, SortBar } from './post-list';
 import { Feed } from './store';
@@ -16,7 +16,7 @@ import { Feed } from './store';
 /** What was found, by kind: posts, comments, communities and people. */
 @Component({
   selector: 'ox-community-feed-search',
-  imports: [Ago, Avatar, Badge, Button, FormsModule, JoinButton, Mark, OxEmptyState, OxNameColor, PersonName, PlaceName, PostList, SortBar, TabsModule],
+  imports: [Badge, Button, FormsModule, JoinButton, Mark, OxEmptyState, OxPersonAvatar, OxTimeAgo, PersonName, PlaceName, PostList, SortBar, TabsModule],
   template: `
     @let own = place();
     <h1>{{ own.query ? 'Results for "' + own.query + '"' : 'Search' }}</h1>
@@ -30,13 +30,13 @@ import { Feed } from './store';
       @switch (own.tab) {
         @case ('posts') { @if (posts().length) { <ox-community-feed-sort /><ox-community-feed-posts [posts]="sorted()" /> } }
         @case ('comments') {
-          <ul>@for (hit of comments(); track hit.comment.id) { <li class="said"><span class="muted"><ox-community-feed-person [name]="hit.comment.author!" /> in <ox-community-feed-place [id]="hit.post.community" />, <ox-community-feed-ago [at]="hit.comment.at" /></span><span>{{ part(hit.comment.html) }}</span><p-button size="small" severity="secondary" [text]="true" icon="pi pi-comments" [label]="hit.post.title" (onClick)="feed.go({ page: 'post', id: hit.post.id, comment: hit.comment.id })" /></li> }</ul>
+          <ul>@for (hit of comments(); track hit.comment.id) { <li class="said"><span class="muted"><ox-community-feed-person [name]="hit.comment.author!" /> in <ox-community-feed-place [id]="hit.post.community" />, <ox-time-ago [at]="hit.comment.at" format="narrow" /></span><span>{{ part(hit.comment.html) }}</span><p-button size="small" severity="secondary" [text]="true" icon="pi pi-comments" [label]="hit.post.title" (onClick)="feed.go({ page: 'post', id: hit.post.id, comment: hit.comment.id })" /></li> }</ul>
         }
         @case ('communities') {
           <ul>@for (hit of communities(); track hit.id) { <li><ox-community-feed-mark size="2.5rem" [id]="hit.id" /><div><ox-community-feed-place [id]="hit.id" /><span class="muted">{{ hit.about }}</span><span class="muted">{{ feed.members(hit.id) }}</span></div><ox-community-feed-join [id]="hit.id" /></li> }</ul>
         }
         @case ('people') {
-          <ul>@for (hit of people(); track hit.name) { <li><p-avatar shape="circle" size="large" [label]="hit.name.charAt(0).toUpperCase()" [oxNameColor]="hit.name" aria-hidden="true" /><div><ox-community-feed-person [name]="hit.name" /><span class="muted">{{ hit.about }}</span></div></li> }</ul>
+          <ul>@for (hit of people(); track hit.name) { <li><ox-person-avatar decorative size="large" [name]="hit.name" /><div><ox-community-feed-person [name]="hit.name" /><span class="muted">{{ hit.about }}</span></div></li> }</ul>
         }
       }
       @if (!found()) { <ox-empty-state kind="no-results" [title]="'No ' + own.tab + ' for ' + own.query" [text]="other() ? 'There are results under ' + other()!.label.toLowerCase() + '.' : 'Try fewer or other words.'" [showActionButton]="!!other()" [actionLabel]="other() ? 'Show ' + other()!.label.toLowerCase() : null" (onAction)="show(other()!.id)" /> }

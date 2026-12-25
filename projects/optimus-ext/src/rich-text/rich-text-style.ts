@@ -56,6 +56,12 @@ const style = `
   .ox-rich-text-view .ox-rich-text-tasks > li::before { position: absolute; inset-inline-start: 0; top: 0.2rem; box-sizing: border-box; width: dt('oxrichtext.task.size'); height: dt('oxrichtext.task.size'); border: 1px solid dt('oxrichtext.task.border.color'); border-radius: dt('oxrichtext.task.border.radius'); content: ''; }
   .ox-rich-text-view .ox-rich-text-tasks > .ox-rich-text-done::before { border-color: dt('oxrichtext.task.checked.background'); background: dt('oxrichtext.task.checked.background'); }
   .ox-rich-text-view .ox-rich-text-tasks > .ox-rich-text-done::after { position: absolute; inset-inline-start: 0.375rem; top: 0.3125rem; width: 0.25rem; height: 0.5rem; border: solid dt('oxrichtext.task.checked.color'); border-width: 0 2px 2px 0; content: ''; transform: rotate(45deg); }
+  .ox-rich-text-box { position: absolute; inset-inline-start: 0; top: 0.2rem; z-index: 1; width: dt('oxrichtext.task.size'); height: dt('oxrichtext.task.size'); border-radius: dt('oxrichtext.task.border.radius'); outline-color: transparent; cursor: pointer; }
+  .ox-rich-text-box:focus-visible {
+    box-shadow: dt('oxrichtext.toolbar.item.focus.ring.shadow');
+    outline: dt('oxrichtext.toolbar.item.focus.ring.width') dt('oxrichtext.toolbar.item.focus.ring.style') dt('oxrichtext.toolbar.item.focus.ring.color');
+    outline-offset: 1px;
+  }
   .ox-rich-text-view { display: block; }
   .ox-rich-text-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: dt('oxrichtext.toolbar.gap'); padding: dt('oxrichtext.toolbar.padding'); }
   .ox-rich-text > .ox-rich-text-toolbar:first-child { border-bottom: 1px solid dt('oxrichtext.toolbar.border.color'); }
@@ -113,6 +119,8 @@ const style = `
   }
   .ox-rich-text-option { display: flex; align-items: center; gap: 0.5rem; padding: dt('oxrichtext.option.padding'); border-radius: dt('oxrichtext.option.border.radius'); color: dt('oxrichtext.option.color'); cursor: pointer; }
   .ox-rich-text-option-active { background: dt('oxrichtext.option.focus.background'); color: dt('oxrichtext.option.focus.color'); }
+  .ox-rich-text-option-group { padding: dt('oxrichtext.option.group.padding'); color: dt('oxrichtext.option.group.color'); font-size: 0.875rem; font-weight: 600; }
+  .ox-rich-text-option-icon { flex: none; width: 1.25rem; color: dt('oxrichtext.option.icon.color'); text-align: center; }
   .ox-rich-text-option-label { flex: 0 0 auto; max-width: 70%; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
   .ox-rich-text-option-description { flex: 0 1 auto; min-width: 0; overflow: hidden; color: dt('oxrichtext.option.description.color'); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .ox-rich-text, .ox-rich-text-tool { transition: none; } }
@@ -126,6 +134,8 @@ const classes = {
   field: 'ox-rich-text-field',
   list: 'ox-rich-text-list',
   option: ({ active }: { active: boolean }) => ['ox-rich-text-option', { 'ox-rich-text-option-active': active }],
+  optionGroup: 'ox-rich-text-option-group',
+  optionIcon: ({ icon }: { icon: string }) => ['ox-rich-text-option-icon', icon],
   optionLabel: 'ox-rich-text-option-label',
   optionDescription: 'ox-rich-text-option-description',
   toolbar: 'ox-rich-text-toolbar p-component',
@@ -152,6 +162,8 @@ export enum RichTextClasses {
   mention = 'ox-rich-text-mention',
   list = 'ox-rich-text-list',
   option = 'ox-rich-text-option',
+  optionGroup = 'ox-rich-text-option-group',
+  optionIcon = 'ox-rich-text-option-icon',
   optionLabel = 'ox-rich-text-option-label',
   optionDescription = 'ox-rich-text-option-description',
   toolbar = 'ox-rich-text-toolbar',
@@ -159,4 +171,5 @@ export enum RichTextClasses {
   separator = 'ox-rich-text-separator',
   link = 'ox-rich-text-link',
   view = 'ox-rich-text-view',
+  box = 'ox-rich-text-box',
 }

@@ -1,14 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { Rating } from '@openng/optimus-ui/rating';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Textarea } from '@openng/optimus-ui/textarea';
 import { OxDatetimePicker } from 'optimus-ext/datetime-picker';
 import { formatDistance } from 'optimus-ext/geo';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxStopList } from 'optimus-ext/stop-list';
 import { Booking, localTime } from './booking';
 import { HELP, type Ride, carOf } from './data';
@@ -22,7 +21,7 @@ import { RoutePicture } from './route-picture';
 /** One ride from Activity: the way, the driver, the receipt, and help afterwards. A planned one can still change. */
 @Component({
   selector: 'ox-ride-detail',
-  imports: [Avatar, Button, DatePipe, FormsModule, OxDatetimePicker, OxNameColor, OxStopList, Rate, Rating, Receipt, RoutePicture, Tag, Textarea],
+  imports: [Button, DatePipe, FormsModule, OxDatetimePicker, OxPersonAvatar, OxStopList, Rate, Rating, Receipt, RoutePicture, Tag, Textarea],
   host: { '(keydown.escape)': 'back()' },
   template: `
     @let it = ride();
@@ -47,7 +46,7 @@ import { RoutePicture } from './route-picture';
         <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-sort-alt" label="The way back" (onClick)="booking.repeat(it, true)" />
       </div>
       @if (it.driver; as driver) {
-        <div class="driver"><p-avatar shape="circle" [label]="driver.name.charAt(0)" [oxNameColor]="driver.name" aria-hidden="true" /><span class="text"><span>{{ driver.name }}</span><span class="muted">{{ driver.car }}, {{ driver.plate }}</span></span>
+        <div class="driver"><ox-person-avatar decorative [name]="driver.name" /><span class="text"><span>{{ driver.name }}</span><span class="muted">{{ driver.car }}, {{ driver.plate }}</span></span>
           @if (it.stars) { <p-rating readonly ariaLabel="Your stars" [ngModel]="it.stars" /> }
         </div>
       }

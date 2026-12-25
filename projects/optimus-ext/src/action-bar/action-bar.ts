@@ -237,7 +237,7 @@ export class OxActionBar extends BaseComponent<ActionBarPassThrough> {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly measure = viewChild.required<ElementRef<HTMLElement>>('measure');
-  private frame = 0;
+  private readonly frame = signal(0);
 
   constructor() {
     super();
@@ -252,7 +252,7 @@ export class OxActionBar extends BaseComponent<ActionBarPassThrough> {
       observer.observe(this.host);
       destroyRef.onDestroy(() => observer.disconnect());
     });
-    destroyRef.onDestroy(() => cancelAnimationFrame(this.frame));
+    destroyRef.onDestroy(() => cancelAnimationFrame(this.frame()));
   }
 
   override onAfterViewChecked(): void {
@@ -298,8 +298,8 @@ export class OxActionBar extends BaseComponent<ActionBarPassThrough> {
 
   private schedule(): void {
     if (typeof requestAnimationFrame === 'undefined') return;
-    cancelAnimationFrame(this.frame);
-    this.frame = requestAnimationFrame(() => this.fit());
+    cancelAnimationFrame(this.frame());
+    this.frame.set(requestAnimationFrame(() => this.fit()));
   }
 
   /** From the natural widths: as many actions as fit, with room for *More* when any are left out. */

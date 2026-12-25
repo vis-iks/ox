@@ -63,16 +63,16 @@ export class MapDirectionsBasicDemo {
   readonly selected = signal<string | null>(null);
   readonly routes = signal<readonly DirectionsRoute[]>([]);
   readonly state = signal<DirectionsState>('idle');
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   ask(request: DirectionsRequest): void {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     this.state.set('loading');
-    this.timer = setTimeout(() => {
+    this.timer.set(setTimeout(() => {
       this.routes.set(answer(request));
       this.selected.set(null);
       this.state.set('ready');
-    }, 600);
+    }, 600));
   }
 }
 

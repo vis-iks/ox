@@ -33,7 +33,7 @@ const style = `
   /* The chrome fades while the pointer rests; anything focused inside it keeps it. */
   .ox-lightbox-idle .ox-lightbox-bar:not(:focus-within),
   .ox-lightbox-idle .ox-lightbox-nav:not(:focus-within),
-  .ox-lightbox-idle .ox-lightbox-actions:not(:focus-within) { opacity: 0; pointer-events: none; }
+  .ox-lightbox-idle:not(:has(.ox-lightbox-bar:focus-within)) .ox-lightbox-actions:not(:focus-within) { opacity: 0; pointer-events: none; }
   .ox-lightbox .ox-lightbox-button.p-button {
     flex: none;
     width: dt('oxlightbox.button.size');

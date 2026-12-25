@@ -59,20 +59,20 @@ export class CommandPaletteDialogDemo {
 export class CommandPaletteInlineDemo {
   readonly groups = signal<readonly PaletteGroup[]>([]);
   readonly loading = signal(false);
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   search(text: string): void {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer());
     if (!text) {
       this.groups.set([]);
       return;
     }
     this.loading.set(true);
-    this.timer = setTimeout(() => {
+    this.timer.set(setTimeout(() => {
       const items = Array.from({ length: 6 }, (_, index) => ({ id: `${text}-${index}`, label: `${text} ${index + 1}`, detail: 'Archive', icon: 'pi pi-file' }));
       this.groups.set([{ id: 'archive', label: 'Archive', items }]);
       this.loading.set(false);
-    }, 400);
+    }, 400));
   }
 }
 

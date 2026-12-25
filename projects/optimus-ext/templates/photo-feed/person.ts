@@ -1,8 +1,7 @@
 import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { OxHoverCard } from 'optimus-ext/hover-card';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { PhotoStore } from './store';
 import { short } from './types';
 
@@ -27,11 +26,11 @@ export class PhotoFollow {
 /** The avatar, with a ring while there is a story: pressing it plays the story, or goes to the profile. */
 @Component({
   selector: 'ox-photo-avatar',
-  imports: [Avatar, OxNameColor],
+  imports: [OxPersonAvatar],
   template: `
     @let person = store.person(who());
     <button type="button" [class.ring]="!!story()" [class.seen]="story() && store.isSeen(story()!)" [attr.aria-label]="story() ? 'Story of ' + person.name : person.name" (click)="story() ? store.play(who()) : store.visit(who())">
-      <p-avatar shape="circle" [size]="size()" [label]="person.name.charAt(0)" [oxNameColor]="person.name" aria-hidden="true" />
+      <ox-person-avatar decorative [size]="size()" [name]="person.name" />
     </button>
   `,
   styles: `

@@ -2,13 +2,14 @@ import { Component, computed, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Popover } from '@openng/optimus-ui/popover';
+import { OxFocusBack } from 'optimus-ext/focus-back';
 import { EMOJI } from './data';
 import { Tool } from './parts';
 
 /** All emoji behind one button, with a search. */
 @Component({
   selector: 'ox-team-chat-emoji',
-  imports: [FormsModule, InputText, Popover, Tool],
+  imports: [FormsModule, InputText, OxFocusBack, Popover, Tool],
   template: `
     <ox-team-chat-tool icon="pi pi-face-smile" label="Emoji" (click)="popover().toggle($event)" />
     <p-popover #panel ariaLabel="Emoji" (onHide)="words.set('')">

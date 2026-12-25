@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import type { SnackbarMessage } from 'optimus-ext/snackbar';
 import { hoursAgo } from './data-code';
 import { PEOPLE } from './data-people';
 import type { Person, Place, Tab } from './model';
@@ -52,14 +53,12 @@ export class Repo {
   /** What was typed and not sent yet, by where it was typed. It is there when you come back. */
   readonly drafts = new Map<string, string>();
   /** The line at the bottom: what just happened, and a way back. */
-  readonly message = signal<{ readonly text: string; readonly undo?: () => void } | null>(null);
+  readonly message = signal<SnackbarMessage | null>(null);
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
-  private hiding: ReturnType<typeof setTimeout> | undefined;
-  private made = 0;
+  private readonly made = signal(0);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.hiding);
       this.timers.forEach(clearTimeout);
     });
   }
@@ -75,17 +74,10 @@ export class Repo {
   }
 
   say(text: string, undo?: () => void): void {
-    clearTimeout(this.hiding);
-    this.message.set({ text, undo });
-    this.hold(false);
-  }
-  /** Keeps the message while the pointer or the focus is on it. */
-  hold(on: boolean): void {
-    clearTimeout(this.hiding);
-    if (!on) this.hiding = setTimeout(() => this.message.set(null), 7000);
+    this.message.set({ text, action: undo && { label: 'Undo', run: undo } });
   }
   notify(author: string, icon: string, title: string, body: string, place: Place): void {
-    this.notices.update((all) => [notice(`own${++this.made}`, author, 0, icon, title, body, place), ...all]);
+    this.notices.update((all) => [notice(`own${this.next()}`, author, 0, icon, title, body, place), ...all]);
   }
   read(ids?: readonly string[], read = true): void {
     this.notices.update((all) => all.map((own) => (!ids || ids.includes(own.id) ? { ...own, read } : own)));
@@ -102,5 +94,10 @@ export class Repo {
   /** The time a server takes to answer. */
   wait(ms = 500): Promise<void> {
     return new Promise((done) => this.later(ms, done));
+  }
+
+  private next(): number {
+    this.made.update((own) => own + 1);
+    return this.made();
   }
 }

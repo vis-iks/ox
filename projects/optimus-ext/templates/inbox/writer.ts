@@ -7,6 +7,7 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { Menu } from '@openng/optimus-ui/menu';
 import { Message } from '@openng/optimus-ui/message';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { OxFileTarget } from 'optimus-ext/file-drop';
 import { OxRichText, OxRichTextToolbar, OxRichTextView, richTextToPlain } from 'optimus-ext/rich-text';
 import { LaterMenu } from './later-menu';
 import { Mailbox } from './mailbox';
@@ -21,87 +22,89 @@ const TEXTS: readonly (readonly [string, string])[] = [
 /** Writes a mail or an answer: to whom, about what, the text, files, and when it goes out. */
 @Component({
   selector: 'ox-inbox-writer',
-  imports: [AutoComplete, Button, FormsModule, InputText, LaterMenu, Menu, Message, OxRichText, OxRichTextToolbar, OxRichTextView, Tooltip],
+  imports: [AutoComplete, Button, FormsModule, InputText, LaterMenu, Menu, Message, OxFileTarget, OxRichText, OxRichTextToolbar, OxRichTextView, Tooltip],
   host: { '(keydown.control.enter)': 'send()', '(keydown.meta.enter)': 'send()' },
   template: `
     @let own = draft();
-    <div class="fields">
-      <div class="field">
-        <label [attr.for]="own.id + '-to'">To</label>
-        <p-autocomplete [inputId]="own.id + '-to'" [multiple]="true" [typeahead]="true" optionLabel="name" dataKey="id" [suggestions]="found()" (completeMethod)="find($event)" [ngModel]="own.to" (ngModelChange)="change({ to: $event ?? [] })" [autoOptionFocus]="true" [fluid]="true" appendTo="body">
-          <ng-template #item let-person><span class="person"><span>{{ person.name }}</span><span class="muted">{{ person.email }}</span></span></ng-template>
-        </p-autocomplete>
-        @if (!copies()) {
-          <p-button size="small" severity="secondary" [text]="true" label="Cc and bcc" (onClick)="asked.set(true)" />
+    <div class="all" oxFileTarget #files="oxFileTarget" multiple dropLabel="Drop to add it to the mail" (onFiles)="attach($event)">
+      <div class="fields">
+        <div class="field">
+          <label [attr.for]="own.id + '-to'">To</label>
+          <p-autocomplete [inputId]="own.id + '-to'" [multiple]="true" [typeahead]="true" optionLabel="name" dataKey="id" [suggestions]="found()" (completeMethod)="find($event)" [ngModel]="own.to" (ngModelChange)="change({ to: $event ?? [] })" [autoOptionFocus]="true" [fluid]="true" appendTo="body">
+            <ng-template #item let-person><span class="person"><span>{{ person.name }}</span><span class="muted">{{ person.email }}</span></span></ng-template>
+          </p-autocomplete>
+          @if (!copies()) {
+            <p-button size="small" severity="secondary" [text]="true" label="Cc and bcc" (onClick)="asked.set(true)" />
+          }
+        </div>
+        @if (copies()) {
+          @for (kind of ['cc', 'bcc']; track kind) {
+            <div class="field">
+              <label [attr.for]="own.id + '-' + kind">{{ kind === 'cc' ? 'Cc' : 'Bcc' }}</label>
+              <p-autocomplete [inputId]="own.id + '-' + kind" [multiple]="true" [typeahead]="true" optionLabel="name" dataKey="id" [suggestions]="found()" (completeMethod)="find($event)" [ngModel]="kind === 'cc' ? own.cc : own.bcc" (ngModelChange)="change(kind === 'cc' ? { cc: $event ?? [] } : { bcc: $event ?? [] })" [autoOptionFocus]="true" [fluid]="true" appendTo="body">
+                <ng-template #item let-person><span class="person"><span>{{ person.name }}</span><span class="muted">{{ person.email }}</span></span></ng-template>
+              </p-autocomplete>
+            </div>
+          }
         }
-      </div>
-      @if (copies()) {
-        @for (kind of ['cc', 'bcc']; track kind) {
+        @if (own.kind === 'new' || own.kind === 'forward') {
           <div class="field">
-            <label [attr.for]="own.id + '-' + kind">{{ kind === 'cc' ? 'Cc' : 'Bcc' }}</label>
-            <p-autocomplete [inputId]="own.id + '-' + kind" [multiple]="true" [typeahead]="true" optionLabel="name" dataKey="id" [suggestions]="found()" (completeMethod)="find($event)" [ngModel]="kind === 'cc' ? own.cc : own.bcc" (ngModelChange)="change(kind === 'cc' ? { cc: $event ?? [] } : { bcc: $event ?? [] })" [autoOptionFocus]="true" [fluid]="true" appendTo="body">
-              <ng-template #item let-person><span class="person"><span>{{ person.name }}</span><span class="muted">{{ person.email }}</span></span></ng-template>
-            </p-autocomplete>
+            <label [attr.for]="own.id + '-subject'">Subject</label>
+            <input pInputText class="subject" [id]="own.id + '-subject'" [ngModel]="own.subject" (ngModelChange)="change({ subject: $event })" [ngModelOptions]="{ standalone: true }" />
           </div>
         }
-      }
-      @if (own.kind === 'new' || own.kind === 'forward') {
-        <div class="field">
-          <label [attr.for]="own.id + '-subject'">Subject</label>
-          <input pInputText class="subject" [id]="own.id + '-subject'" [ngModel]="own.subject" (ngModelChange)="change({ subject: $event })" [ngModelOptions]="{ standalone: true }" />
+      </div>
+      <ox-rich-text bare ariaLabel="Text" placeholder="Write your mail" [triggers]="triggers()" [ngModel]="own.html" (ngModelChange)="change({ html: $event })" (onFiles)="take($event)">
+        @if (formatting()) {
+          <ox-rich-text-toolbar />
+        }
+      </ox-rich-text>
+      @if (own.signed && mailbox.settings().signature) {
+        <div class="signature">
+          <ox-rich-text-view [html]="mailbox.settings().signature" />
+          <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" ariaLabel="Leave the signature out" pTooltip="Leave out" (onClick)="change({ signed: false })" />
         </div>
       }
+      @if (own.quoted) {
+        <div class="quoted">
+          <p-button size="small" severity="secondary" [text]="true" icon="pi pi-ellipsis-h" ariaLabel="What you answer" [pt]="{ root: { 'aria-expanded': quoteOpen() } }" (onClick)="quoteOpen.set(!quoteOpen())" />
+          @if (quoteOpen()) {
+            <ox-rich-text-view [html]="own.quoted" />
+          }
+        </div>
+      }
+      @if (own.files.length) {
+        <ul class="files" aria-label="Attached files">
+          @for (file of own.files; track $index) {
+            <li>
+              @if (file.picture) {<img [src]="file.url" alt="" />} @else {<i [class]="icon(file)" aria-hidden="true"></i>}
+              <span class="name">{{ file.name }}</span><span class="muted">{{ size(file.size) }}</span>
+              <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="'Remove ' + file.name" (onClick)="drop($index)" />
+            </li>
+          }
+        </ul>
+      }
+      @if (warning(); as text) {
+        <p-message severity="warn">{{ text }} <p-button size="small" severity="warn" [text]="true" label="Send anyway" (onClick)="send(false, true)" /></p-message>
+      }
+      <footer>
+        <p-button size="small" icon="pi pi-send" label="Send" pTooltip="Ctrl and Enter" tooltipPosition="top" (onClick)="send()" />
+        @if (own.itemId && own.kind !== 'forward') {
+          <p-button class="wide" size="small" severity="secondary" label="Send and done" (onClick)="send(true)" />
+        }
+        <ox-inbox-later iconOnly label="Send later" icon="pi pi-calendar-clock" (onPick)="later($event)" />
+        <p-button size="small" severity="secondary" [text]="true" icon="pi pi-paperclip" ariaLabel="Attach a file" pTooltip="Attach a file" tooltipPosition="top" (onClick)="files.choose()" />
+        <p-button size="small" severity="secondary" [text]="!formatting()" icon="pi pi-pen-to-square" ariaLabel="Formatting" pTooltip="Formatting" tooltipPosition="top" [pt]="{ root: { 'aria-pressed': formatting() } }" (onClick)="formatting.set(!formatting())" />
+        <p-button size="small" severity="secondary" [text]="true" icon="pi pi-bolt" ariaLabel="Texts you use often" pTooltip="Texts you use often" tooltipPosition="top" (onClick)="texts.toggle($event)" />
+        <p-menu #texts [popup]="true" [model]="templates" appendTo="body" />
+        <span class="saved muted" role="status">{{ mailbox.isWritten(own) ? 'Saved' : '' }}</span>
+        <p-button size="small" severity="secondary" [text]="true" icon="pi pi-trash" ariaLabel="Throw away" pTooltip="Throw away" tooltipPosition="top" (onClick)="mailbox.dropDraft(own.id, true); onLeave.emit()" />
+      </footer>
     </div>
-    <ox-rich-text bare ariaLabel="Text" placeholder="Write your mail" [triggers]="triggers()" [ngModel]="own.html" (ngModelChange)="change({ html: $event })" (onFiles)="take($event)">
-      @if (formatting()) {
-        <ox-rich-text-toolbar />
-      }
-    </ox-rich-text>
-    @if (own.signed && mailbox.settings().signature) {
-      <div class="signature">
-        <ox-rich-text-view [html]="mailbox.settings().signature" />
-        <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" ariaLabel="Leave the signature out" pTooltip="Leave out" (onClick)="change({ signed: false })" />
-      </div>
-    }
-    @if (own.quoted) {
-      <div class="quoted">
-        <p-button size="small" severity="secondary" [text]="true" icon="pi pi-ellipsis-h" ariaLabel="What you answer" [pt]="{ root: { 'aria-expanded': quoteOpen() } }" (onClick)="quoteOpen.set(!quoteOpen())" />
-        @if (quoteOpen()) {
-          <ox-rich-text-view [html]="own.quoted" />
-        }
-      </div>
-    }
-    @if (own.files.length) {
-      <ul class="files" aria-label="Attached files">
-        @for (file of own.files; track $index) {
-          <li>
-            @if (file.picture) {<img [src]="file.url" alt="" />} @else {<i [class]="icon(file)" aria-hidden="true"></i>}
-            <span class="name">{{ file.name }}</span><span class="muted">{{ size(file.size) }}</span>
-            <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="'Remove ' + file.name" (onClick)="drop($index)" />
-          </li>
-        }
-      </ul>
-    }
-    @if (warning(); as text) {
-      <p-message severity="warn">{{ text }} <p-button size="small" severity="warn" [text]="true" label="Send anyway" (onClick)="send(false, true)" /></p-message>
-    }
-    <footer>
-      <p-button size="small" icon="pi pi-send" label="Send" pTooltip="Ctrl and Enter" tooltipPosition="top" (onClick)="send()" />
-      @if (own.itemId && own.kind !== 'forward') {
-        <p-button class="wide" size="small" severity="secondary" label="Send and done" (onClick)="send(true)" />
-      }
-      <ox-inbox-later iconOnly label="Send later" icon="pi pi-calendar-clock" (onPick)="later($event)" />
-      <p-button size="small" severity="secondary" [text]="true" icon="pi pi-paperclip" ariaLabel="Attach a file" pTooltip="Attach a file" tooltipPosition="top" (onClick)="picker.click()" />
-      <p-button size="small" severity="secondary" [text]="!formatting()" icon="pi pi-pen-to-square" ariaLabel="Formatting" pTooltip="Formatting" tooltipPosition="top" [pt]="{ root: { 'aria-pressed': formatting() } }" (onClick)="formatting.set(!formatting())" />
-      <p-button size="small" severity="secondary" [text]="true" icon="pi pi-bolt" ariaLabel="Texts you use often" pTooltip="Texts you use often" tooltipPosition="top" (onClick)="texts.toggle($event)" />
-      <p-menu #texts [popup]="true" [model]="templates" appendTo="body" />
-      <span class="saved muted" role="status">{{ mailbox.isWritten(own) ? 'Saved' : '' }}</span>
-      <p-button size="small" severity="secondary" [text]="true" icon="pi pi-trash" ariaLabel="Throw away" pTooltip="Throw away" tooltipPosition="top" (onClick)="mailbox.dropDraft(own.id, true); onLeave.emit()" />
-      <input #picker type="file" multiple hidden (change)="picked($event)" />
-    </footer>
   `,
   styles: `
-    :host { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    :host, .all { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .all { flex: 1; }
     .field { display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.75rem 0.25rem; border-bottom: 1px solid var(--p-content-border-color); }
     .field label { flex: none; width: 3.5rem; color: var(--p-text-muted-color); font-size: 0.875rem; }
     .field > :is(p-autocomplete, .subject) { flex: 1; min-width: 0; }
@@ -162,12 +165,6 @@ export class InboxWriter {
     // Somebody new: the address itself.
     const typed = /^\S+@\S+\.\S+$/.test(text) && !people.length ? [{ id: text, name: text, email: text }] : [];
     this.found.set([...people, ...typed]);
-  }
-
-  protected picked(event: Event): void {
-    const field = event.target as HTMLInputElement;
-    void this.attach([...(field.files ?? [])]);
-    field.value = '';
   }
 
   /** What is pasted or dropped: a picture goes in the text, another file under it. */

@@ -1,8 +1,7 @@
 import { Component, computed, effect, signal } from '@angular/core';
-import { Avatar } from '@openng/optimus-ui/avatar';
 import { Button } from '@openng/optimus-ui/button';
 import { GalleriaModule } from '@openng/optimus-ui/galleria';
-import { OxNameColor } from 'optimus-ext/name-color';
+import { OxPersonAvatar } from 'optimus-ext/person-avatar';
 import { OxStoryPaging, STORY_PAGING_PT } from 'optimus-ext/story-paging';
 
 interface Slide {
@@ -32,7 +31,7 @@ const SLIDE_MS = 5000;
  */
 @Component({
   selector: 'ox-story-player-page',
-  imports: [Avatar, Button, GalleriaModule, OxNameColor, OxStoryPaging],
+  imports: [Button, GalleriaModule, OxPersonAvatar, OxStoryPaging],
   styles: `
     :host { display: flex; flex-direction: column; align-items: center; gap: 1rem; height: 100%; overflow: auto; padding: 1rem; box-sizing: border-box; }
     ul { display: flex; gap: 0.75rem; max-width: 100%; margin: 0; padding: 0.25rem; overflow-x: auto; list-style: none; }
@@ -52,7 +51,7 @@ const SLIDE_MS = 5000;
       @for (story of stories; track story.id; let i = $index) {
         <li>
           <button type="button" class="person" [class.seen]="seen().has(story.id)" [attr.aria-current]="i === person() ? 'true' : null" (click)="show(i)">
-            <span class="ring"><p-avatar shape="circle" size="large" [label]="story.name[0]" [oxNameColor]="story.name" /></span>
+            <span class="ring"><ox-person-avatar decorative size="large" [name]="story.name" /></span>
             {{ story.name.split(' ')[0] }}
           </button>
         </li>

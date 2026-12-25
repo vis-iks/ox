@@ -61,8 +61,8 @@ export class OxBreadcrumbOverflow extends BaseComponent {
   private readonly fit = signal(Number.POSITIVE_INFINITY);
   private readonly budget = computed(() => Math.max(2, Math.min(this.oxOverflowMax(), this.fit())));
   private readonly expanded = signal(false);
-  private menu: ComponentRef<Menu> | null = null;
-  private frame = 0;
+  private readonly menu = signal<ComponentRef<Menu> | null>(null);
+  private readonly frame = signal(0);
 
   /** The folded middle levels (empty when everything fits). */
   readonly hidden = computed<readonly MenuItem[]>(() => {
@@ -109,9 +109,10 @@ export class OxBreadcrumbOverflow extends BaseComponent {
     effect(() => {
       const hidden = this.hidden();
       const label = this.oxOverflowHiddenLabel() ?? this.aria().hidden;
-      if (!this.menu) return;
-      this.menu.setInput('model', hidden);
-      this.menu.setInput('ariaLabel', label);
+      const menu = this.menu();
+      if (!menu) return;
+      menu.setInput('model', hidden);
+      menu.setInput('ariaLabel', label);
     });
     afterEveryRender(() => this.patchMoreButton());
     if (typeof ResizeObserver !== 'undefined') {
@@ -126,8 +127,8 @@ export class OxBreadcrumbOverflow extends BaseComponent {
       destroyRef.onDestroy(() => observer.disconnect());
     }
     destroyRef.onDestroy(() => {
-      if (typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(this.frame);
-      this.menu?.destroy();
+      if (typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(this.frame());
+      this.menu()?.destroy();
     });
   }
 
@@ -148,28 +149,30 @@ export class OxBreadcrumbOverflow extends BaseComponent {
   /** After the next paint, fold one more level while the trail overflows. */
   private settle(): void {
     if (typeof requestAnimationFrame === 'undefined') return;
-    cancelAnimationFrame(this.frame);
-    this.frame = requestAnimationFrame(() => {
+    cancelAnimationFrame(this.frame());
+    this.frame.set(requestAnimationFrame(() => {
       const list = this.host.querySelector<HTMLElement>('.p-breadcrumb-list');
       if (list && list.scrollWidth > list.clientWidth + 1 && this.budget() > 2) {
         this.fit.set(this.budget() - 1);
         this.settle();
       }
-    });
+    }));
   }
 
   private toggle(event: Event): void {
-    if (!this.menu) {
-      this.menu = this.container.createComponent(Menu);
-      this.menu.setInput('popup', true);
-      this.menu.setInput('appendTo', 'body');
-      this.menu.setInput('model', this.hidden());
-      this.menu.setInput('ariaLabel', this.oxOverflowHiddenLabel() ?? this.aria().hidden);
-      this.menu.instance.onShow.subscribe(() => this.setExpanded(true));
-      this.menu.instance.onHide.subscribe(() => this.setExpanded(false));
-      this.menu.changeDetectorRef.detectChanges();
+    let menu = this.menu();
+    if (!menu) {
+      menu = this.container.createComponent(Menu);
+      this.menu.set(menu);
+      menu.setInput('popup', true);
+      menu.setInput('appendTo', 'body');
+      menu.setInput('model', this.hidden());
+      menu.setInput('ariaLabel', this.oxOverflowHiddenLabel() ?? this.aria().hidden);
+      menu.instance.onShow.subscribe(() => this.setExpanded(true));
+      menu.instance.onHide.subscribe(() => this.setExpanded(false));
+      menu.changeDetectorRef.detectChanges();
     }
-    this.menu.instance.toggle(event);
+    menu.instance.toggle(event);
   }
 
   private setExpanded(value: boolean): void {

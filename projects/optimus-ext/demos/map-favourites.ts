@@ -50,28 +50,28 @@ export class MapFavouritesBasicDemo {
   readonly items = signal(ITEMS);
   readonly lists = signal(LISTS);
   readonly views = signal(VIEWS);
-  private gone: FavouriteItem | FavouriteList | FavouriteView | undefined;
+  private readonly gone = signal<FavouriteItem | FavouriteList | FavouriteView | undefined>(undefined);
   readonly move = applyReorder<FavouriteList>;
   rename(lists: readonly FavouriteList[], change: { id: string | null; name: string; color: string; icon: string }): readonly FavouriteList[] {
     return lists.map((list) => (list.id === change.id ? { ...list, name: change.name, color: change.color, icon: change.icon } : list));
   }
   remove(change: FavouriteChange): void {
     if (change.kind === 'place') {
-      this.gone = this.items().find((item) => item.id === change.id);
+      this.gone.set(this.items().find((item) => item.id === change.id));
       this.items.update((items) => items.filter((item) => item.id !== change.id));
     } else if (change.kind === 'view') {
-      this.gone = this.views().find((view) => view.id === change.id);
+      this.gone.set(this.views().find((view) => view.id === change.id));
       this.views.update((views) => views.filter((view) => view.id !== change.id));
     } else {
-      this.gone = this.lists().find((list) => list.id === change.id);
+      this.gone.set(this.lists().find((list) => list.id === change.id));
       this.lists.update((lists) => lists.filter((list) => list.id !== change.id));
     }
   }
   undo(change: FavouriteChange): void {
-    if (!this.gone) return;
-    if (change.kind === 'place') this.items.update((items) => [...items, this.gone as FavouriteItem]);
-    else if (change.kind === 'view') this.views.update((views) => [...views, this.gone as FavouriteView]);
-    else this.lists.update((lists) => [...lists, this.gone as FavouriteList]);
+    if (!this.gone()) return;
+    if (change.kind === 'place') this.items.update((items) => [...items, this.gone() as FavouriteItem]);
+    else if (change.kind === 'view') this.views.update((views) => [...views, this.gone() as FavouriteView]);
+    else this.lists.update((lists) => [...lists, this.gone() as FavouriteList]);
   }
 }
 

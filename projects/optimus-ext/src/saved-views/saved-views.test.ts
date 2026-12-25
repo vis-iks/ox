@@ -111,6 +111,16 @@ describe('OxSavedViews', () => {
     expect(fixture.componentInstance.log).toEqual(['save Weekly']);
   });
 
+  it('has a small button for a toolbar', () => {
+    const fixture = TestBed.createComponent(OxSavedViews);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    expect(button.classList).not.toContain('p-button-sm');
+    fixture.componentRef.setInput('size', 'small');
+    fixture.detectChanges();
+    expect(button.classList).toContain('p-button-sm');
+  });
+
   it('asks to restore the default view', async () => {
     const { fixture, host } = render();
     const panel = await open(fixture, host);
