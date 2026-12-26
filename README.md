@@ -1,8 +1,7 @@
 # OX
 
 OX is short for Optimus UI extensions: `optimus-ext`, a set of components Optimus UI does not have,
-and a website that shows them next to Optimus UI's own components. The library was copied from `app-template` with the same folders and
-doc tooling. The package was called `@starter/optimus-ext` there.
+and a website that shows them next to Optimus UI's own components.
 
 ```sh
 npm install
@@ -40,14 +39,6 @@ the bar changes the theme of the whole site.
   `recipes/index.ts`.
 - The site is built with Optimus UI and this kit, on the theme's tokens, so it follows the preset.
 - Style it with classes only. A rule on a bare element (`table`, `h2`) wins from the kit's own styles.
-
-## Syncing with app-template
-
-`src/`, `demos/`, `templates/` and `testing/` under `projects/optimus-ext/` began as copies.
-The package is `optimus-ext` here and `@starter/optimus-ext` in `app-template`, and components have been
-fixed here since, so compare before you copy a file either way. Replace the name in files you move, then run `npm run ext:docs`.
-Its `AGENTS.md` and the two scripts in `tools/` have small path edits. The boundary test moved to
-`projects/showcase/src/app/boundary.spec.ts`.
 
 ## Publishing
 
